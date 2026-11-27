@@ -1,0 +1,3610 @@
+{
+  "schema_version": "1.0",
+  "id": "office",
+  "style": "office",
+  "label": "Commercial Office",
+  "front_label": "Lobby & Reception",
+  "back_label": "Open Office",
+  "coordinate_system": {
+    "units": "meters",
+    "right": "+X",
+    "up": "+Y",
+    "front": "+Z"
+  },
+  "size": [
+    20.0,
+    18.0
+  ],
+  "bounds": {
+    "x": -10.0,
+    "z": -9.0,
+    "w": 20.0,
+    "d": 18.0
+  },
+  "stories": 3,
+  "story_height": 3.4,
+  "wall_thickness": 0.22,
+  "partition_thickness": 0.16,
+  "slab_thickness": 0.18,
+  "door_height": 2.45,
+  "entrance": {
+    "x": 4.89,
+    "z": 8.89,
+    "width": 2.6,
+    "height": 2.45,
+    "rect": {
+      "x": 3.59,
+      "z": 8.78,
+      "w": 2.6,
+      "d": 0.22
+    }
+  },
+  "partition_z": 0.9,
+  "passage": {
+    "x": 4.3032,
+    "z": 0.9,
+    "width": 2.0,
+    "rect": {
+      "x": 3.3032,
+      "z": 0.82,
+      "w": 2.0,
+      "d": 0.16
+    }
+  },
+  "veranda_depth": 2.0,
+  "balcony_depth": 0.0,
+  "balcony_access": "none",
+  "balcony_railing_height": 1.02,
+  "room_density": 1.0,
+  "window_density": 1.0,
+  "roof_style": "flat",
+  "materials": {
+    "exterior": {
+      "color": "#c5baa5",
+      "roughness": 0.86,
+      "metallic": 0.0
+    },
+    "roof": {
+      "color": "#4c5b58",
+      "roughness": 0.78,
+      "metallic": 0.05
+    },
+    "trim": {
+      "color": "#e3dccb",
+      "roughness": 0.75,
+      "metallic": 0.0
+    },
+    "plinth": {
+      "color": "#9e9684",
+      "roughness": 0.92,
+      "metallic": 0.0
+    },
+    "veranda": {
+      "color": "#a89f8c",
+      "roughness": 0.9,
+      "metallic": 0.0
+    },
+    "floor": {
+      "color": "#c9bfa8",
+      "roughness": 0.82,
+      "metallic": 0.0
+    },
+    "slab": {
+      "color": "#b5ad98",
+      "roughness": 0.88,
+      "metallic": 0.0
+    },
+    "interior_wall": {
+      "color": "#ebe4d4",
+      "roughness": 0.85,
+      "metallic": 0.0
+    },
+    "stair": {
+      "color": "#9ea69c",
+      "roughness": 0.84,
+      "metallic": 0.0
+    },
+    "railing": {
+      "color": "#455450",
+      "roughness": 0.42,
+      "metallic": 0.65
+    },
+    "wood_frame": {
+      "color": "#6b4f3a",
+      "roughness": 0.68,
+      "metallic": 0.0
+    },
+    "glass": {
+      "color": "#7aa8b0",
+      "alpha": 0.38,
+      "roughness": 0.12,
+      "metallic": 0.1
+    },
+    "light_fixture": {
+      "color": "#f8f1d4",
+      "roughness": 0.35,
+      "metallic": 0.0,
+      "emission_strength": 1.2
+    },
+    "floor_corridor": {
+      "color": "#e2d7be",
+      "roughness": 0.76,
+      "metallic": 0.0
+    },
+    "floor_lobby": {
+      "color": "#e6d8bb",
+      "roughness": 0.72,
+      "metallic": 0.0
+    },
+    "floor_guest_honey": {
+      "color": "#e5c798",
+      "roughness": 0.78,
+      "metallic": 0.0
+    },
+    "floor_guest_sage": {
+      "color": "#c7d3b4",
+      "roughness": 0.85,
+      "metallic": 0.0
+    },
+    "floor_guest_lavender": {
+      "color": "#cbc2d4",
+      "roughness": 0.85,
+      "metallic": 0.0
+    },
+    "floor_bath": {
+      "color": "#d5e0d9",
+      "roughness": 0.58,
+      "metallic": 0.0
+    },
+    "floor_office": {
+      "color": "#cfd9d4",
+      "roughness": 0.8,
+      "metallic": 0.0
+    },
+    "floor_meeting": {
+      "color": "#d8cbb2",
+      "roughness": 0.74,
+      "metallic": 0.0
+    },
+    "floor_retail": {
+      "color": "#d7c8ae",
+      "roughness": 0.82,
+      "metallic": 0.0
+    },
+    "floor_service": {
+      "color": "#c2c6bc",
+      "roughness": 0.88,
+      "metallic": 0.0
+    },
+    "furn_linen": {
+      "color": "#f3ecda",
+      "roughness": 0.9,
+      "metallic": 0.0
+    },
+    "furn_pillow": {
+      "color": "#fdf9ef",
+      "roughness": 0.92,
+      "metallic": 0.0
+    },
+    "furn_headboard": {
+      "color": "#ba9b75",
+      "roughness": 0.68,
+      "metallic": 0.0
+    },
+    "furn_wood": {
+      "color": "#9f7b5b",
+      "roughness": 0.66,
+      "metallic": 0.0
+    },
+    "furn_wood_light": {
+      "color": "#d6be98",
+      "roughness": 0.64,
+      "metallic": 0.0
+    },
+    "furn_sofa": {
+      "color": "#758d7f",
+      "roughness": 0.86,
+      "metallic": 0.0
+    },
+    "furn_chair": {
+      "color": "#4d6d6e",
+      "roughness": 0.78,
+      "metallic": 0.0
+    },
+    "furn_ceramic": {
+      "color": "#f7f5ec",
+      "roughness": 0.25,
+      "metallic": 0.0
+    },
+    "furn_tub": {
+      "color": "#aed0cd",
+      "roughness": 0.22,
+      "metallic": 0.05
+    },
+    "furn_vanity": {
+      "color": "#d0c5ad",
+      "roughness": 0.65,
+      "metallic": 0.0
+    },
+    "furn_crate": {
+      "color": "#b58c5a",
+      "roughness": 0.84,
+      "metallic": 0.0
+    },
+    "furn_monitor": {
+      "color": "#36444a",
+      "roughness": 0.35,
+      "metallic": 0.45
+    }
+  },
+  "floors": [
+    {
+      "floor": 0,
+      "elevation": 0.0,
+      "rooms": [
+        {
+          "id": "L0:corridor",
+          "label": "Lobby Spine",
+          "role": "corridor",
+          "floor": 0,
+          "floor_material": "floor_lobby",
+          "rect": {
+            "x": -9.78,
+            "z": -0.2,
+            "w": 19.56,
+            "d": 2.2
+          }
+        },
+        {
+          "id": "L0:F_0",
+          "label": "Reception",
+          "role": "lobby",
+          "floor": 0,
+          "floor_material": "floor_lobby",
+          "rect": {
+            "x": -9.78,
+            "z": 2.08,
+            "w": 9.78,
+            "d": 6.7
+          }
+        },
+        {
+          "id": "L0:F_1",
+          "label": "Waiting Lounge",
+          "role": "lobby",
+          "floor": 0,
+          "floor_material": "floor_lobby",
+          "rect": {
+            "x": 0.0,
+            "z": 2.08,
+            "w": 9.78,
+            "d": 6.7
+          }
+        },
+        {
+          "id": "L0:B_0",
+          "label": "Restrooms",
+          "role": "washroom",
+          "floor": 0,
+          "floor_material": "floor_bath",
+          "rect": {
+            "x": -9.78,
+            "z": -8.78,
+            "w": 6.28,
+            "d": 8.5
+          }
+        },
+        {
+          "id": "L0:B_1",
+          "label": "Open Office 2",
+          "role": "office",
+          "floor": 0,
+          "floor_material": "floor_office",
+          "rect": {
+            "x": -3.5,
+            "z": -8.78,
+            "w": 7.0,
+            "d": 8.5
+          }
+        },
+        {
+          "id": "L0:B_2",
+          "label": "Open Office 3",
+          "role": "office",
+          "floor": 0,
+          "floor_material": "floor_office",
+          "rect": {
+            "x": 3.5,
+            "z": -8.78,
+            "w": 6.28,
+            "d": 8.5
+          }
+        }
+      ],
+      "corridors": [
+        {
+          "id": "L0:corridor",
+          "label": "Lobby Spine",
+          "role": "corridor",
+          "floor": 0,
+          "floor_material": "floor_lobby",
+          "rect": {
+            "x": -9.78,
+            "z": -0.2,
+            "w": 19.56,
+            "d": 2.2
+          }
+        }
+      ],
+      "doors": [
+        {
+          "id": "L0:entry",
+          "floor": 0,
+          "kind": "entry",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": 4.89,
+          "line": 8.89,
+          "width": 2.6,
+          "height": 2.45,
+          "rect": {
+            "x": 3.59,
+            "z": 8.78,
+            "w": 2.6,
+            "d": 0.22
+          },
+          "default_open": true
+        },
+        {
+          "id": "L0:door_0",
+          "floor": 0,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": -4.89,
+          "line": 2.08,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": -5.53,
+            "z": 2.0,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L0:F_0"
+        },
+        {
+          "id": "L0:door_1",
+          "floor": 0,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": 4.89,
+          "line": 2.08,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": 4.25,
+            "z": 2.0,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L0:F_1"
+        },
+        {
+          "id": "L0:door_3",
+          "floor": 0,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": -6.64,
+          "line": -0.28,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": -7.28,
+            "z": -0.36,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L0:B_0"
+        },
+        {
+          "id": "L0:door_4",
+          "floor": 0,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": 0.0,
+          "line": -0.28,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": -0.64,
+            "z": -0.36,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L0:B_1"
+        },
+        {
+          "id": "L0:door_6",
+          "floor": 0,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": 4.35,
+          "line": -0.28,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": 3.71,
+            "z": -0.36,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L0:B_2"
+        }
+      ],
+      "walls": [
+        {
+          "id": "L0:wall_0",
+          "axis": "x",
+          "line": 2.08,
+          "start": -9.78,
+          "end": 0.0,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": -4.89,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L0:wall_1",
+          "axis": "x",
+          "line": 2.08,
+          "start": 0.0,
+          "end": 9.78,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": 4.89,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L0:wall_2",
+          "axis": "z",
+          "line": 0.0,
+          "start": 2.08,
+          "end": 8.78,
+          "thickness": 0.16,
+          "openings": []
+        },
+        {
+          "id": "L0:wall_3",
+          "axis": "x",
+          "line": -0.28,
+          "start": -9.78,
+          "end": -3.5,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": -6.64,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L0:wall_4",
+          "axis": "x",
+          "line": -0.28,
+          "start": -3.5,
+          "end": 3.5,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": 0.0,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L0:wall_5",
+          "axis": "z",
+          "line": -3.5,
+          "start": -8.78,
+          "end": -0.28,
+          "thickness": 0.16,
+          "openings": []
+        },
+        {
+          "id": "L0:wall_6",
+          "axis": "x",
+          "line": -0.28,
+          "start": 3.5,
+          "end": 9.78,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": 4.35,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L0:wall_7",
+          "axis": "z",
+          "line": 3.5,
+          "start": -8.78,
+          "end": -0.28,
+          "thickness": 0.16,
+          "openings": []
+        }
+      ],
+      "slab_rects": [
+        {
+          "x": -9.78,
+          "z": -8.78,
+          "w": 19.56,
+          "d": 17.56
+        }
+      ]
+    },
+    {
+      "floor": 1,
+      "elevation": 3.4,
+      "rooms": [
+        {
+          "id": "L1:corridor",
+          "label": "Corridor",
+          "role": "corridor",
+          "floor": 1,
+          "floor_material": "floor_corridor",
+          "rect": {
+            "x": -9.78,
+            "z": -0.2,
+            "w": 19.56,
+            "d": 2.2
+          }
+        },
+        {
+          "id": "L1:F_0",
+          "label": "Open Office 1",
+          "role": "office",
+          "floor": 1,
+          "floor_material": "floor_office",
+          "rect": {
+            "x": -9.78,
+            "z": 2.08,
+            "w": 6.28,
+            "d": 6.7
+          }
+        },
+        {
+          "id": "L1:F_1",
+          "label": "Meeting Room",
+          "role": "meeting",
+          "floor": 1,
+          "floor_material": "floor_meeting",
+          "rect": {
+            "x": -3.5,
+            "z": 2.08,
+            "w": 7.0,
+            "d": 6.7
+          }
+        },
+        {
+          "id": "L1:F_2",
+          "label": "Open Office 3",
+          "role": "office",
+          "floor": 1,
+          "floor_material": "floor_office",
+          "rect": {
+            "x": 3.5,
+            "z": 2.08,
+            "w": 6.28,
+            "d": 6.7
+          },
+          "floor_rects": [
+            {
+              "x": 3.5,
+              "z": 4.23,
+              "w": 6.28,
+              "d": 4.55
+            },
+            {
+              "x": 3.5,
+              "z": 2.08,
+              "w": 4.082,
+              "d": 2.15
+            }
+          ]
+        },
+        {
+          "id": "L1:F_2:bath",
+          "label": "Restroom",
+          "role": "bathroom",
+          "floor": 1,
+          "floor_material": "floor_bath",
+          "rect": {
+            "x": 7.582,
+            "z": 2.08,
+            "w": 2.198,
+            "d": 2.15
+          }
+        },
+        {
+          "id": "L1:B_0",
+          "label": "Restrooms",
+          "role": "washroom",
+          "floor": 1,
+          "floor_material": "floor_bath",
+          "rect": {
+            "x": -9.78,
+            "z": -8.78,
+            "w": 6.28,
+            "d": 8.5
+          }
+        },
+        {
+          "id": "L1:B_1",
+          "label": "Open Office 2",
+          "role": "office",
+          "floor": 1,
+          "floor_material": "floor_office",
+          "rect": {
+            "x": -3.5,
+            "z": -8.78,
+            "w": 7.0,
+            "d": 8.5
+          }
+        },
+        {
+          "id": "L1:B_2",
+          "label": "Open Office 3",
+          "role": "office",
+          "floor": 1,
+          "floor_material": "floor_office",
+          "rect": {
+            "x": 3.5,
+            "z": -8.78,
+            "w": 6.28,
+            "d": 8.5
+          }
+        }
+      ],
+      "corridors": [
+        {
+          "id": "L1:corridor",
+          "label": "Corridor",
+          "role": "corridor",
+          "floor": 1,
+          "floor_material": "floor_corridor",
+          "rect": {
+            "x": -9.78,
+            "z": -0.2,
+            "w": 19.56,
+            "d": 2.2
+          }
+        }
+      ],
+      "doors": [
+        {
+          "id": "L1:door_0",
+          "floor": 1,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": -6.64,
+          "line": 2.08,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": -7.28,
+            "z": 2.0,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L1:F_0"
+        },
+        {
+          "id": "L1:door_1",
+          "floor": 1,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": 0.0,
+          "line": 2.08,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": -0.64,
+            "z": 2.0,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L1:F_1"
+        },
+        {
+          "id": "L1:door_3",
+          "floor": 1,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": 5.541,
+          "line": 2.08,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": 4.901,
+            "z": 2.0,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L1:F_2"
+        },
+        {
+          "id": "L1:door_5",
+          "floor": 1,
+          "kind": "bathroom",
+          "mechanic": "hinged",
+          "axis": "z",
+          "at": 2.72,
+          "line": 7.582,
+          "width": 0.88,
+          "height": 2.45,
+          "rect": {
+            "x": 7.522,
+            "z": 2.28,
+            "w": 0.12,
+            "d": 0.88
+          },
+          "default_open": false,
+          "room_id": "L1:F_2:bath"
+        },
+        {
+          "id": "L1:door_7",
+          "floor": 1,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": -6.64,
+          "line": -0.28,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": -7.28,
+            "z": -0.36,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L1:B_0"
+        },
+        {
+          "id": "L1:door_8",
+          "floor": 1,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": 0.0,
+          "line": -0.28,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": -0.64,
+            "z": -0.36,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L1:B_1"
+        },
+        {
+          "id": "L1:door_10",
+          "floor": 1,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": 4.35,
+          "line": -0.28,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": 3.71,
+            "z": -0.36,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L1:B_2"
+        }
+      ],
+      "walls": [
+        {
+          "id": "L1:wall_0",
+          "axis": "x",
+          "line": 2.08,
+          "start": -9.78,
+          "end": -3.5,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": -6.64,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L1:wall_1",
+          "axis": "x",
+          "line": 2.08,
+          "start": -3.5,
+          "end": 3.5,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": 0.0,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L1:wall_2",
+          "axis": "z",
+          "line": -3.5,
+          "start": 2.08,
+          "end": 8.78,
+          "thickness": 0.16,
+          "openings": []
+        },
+        {
+          "id": "L1:wall_3",
+          "axis": "x",
+          "line": 2.08,
+          "start": 3.5,
+          "end": 9.78,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": 5.541,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L1:wall_4",
+          "axis": "z",
+          "line": 3.5,
+          "start": 2.08,
+          "end": 8.78,
+          "thickness": 0.16,
+          "openings": []
+        },
+        {
+          "id": "L1:wall_5",
+          "axis": "z",
+          "line": 7.582,
+          "start": 2.08,
+          "end": 4.23,
+          "thickness": 0.12,
+          "openings": [
+            {
+              "at": 2.72,
+              "width": 0.88,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L1:wall_6",
+          "axis": "x",
+          "line": 4.23,
+          "start": 7.582,
+          "end": 9.78,
+          "thickness": 0.12,
+          "openings": []
+        },
+        {
+          "id": "L1:wall_7",
+          "axis": "x",
+          "line": -0.28,
+          "start": -9.78,
+          "end": -3.5,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": -6.64,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L1:wall_8",
+          "axis": "x",
+          "line": -0.28,
+          "start": -3.5,
+          "end": 3.5,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": 0.0,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L1:wall_9",
+          "axis": "z",
+          "line": -3.5,
+          "start": -8.78,
+          "end": -0.28,
+          "thickness": 0.16,
+          "openings": []
+        },
+        {
+          "id": "L1:wall_10",
+          "axis": "x",
+          "line": -0.28,
+          "start": 3.5,
+          "end": 9.78,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": 4.35,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L1:wall_11",
+          "axis": "z",
+          "line": 3.5,
+          "start": -8.78,
+          "end": -0.28,
+          "thickness": 0.16,
+          "openings": []
+        }
+      ],
+      "slab_rects": [
+        {
+          "x": -9.78,
+          "z": -8.78,
+          "w": 19.56,
+          "d": 0.15
+        },
+        {
+          "x": -9.78,
+          "z": -3.42,
+          "w": 19.56,
+          "d": 12.2
+        },
+        {
+          "x": -9.78,
+          "z": -8.63,
+          "w": 17.44,
+          "d": 5.21
+        },
+        {
+          "x": 9.66,
+          "z": -8.63,
+          "w": 0.12,
+          "d": 5.21
+        }
+      ]
+    },
+    {
+      "floor": 2,
+      "elevation": 6.8,
+      "rooms": [
+        {
+          "id": "L2:corridor",
+          "label": "Corridor",
+          "role": "corridor",
+          "floor": 2,
+          "floor_material": "floor_corridor",
+          "rect": {
+            "x": -9.78,
+            "z": -0.2,
+            "w": 19.56,
+            "d": 2.2
+          }
+        },
+        {
+          "id": "L2:F_0",
+          "label": "Open Office 1",
+          "role": "office",
+          "floor": 2,
+          "floor_material": "floor_office",
+          "rect": {
+            "x": -9.78,
+            "z": 2.08,
+            "w": 6.28,
+            "d": 6.7
+          }
+        },
+        {
+          "id": "L2:F_1",
+          "label": "Meeting Room",
+          "role": "meeting",
+          "floor": 2,
+          "floor_material": "floor_meeting",
+          "rect": {
+            "x": -3.5,
+            "z": 2.08,
+            "w": 7.0,
+            "d": 6.7
+          }
+        },
+        {
+          "id": "L2:F_2",
+          "label": "Open Office 3",
+          "role": "office",
+          "floor": 2,
+          "floor_material": "floor_office",
+          "rect": {
+            "x": 3.5,
+            "z": 2.08,
+            "w": 6.28,
+            "d": 6.7
+          },
+          "floor_rects": [
+            {
+              "x": 3.5,
+              "z": 4.23,
+              "w": 6.28,
+              "d": 4.55
+            },
+            {
+              "x": 3.5,
+              "z": 2.08,
+              "w": 4.082,
+              "d": 2.15
+            }
+          ]
+        },
+        {
+          "id": "L2:F_2:bath",
+          "label": "Restroom",
+          "role": "bathroom",
+          "floor": 2,
+          "floor_material": "floor_bath",
+          "rect": {
+            "x": 7.582,
+            "z": 2.08,
+            "w": 2.198,
+            "d": 2.15
+          }
+        },
+        {
+          "id": "L2:B_0",
+          "label": "Restrooms",
+          "role": "washroom",
+          "floor": 2,
+          "floor_material": "floor_bath",
+          "rect": {
+            "x": -9.78,
+            "z": -8.78,
+            "w": 6.28,
+            "d": 8.5
+          }
+        },
+        {
+          "id": "L2:B_1",
+          "label": "Open Office 2",
+          "role": "office",
+          "floor": 2,
+          "floor_material": "floor_office",
+          "rect": {
+            "x": -3.5,
+            "z": -8.78,
+            "w": 7.0,
+            "d": 8.5
+          }
+        },
+        {
+          "id": "L2:B_2",
+          "label": "Open Office 3",
+          "role": "office",
+          "floor": 2,
+          "floor_material": "floor_office",
+          "rect": {
+            "x": 3.5,
+            "z": -8.78,
+            "w": 6.28,
+            "d": 8.5
+          }
+        }
+      ],
+      "corridors": [
+        {
+          "id": "L2:corridor",
+          "label": "Corridor",
+          "role": "corridor",
+          "floor": 2,
+          "floor_material": "floor_corridor",
+          "rect": {
+            "x": -9.78,
+            "z": -0.2,
+            "w": 19.56,
+            "d": 2.2
+          }
+        }
+      ],
+      "doors": [
+        {
+          "id": "L2:door_0",
+          "floor": 2,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": -6.64,
+          "line": 2.08,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": -7.28,
+            "z": 2.0,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L2:F_0"
+        },
+        {
+          "id": "L2:door_1",
+          "floor": 2,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": 0.0,
+          "line": 2.08,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": -0.64,
+            "z": 2.0,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L2:F_1"
+        },
+        {
+          "id": "L2:door_3",
+          "floor": 2,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": 5.541,
+          "line": 2.08,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": 4.901,
+            "z": 2.0,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L2:F_2"
+        },
+        {
+          "id": "L2:door_5",
+          "floor": 2,
+          "kind": "bathroom",
+          "mechanic": "hinged",
+          "axis": "z",
+          "at": 2.72,
+          "line": 7.582,
+          "width": 0.88,
+          "height": 2.45,
+          "rect": {
+            "x": 7.522,
+            "z": 2.28,
+            "w": 0.12,
+            "d": 0.88
+          },
+          "default_open": false,
+          "room_id": "L2:F_2:bath"
+        },
+        {
+          "id": "L2:door_7",
+          "floor": 2,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": -6.64,
+          "line": -0.28,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": -7.28,
+            "z": -0.36,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L2:B_0"
+        },
+        {
+          "id": "L2:door_8",
+          "floor": 2,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": 0.0,
+          "line": -0.28,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": -0.64,
+            "z": -0.36,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L2:B_1"
+        },
+        {
+          "id": "L2:door_10",
+          "floor": 2,
+          "kind": "interior",
+          "mechanic": "hinged",
+          "axis": "x",
+          "at": 4.35,
+          "line": -0.28,
+          "width": 1.28,
+          "height": 2.45,
+          "rect": {
+            "x": 3.71,
+            "z": -0.36,
+            "w": 1.28,
+            "d": 0.16
+          },
+          "default_open": false,
+          "room_id": "L2:B_2"
+        }
+      ],
+      "walls": [
+        {
+          "id": "L2:wall_0",
+          "axis": "x",
+          "line": 2.08,
+          "start": -9.78,
+          "end": -3.5,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": -6.64,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L2:wall_1",
+          "axis": "x",
+          "line": 2.08,
+          "start": -3.5,
+          "end": 3.5,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": 0.0,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L2:wall_2",
+          "axis": "z",
+          "line": -3.5,
+          "start": 2.08,
+          "end": 8.78,
+          "thickness": 0.16,
+          "openings": []
+        },
+        {
+          "id": "L2:wall_3",
+          "axis": "x",
+          "line": 2.08,
+          "start": 3.5,
+          "end": 9.78,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": 5.541,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L2:wall_4",
+          "axis": "z",
+          "line": 3.5,
+          "start": 2.08,
+          "end": 8.78,
+          "thickness": 0.16,
+          "openings": []
+        },
+        {
+          "id": "L2:wall_5",
+          "axis": "z",
+          "line": 7.582,
+          "start": 2.08,
+          "end": 4.23,
+          "thickness": 0.12,
+          "openings": [
+            {
+              "at": 2.72,
+              "width": 0.88,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L2:wall_6",
+          "axis": "x",
+          "line": 4.23,
+          "start": 7.582,
+          "end": 9.78,
+          "thickness": 0.12,
+          "openings": []
+        },
+        {
+          "id": "L2:wall_7",
+          "axis": "x",
+          "line": -0.28,
+          "start": -9.78,
+          "end": -3.5,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": -6.64,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L2:wall_8",
+          "axis": "x",
+          "line": -0.28,
+          "start": -3.5,
+          "end": 3.5,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": 0.0,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L2:wall_9",
+          "axis": "z",
+          "line": -3.5,
+          "start": -8.78,
+          "end": -0.28,
+          "thickness": 0.16,
+          "openings": []
+        },
+        {
+          "id": "L2:wall_10",
+          "axis": "x",
+          "line": -0.28,
+          "start": 3.5,
+          "end": 9.78,
+          "thickness": 0.16,
+          "openings": [
+            {
+              "at": 4.35,
+              "width": 1.28,
+              "height": 2.45,
+              "kind": "door"
+            }
+          ]
+        },
+        {
+          "id": "L2:wall_11",
+          "axis": "z",
+          "line": 3.5,
+          "start": -8.78,
+          "end": -0.28,
+          "thickness": 0.16,
+          "openings": []
+        }
+      ],
+      "slab_rects": [
+        {
+          "x": -9.78,
+          "z": -8.78,
+          "w": 19.56,
+          "d": 0.15
+        },
+        {
+          "x": -9.78,
+          "z": -3.42,
+          "w": 19.56,
+          "d": 12.2
+        },
+        {
+          "x": -9.78,
+          "z": -8.63,
+          "w": 17.44,
+          "d": 5.21
+        },
+        {
+          "x": 9.66,
+          "z": -8.63,
+          "w": 0.12,
+          "d": 5.21
+        }
+      ]
+    }
+  ],
+  "stairs": [
+    {
+      "id": "stair_L0_to_L1",
+      "from_floor": 0,
+      "to_floor": 1,
+      "rect": {
+        "x": 7.66,
+        "z": -8.63,
+        "w": 2.0,
+        "d": 8.0
+      },
+      "direction": [
+        0.0,
+        -1.0
+      ],
+      "width": 2.0,
+      "bottom_landing": {
+        "x": 7.66,
+        "z": -1.73,
+        "w": 2.0,
+        "d": 1.1
+      },
+      "top_landing": {
+        "x": 7.66,
+        "z": -8.63,
+        "w": 2.0,
+        "d": 1.1
+      },
+      "opening": {
+        "x": 7.66,
+        "z": -8.63,
+        "w": 2.0,
+        "d": 5.21
+      },
+      "step_count": 20,
+      "riser": 0.17,
+      "tread": 0.29,
+      "blondel": 0.63
+    },
+    {
+      "id": "stair_L1_to_L2",
+      "from_floor": 1,
+      "to_floor": 2,
+      "rect": {
+        "x": 7.66,
+        "z": -8.63,
+        "w": 2.0,
+        "d": 8.0
+      },
+      "direction": [
+        0.0,
+        -1.0
+      ],
+      "width": 2.0,
+      "bottom_landing": {
+        "x": 7.66,
+        "z": -1.73,
+        "w": 2.0,
+        "d": 1.1
+      },
+      "top_landing": {
+        "x": 7.66,
+        "z": -8.63,
+        "w": 2.0,
+        "d": 1.1
+      },
+      "opening": {
+        "x": 7.66,
+        "z": -8.63,
+        "w": 2.0,
+        "d": 5.21
+      },
+      "step_count": 20,
+      "riser": 0.17,
+      "tread": 0.29,
+      "blondel": 0.63
+    }
+  ],
+  "windows": [
+    {
+      "id": "win_0",
+      "floor": 0,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": -8.135,
+      "width": 1.35,
+      "bottom": 0.95,
+      "top": 2.45,
+      "room_id": "L0:F_0",
+      "style": "standard"
+    },
+    {
+      "id": "win_1",
+      "floor": 0,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": -4.85,
+      "width": 1.35,
+      "bottom": 0.95,
+      "top": 2.45,
+      "room_id": "L0:F_0",
+      "style": "standard"
+    },
+    {
+      "id": "win_2",
+      "floor": 0,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": -1.565,
+      "width": 1.35,
+      "bottom": 0.95,
+      "top": 2.45,
+      "room_id": "L0:F_0",
+      "style": "standard"
+    },
+    {
+      "id": "win_3",
+      "floor": 0,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": 1.775,
+      "width": 1.35,
+      "bottom": 0.95,
+      "top": 2.45,
+      "room_id": "L0:F_1",
+      "style": "standard"
+    },
+    {
+      "id": "win_4",
+      "floor": 0,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": 7.965,
+      "width": 1.35,
+      "bottom": 0.95,
+      "top": 2.45,
+      "room_id": "L0:F_1",
+      "style": "standard"
+    },
+    {
+      "id": "win_5",
+      "floor": 0,
+      "facade": "back",
+      "axis": "x",
+      "line": -8.89,
+      "at": -6.6,
+      "width": 0.75,
+      "bottom": 1.6,
+      "top": 2.2,
+      "room_id": "L0:B_0",
+      "style": "transom"
+    },
+    {
+      "id": "win_6",
+      "floor": 0,
+      "facade": "back",
+      "axis": "x",
+      "line": -8.89,
+      "at": -1.935,
+      "width": 1.35,
+      "bottom": 0.95,
+      "top": 2.45,
+      "room_id": "L0:B_1",
+      "style": "standard"
+    },
+    {
+      "id": "win_7",
+      "floor": 0,
+      "facade": "back",
+      "axis": "x",
+      "line": -8.89,
+      "at": 1.935,
+      "width": 1.35,
+      "bottom": 0.95,
+      "top": 2.45,
+      "room_id": "L0:B_1",
+      "style": "standard"
+    },
+    {
+      "id": "win_8",
+      "floor": 0,
+      "facade": "back",
+      "axis": "x",
+      "line": -8.89,
+      "at": 5.62,
+      "width": 1.35,
+      "bottom": 0.95,
+      "top": 2.45,
+      "room_id": "L0:B_2",
+      "style": "standard"
+    },
+    {
+      "id": "win_9",
+      "floor": 0,
+      "facade": "left",
+      "axis": "z",
+      "line": -9.89,
+      "at": 0.9,
+      "width": 1.26,
+      "bottom": 0.95,
+      "top": 2.45,
+      "room_id": "L0:corridor",
+      "style": "standard"
+    },
+    {
+      "id": "win_10",
+      "floor": 0,
+      "facade": "left",
+      "axis": "z",
+      "line": -9.89,
+      "at": 3.645,
+      "width": 1.35,
+      "bottom": 0.95,
+      "top": 2.45,
+      "room_id": "L0:F_0",
+      "style": "standard"
+    },
+    {
+      "id": "win_11",
+      "floor": 0,
+      "facade": "left",
+      "axis": "z",
+      "line": -9.89,
+      "at": 7.135,
+      "width": 1.35,
+      "bottom": 0.95,
+      "top": 2.45,
+      "room_id": "L0:F_0",
+      "style": "standard"
+    },
+    {
+      "id": "win_12",
+      "floor": 0,
+      "facade": "left",
+      "axis": "z",
+      "line": -9.89,
+      "at": -4.49,
+      "width": 0.75,
+      "bottom": 1.6,
+      "top": 2.2,
+      "room_id": "L0:B_0",
+      "style": "transom"
+    },
+    {
+      "id": "win_13",
+      "floor": 0,
+      "facade": "right",
+      "axis": "z",
+      "line": 9.89,
+      "at": 0.9,
+      "width": 1.26,
+      "bottom": 0.95,
+      "top": 2.45,
+      "room_id": "L0:corridor",
+      "style": "standard"
+    },
+    {
+      "id": "win_14",
+      "floor": 0,
+      "facade": "right",
+      "axis": "z",
+      "line": 9.89,
+      "at": 3.645,
+      "width": 1.35,
+      "bottom": 0.95,
+      "top": 2.45,
+      "room_id": "L0:F_1",
+      "style": "standard"
+    },
+    {
+      "id": "win_15",
+      "floor": 0,
+      "facade": "right",
+      "axis": "z",
+      "line": 9.89,
+      "at": 7.135,
+      "width": 1.35,
+      "bottom": 0.95,
+      "top": 2.45,
+      "room_id": "L0:F_1",
+      "style": "standard"
+    },
+    {
+      "id": "win_16",
+      "floor": 1,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": -8.135,
+      "width": 1.35,
+      "bottom": 4.35,
+      "top": 5.85,
+      "room_id": "L1:F_0",
+      "style": "standard"
+    },
+    {
+      "id": "win_17",
+      "floor": 1,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": -4.85,
+      "width": 1.35,
+      "bottom": 4.35,
+      "top": 5.85,
+      "room_id": "L1:F_0",
+      "style": "standard"
+    },
+    {
+      "id": "win_18",
+      "floor": 1,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": -1.565,
+      "width": 1.35,
+      "bottom": 4.35,
+      "top": 5.85,
+      "room_id": "L1:F_1",
+      "style": "standard"
+    },
+    {
+      "id": "win_19",
+      "floor": 1,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": 1.775,
+      "width": 1.35,
+      "bottom": 4.35,
+      "top": 5.85,
+      "room_id": "L1:F_1",
+      "style": "standard"
+    },
+    {
+      "id": "win_20",
+      "floor": 1,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": 5.065,
+      "width": 1.35,
+      "bottom": 4.35,
+      "top": 5.85,
+      "room_id": "L1:F_2",
+      "style": "standard"
+    },
+    {
+      "id": "win_21",
+      "floor": 1,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": 8.135,
+      "width": 1.35,
+      "bottom": 4.35,
+      "top": 5.85,
+      "room_id": "L1:F_2",
+      "style": "standard"
+    },
+    {
+      "id": "win_22",
+      "floor": 1,
+      "facade": "back",
+      "axis": "x",
+      "line": -8.89,
+      "at": -6.6,
+      "width": 0.75,
+      "bottom": 5.0,
+      "top": 5.6,
+      "room_id": "L1:B_0",
+      "style": "transom"
+    },
+    {
+      "id": "win_23",
+      "floor": 1,
+      "facade": "back",
+      "axis": "x",
+      "line": -8.89,
+      "at": -1.935,
+      "width": 1.35,
+      "bottom": 4.35,
+      "top": 5.85,
+      "room_id": "L1:B_1",
+      "style": "standard"
+    },
+    {
+      "id": "win_24",
+      "floor": 1,
+      "facade": "back",
+      "axis": "x",
+      "line": -8.89,
+      "at": 1.935,
+      "width": 1.35,
+      "bottom": 4.35,
+      "top": 5.85,
+      "room_id": "L1:B_1",
+      "style": "standard"
+    },
+    {
+      "id": "win_25",
+      "floor": 1,
+      "facade": "back",
+      "axis": "x",
+      "line": -8.89,
+      "at": 5.62,
+      "width": 1.35,
+      "bottom": 4.35,
+      "top": 5.85,
+      "room_id": "L1:B_2",
+      "style": "standard"
+    },
+    {
+      "id": "win_26",
+      "floor": 1,
+      "facade": "left",
+      "axis": "z",
+      "line": -9.89,
+      "at": 0.9,
+      "width": 1.26,
+      "bottom": 4.35,
+      "top": 5.85,
+      "room_id": "L1:corridor",
+      "style": "standard"
+    },
+    {
+      "id": "win_27",
+      "floor": 1,
+      "facade": "left",
+      "axis": "z",
+      "line": -9.89,
+      "at": 3.645,
+      "width": 1.35,
+      "bottom": 4.35,
+      "top": 5.85,
+      "room_id": "L1:F_0",
+      "style": "standard"
+    },
+    {
+      "id": "win_28",
+      "floor": 1,
+      "facade": "left",
+      "axis": "z",
+      "line": -9.89,
+      "at": 7.135,
+      "width": 1.35,
+      "bottom": 4.35,
+      "top": 5.85,
+      "room_id": "L1:F_0",
+      "style": "standard"
+    },
+    {
+      "id": "win_29",
+      "floor": 1,
+      "facade": "left",
+      "axis": "z",
+      "line": -9.89,
+      "at": -4.49,
+      "width": 0.75,
+      "bottom": 5.0,
+      "top": 5.6,
+      "room_id": "L1:B_0",
+      "style": "transom"
+    },
+    {
+      "id": "win_30",
+      "floor": 1,
+      "facade": "right",
+      "axis": "z",
+      "line": 9.89,
+      "at": 0.9,
+      "width": 1.26,
+      "bottom": 4.35,
+      "top": 5.85,
+      "room_id": "L1:corridor",
+      "style": "standard"
+    },
+    {
+      "id": "win_31",
+      "floor": 1,
+      "facade": "right",
+      "axis": "z",
+      "line": 9.89,
+      "at": 7.135,
+      "width": 1.35,
+      "bottom": 4.35,
+      "top": 5.85,
+      "room_id": "L1:F_2",
+      "style": "standard"
+    },
+    {
+      "id": "win_32",
+      "floor": 1,
+      "facade": "right",
+      "axis": "z",
+      "line": 9.89,
+      "at": 3.165,
+      "width": 0.75,
+      "bottom": 5.0,
+      "top": 5.6,
+      "room_id": "L1:F_2:bath",
+      "style": "transom"
+    },
+    {
+      "id": "win_33",
+      "floor": 2,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": -8.135,
+      "width": 1.35,
+      "bottom": 7.75,
+      "top": 9.25,
+      "room_id": "L2:F_0",
+      "style": "standard"
+    },
+    {
+      "id": "win_34",
+      "floor": 2,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": -4.85,
+      "width": 1.35,
+      "bottom": 7.75,
+      "top": 9.25,
+      "room_id": "L2:F_0",
+      "style": "standard"
+    },
+    {
+      "id": "win_35",
+      "floor": 2,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": -1.565,
+      "width": 1.35,
+      "bottom": 7.75,
+      "top": 9.25,
+      "room_id": "L2:F_1",
+      "style": "standard"
+    },
+    {
+      "id": "win_36",
+      "floor": 2,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": 1.775,
+      "width": 1.35,
+      "bottom": 7.75,
+      "top": 9.25,
+      "room_id": "L2:F_1",
+      "style": "standard"
+    },
+    {
+      "id": "win_37",
+      "floor": 2,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": 5.065,
+      "width": 1.35,
+      "bottom": 7.75,
+      "top": 9.25,
+      "room_id": "L2:F_2",
+      "style": "standard"
+    },
+    {
+      "id": "win_38",
+      "floor": 2,
+      "facade": "front",
+      "axis": "x",
+      "line": 8.89,
+      "at": 8.135,
+      "width": 1.35,
+      "bottom": 7.75,
+      "top": 9.25,
+      "room_id": "L2:F_2",
+      "style": "standard"
+    },
+    {
+      "id": "win_39",
+      "floor": 2,
+      "facade": "back",
+      "axis": "x",
+      "line": -8.89,
+      "at": -6.6,
+      "width": 0.75,
+      "bottom": 8.4,
+      "top": 9.0,
+      "room_id": "L2:B_0",
+      "style": "transom"
+    },
+    {
+      "id": "win_40",
+      "floor": 2,
+      "facade": "back",
+      "axis": "x",
+      "line": -8.89,
+      "at": -1.935,
+      "width": 1.35,
+      "bottom": 7.75,
+      "top": 9.25,
+      "room_id": "L2:B_1",
+      "style": "standard"
+    },
+    {
+      "id": "win_41",
+      "floor": 2,
+      "facade": "back",
+      "axis": "x",
+      "line": -8.89,
+      "at": 1.935,
+      "width": 1.35,
+      "bottom": 7.75,
+      "top": 9.25,
+      "room_id": "L2:B_1",
+      "style": "standard"
+    },
+    {
+      "id": "win_42",
+      "floor": 2,
+      "facade": "back",
+      "axis": "x",
+      "line": -8.89,
+      "at": 5.62,
+      "width": 1.35,
+      "bottom": 7.75,
+      "top": 9.25,
+      "room_id": "L2:B_2",
+      "style": "standard"
+    },
+    {
+      "id": "win_43",
+      "floor": 2,
+      "facade": "left",
+      "axis": "z",
+      "line": -9.89,
+      "at": 0.9,
+      "width": 1.26,
+      "bottom": 7.75,
+      "top": 9.25,
+      "room_id": "L2:corridor",
+      "style": "standard"
+    },
+    {
+      "id": "win_44",
+      "floor": 2,
+      "facade": "left",
+      "axis": "z",
+      "line": -9.89,
+      "at": 3.645,
+      "width": 1.35,
+      "bottom": 7.75,
+      "top": 9.25,
+      "room_id": "L2:F_0",
+      "style": "standard"
+    },
+    {
+      "id": "win_45",
+      "floor": 2,
+      "facade": "left",
+      "axis": "z",
+      "line": -9.89,
+      "at": 7.135,
+      "width": 1.35,
+      "bottom": 7.75,
+      "top": 9.25,
+      "room_id": "L2:F_0",
+      "style": "standard"
+    },
+    {
+      "id": "win_46",
+      "floor": 2,
+      "facade": "left",
+      "axis": "z",
+      "line": -9.89,
+      "at": -4.49,
+      "width": 0.75,
+      "bottom": 8.4,
+      "top": 9.0,
+      "room_id": "L2:B_0",
+      "style": "transom"
+    },
+    {
+      "id": "win_47",
+      "floor": 2,
+      "facade": "right",
+      "axis": "z",
+      "line": 9.89,
+      "at": 0.9,
+      "width": 1.26,
+      "bottom": 7.75,
+      "top": 9.25,
+      "room_id": "L2:corridor",
+      "style": "standard"
+    },
+    {
+      "id": "win_48",
+      "floor": 2,
+      "facade": "right",
+      "axis": "z",
+      "line": 9.89,
+      "at": 7.135,
+      "width": 1.35,
+      "bottom": 7.75,
+      "top": 9.25,
+      "room_id": "L2:F_2",
+      "style": "standard"
+    },
+    {
+      "id": "win_49",
+      "floor": 2,
+      "facade": "right",
+      "axis": "z",
+      "line": 9.89,
+      "at": 3.165,
+      "width": 0.75,
+      "bottom": 8.4,
+      "top": 9.0,
+      "room_id": "L2:F_2:bath",
+      "style": "transom"
+    }
+  ],
+  "balconies": [],
+  "veranda": {
+    "depth": 2.0,
+    "rect": {
+      "x": -10.0,
+      "z": 9.0,
+      "w": 20.0,
+      "d": 2.0
+    },
+    "canopy_y": 3.05,
+    "columns": [
+      {
+        "x": -9.84,
+        "z": 10.87,
+        "size": 0.26
+      },
+      {
+        "x": -5.904,
+        "z": 10.87,
+        "size": 0.26
+      },
+      {
+        "x": -1.968,
+        "z": 10.87,
+        "size": 0.26
+      },
+      {
+        "x": 1.968,
+        "z": 10.87,
+        "size": 0.26
+      },
+      {
+        "x": 9.84,
+        "z": 10.87,
+        "size": 0.26
+      }
+    ]
+  },
+  "fixtures": [
+    {
+      "floor": 0,
+      "role": "lobby",
+      "kind": "reception_counter",
+      "facing": "+z",
+      "center": [
+        -4.89,
+        0.52,
+        3.88
+      ],
+      "size": [
+        2.8,
+        1.04,
+        0.82
+      ],
+      "color": "#9f7b5b",
+      "collides": true,
+      "id": "fx_0"
+    },
+    {
+      "floor": 0,
+      "role": "lobby",
+      "kind": "sofa",
+      "facing": "-z",
+      "center": [
+        -8.13,
+        0.38,
+        7.23
+      ],
+      "size": [
+        1.85,
+        0.76,
+        0.78
+      ],
+      "color": "#758d7f",
+      "collides": true,
+      "id": "fx_1"
+    },
+    {
+      "floor": 0,
+      "role": "lobby",
+      "kind": "coffee_table",
+      "facing": "+z",
+      "center": [
+        -8.13,
+        0.22,
+        6.28
+      ],
+      "size": [
+        1.1,
+        0.44,
+        0.56
+      ],
+      "color": "#b6946e",
+      "collides": true,
+      "id": "fx_2"
+    },
+    {
+      "floor": 0,
+      "role": "lobby",
+      "kind": "waiting_bench",
+      "facing": "-z",
+      "center": [
+        -1.55,
+        0.24,
+        7.23
+      ],
+      "size": [
+        1.55,
+        0.48,
+        0.52
+      ],
+      "color": "#a68262",
+      "collides": true,
+      "id": "fx_3"
+    },
+    {
+      "floor": 0,
+      "role": "lobby",
+      "kind": "reception_counter",
+      "facing": "+z",
+      "center": [
+        4.89,
+        0.52,
+        3.88
+      ],
+      "size": [
+        2.8,
+        1.04,
+        0.82
+      ],
+      "color": "#9f7b5b",
+      "collides": true,
+      "id": "fx_4"
+    },
+    {
+      "floor": 0,
+      "role": "lobby",
+      "kind": "sofa",
+      "facing": "-z",
+      "center": [
+        1.65,
+        0.38,
+        7.23
+      ],
+      "size": [
+        1.85,
+        0.76,
+        0.78
+      ],
+      "color": "#758d7f",
+      "collides": true,
+      "id": "fx_5"
+    },
+    {
+      "floor": 0,
+      "role": "lobby",
+      "kind": "coffee_table",
+      "facing": "+z",
+      "center": [
+        1.65,
+        0.22,
+        6.28
+      ],
+      "size": [
+        1.1,
+        0.44,
+        0.56
+      ],
+      "color": "#b6946e",
+      "collides": true,
+      "id": "fx_6"
+    },
+    {
+      "floor": 0,
+      "role": "lobby",
+      "kind": "waiting_bench",
+      "facing": "-z",
+      "center": [
+        8.23,
+        0.24,
+        7.23
+      ],
+      "size": [
+        1.55,
+        0.48,
+        0.52
+      ],
+      "color": "#a68262",
+      "collides": true,
+      "id": "fx_7"
+    },
+    {
+      "floor": 0,
+      "role": "washroom",
+      "kind": "toilet",
+      "facing": "+z",
+      "center": [
+        -9.23,
+        0.38,
+        -8.3
+      ],
+      "size": [
+        0.46,
+        0.76,
+        0.62
+      ],
+      "color": "#f7f5ec",
+      "collides": true,
+      "id": "fx_8"
+    },
+    {
+      "floor": 0,
+      "role": "washroom",
+      "kind": "toilet",
+      "facing": "+z",
+      "center": [
+        -8.18,
+        0.38,
+        -8.3
+      ],
+      "size": [
+        0.46,
+        0.76,
+        0.62
+      ],
+      "color": "#f7f5ec",
+      "collides": true,
+      "id": "fx_9"
+    },
+    {
+      "floor": 0,
+      "role": "washroom",
+      "kind": "toilet",
+      "facing": "+z",
+      "center": [
+        -7.13,
+        0.38,
+        -8.3
+      ],
+      "size": [
+        0.46,
+        0.76,
+        0.62
+      ],
+      "color": "#f7f5ec",
+      "collides": true,
+      "id": "fx_10"
+    },
+    {
+      "floor": 0,
+      "role": "washroom",
+      "kind": "vanity",
+      "facing": "+z",
+      "center": [
+        -4.85,
+        0.44,
+        -8.36
+      ],
+      "size": [
+        2.0,
+        0.88,
+        0.54
+      ],
+      "color": "#d0c5ad",
+      "collides": true,
+      "id": "fx_11"
+    },
+    {
+      "floor": 0,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        -1.175,
+        0.5,
+        -5.83
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_12"
+    },
+    {
+      "floor": 0,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        1.175,
+        0.5,
+        -5.83
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_13"
+    },
+    {
+      "floor": 0,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        -1.175,
+        0.5,
+        -3.23
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_14"
+    },
+    {
+      "floor": 0,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        1.175,
+        0.5,
+        -3.23
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_15"
+    },
+    {
+      "floor": 0,
+      "role": "office",
+      "kind": "archive_cabinet",
+      "facing": "+x",
+      "center": [
+        -3.05,
+        0.72,
+        -4.53
+      ],
+      "size": [
+        0.52,
+        1.44,
+        1.8
+      ],
+      "color": "#8f7a62",
+      "collides": true,
+      "id": "fx_16"
+    },
+    {
+      "floor": 0,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        5.645,
+        0.5,
+        -5.83
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_17"
+    },
+    {
+      "floor": 0,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        5.645,
+        0.5,
+        -3.23
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_18"
+    },
+    {
+      "floor": 0,
+      "role": "office",
+      "kind": "archive_cabinet",
+      "facing": "+x",
+      "center": [
+        3.95,
+        0.72,
+        -4.53
+      ],
+      "size": [
+        0.52,
+        1.44,
+        1.8
+      ],
+      "color": "#8f7a62",
+      "collides": true,
+      "id": "fx_19"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "-z",
+      "center": [
+        -7.635,
+        3.9,
+        4.58
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_20"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "-z",
+      "center": [
+        -5.645,
+        3.9,
+        4.58
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_21"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "-z",
+      "center": [
+        -7.635,
+        3.9,
+        6.28
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_22"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "-z",
+      "center": [
+        -5.645,
+        3.9,
+        6.28
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_23"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "archive_cabinet",
+      "facing": "+x",
+      "center": [
+        -9.33,
+        4.12,
+        5.43
+      ],
+      "size": [
+        0.52,
+        1.44,
+        1.8
+      ],
+      "color": "#8f7a62",
+      "collides": true,
+      "id": "fx_24"
+    },
+    {
+      "floor": 1,
+      "role": "meeting",
+      "kind": "conference_table",
+      "facing": "+z",
+      "center": [
+        0.0,
+        3.8,
+        5.43
+      ],
+      "size": [
+        3.4,
+        0.8,
+        2.15
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_25"
+    },
+    {
+      "floor": 1,
+      "role": "meeting",
+      "kind": "archive_cabinet",
+      "facing": "-z",
+      "center": [
+        0.0,
+        3.84,
+        8.3
+      ],
+      "size": [
+        2.0,
+        0.88,
+        0.48
+      ],
+      "color": "#9f7b5b",
+      "collides": true,
+      "id": "fx_26"
+    },
+    {
+      "floor": 1,
+      "role": "bathroom",
+      "kind": "bathtub",
+      "facing": "-z",
+      "center": [
+        8.87,
+        3.67,
+        3.79
+      ],
+      "size": [
+        1.58,
+        0.54,
+        0.64
+      ],
+      "color": "#aed0cd",
+      "collides": true,
+      "id": "fx_27"
+    },
+    {
+      "floor": 1,
+      "role": "bathroom",
+      "kind": "vanity",
+      "facing": "+z",
+      "center": [
+        9.32,
+        3.84,
+        2.42
+      ],
+      "size": [
+        0.68,
+        0.88,
+        0.44
+      ],
+      "color": "#d0c5ad",
+      "collides": true,
+      "id": "fx_28"
+    },
+    {
+      "floor": 1,
+      "role": "bathroom",
+      "kind": "toilet",
+      "facing": "+z",
+      "center": [
+        8.66,
+        3.78,
+        2.47
+      ],
+      "size": [
+        0.4,
+        0.76,
+        0.54
+      ],
+      "color": "#f7f5ec",
+      "collides": true,
+      "id": "fx_29"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "-z",
+      "center": [
+        5.645,
+        3.9,
+        6.555
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_30"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "-z",
+      "center": [
+        7.635,
+        3.9,
+        6.555
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_31"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "archive_cabinet",
+      "facing": "+x",
+      "center": [
+        3.95,
+        4.12,
+        6.555
+      ],
+      "size": [
+        0.52,
+        1.44,
+        1.5575
+      ],
+      "color": "#8f7a62",
+      "collides": true,
+      "id": "fx_32"
+    },
+    {
+      "floor": 1,
+      "role": "washroom",
+      "kind": "toilet",
+      "facing": "+z",
+      "center": [
+        -9.23,
+        3.78,
+        -8.3
+      ],
+      "size": [
+        0.46,
+        0.76,
+        0.62
+      ],
+      "color": "#f7f5ec",
+      "collides": true,
+      "id": "fx_33"
+    },
+    {
+      "floor": 1,
+      "role": "washroom",
+      "kind": "toilet",
+      "facing": "+z",
+      "center": [
+        -8.18,
+        3.78,
+        -8.3
+      ],
+      "size": [
+        0.46,
+        0.76,
+        0.62
+      ],
+      "color": "#f7f5ec",
+      "collides": true,
+      "id": "fx_34"
+    },
+    {
+      "floor": 1,
+      "role": "washroom",
+      "kind": "toilet",
+      "facing": "+z",
+      "center": [
+        -7.13,
+        3.78,
+        -8.3
+      ],
+      "size": [
+        0.46,
+        0.76,
+        0.62
+      ],
+      "color": "#f7f5ec",
+      "collides": true,
+      "id": "fx_35"
+    },
+    {
+      "floor": 1,
+      "role": "washroom",
+      "kind": "vanity",
+      "facing": "+z",
+      "center": [
+        -4.85,
+        3.84,
+        -8.36
+      ],
+      "size": [
+        2.0,
+        0.88,
+        0.54
+      ],
+      "color": "#d0c5ad",
+      "collides": true,
+      "id": "fx_36"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        -1.175,
+        3.9,
+        -5.83
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_37"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        1.175,
+        3.9,
+        -5.83
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_38"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        -1.175,
+        3.9,
+        -3.23
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_39"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        1.175,
+        3.9,
+        -3.23
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_40"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "archive_cabinet",
+      "facing": "+x",
+      "center": [
+        -3.05,
+        4.12,
+        -4.53
+      ],
+      "size": [
+        0.52,
+        1.44,
+        1.8
+      ],
+      "color": "#8f7a62",
+      "collides": true,
+      "id": "fx_41"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        5.645,
+        3.9,
+        -5.83
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_42"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        5.645,
+        3.9,
+        -3.23
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_43"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "archive_cabinet",
+      "facing": "+x",
+      "center": [
+        3.95,
+        4.12,
+        -4.53
+      ],
+      "size": [
+        0.52,
+        1.44,
+        1.8
+      ],
+      "color": "#8f7a62",
+      "collides": true,
+      "id": "fx_44"
+    },
+    {
+      "floor": 2,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "-z",
+      "center": [
+        -7.635,
+        7.3,
+        4.58
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_45"
+    },
+    {
+      "floor": 2,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "-z",
+      "center": [
+        -5.645,
+        7.3,
+        4.58
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_46"
+    },
+    {
+      "floor": 2,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "-z",
+      "center": [
+        -7.635,
+        7.3,
+        6.28
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_47"
+    },
+    {
+      "floor": 2,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "-z",
+      "center": [
+        -5.645,
+        7.3,
+        6.28
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_48"
+    },
+    {
+      "floor": 2,
+      "role": "office",
+      "kind": "archive_cabinet",
+      "facing": "+x",
+      "center": [
+        -9.33,
+        7.52,
+        5.43
+      ],
+      "size": [
+        0.52,
+        1.44,
+        1.8
+      ],
+      "color": "#8f7a62",
+      "collides": true,
+      "id": "fx_49"
+    },
+    {
+      "floor": 2,
+      "role": "meeting",
+      "kind": "conference_table",
+      "facing": "+z",
+      "center": [
+        0.0,
+        7.2,
+        5.43
+      ],
+      "size": [
+        3.4,
+        0.8,
+        2.15
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_50"
+    },
+    {
+      "floor": 2,
+      "role": "meeting",
+      "kind": "archive_cabinet",
+      "facing": "-z",
+      "center": [
+        0.0,
+        7.24,
+        8.3
+      ],
+      "size": [
+        2.0,
+        0.88,
+        0.48
+      ],
+      "color": "#9f7b5b",
+      "collides": true,
+      "id": "fx_51"
+    },
+    {
+      "floor": 2,
+      "role": "bathroom",
+      "kind": "bathtub",
+      "facing": "-z",
+      "center": [
+        8.87,
+        7.07,
+        3.79
+      ],
+      "size": [
+        1.58,
+        0.54,
+        0.64
+      ],
+      "color": "#aed0cd",
+      "collides": true,
+      "id": "fx_52"
+    },
+    {
+      "floor": 2,
+      "role": "bathroom",
+      "kind": "vanity",
+      "facing": "+z",
+      "center": [
+        9.32,
+        7.24,
+        2.42
+      ],
+      "size": [
+        0.68,
+        0.88,
+        0.44
+      ],
+      "color": "#d0c5ad",
+      "collides": true,
+      "id": "fx_53"
+    },
+    {
+      "floor": 2,
+      "role": "bathroom",
+      "kind": "toilet",
+      "facing": "+z",
+      "center": [
+        8.66,
+        7.18,
+        2.47
+      ],
+      "size": [
+        0.4,
+        0.76,
+        0.54
+      ],
+      "color": "#f7f5ec",
+      "collides": true,
+      "id": "fx_54"
+    },
+    {
+      "floor": 2,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "-z",
+      "center": [
+        5.645,
+        7.3,
+        6.555
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_55"
+    },
+    {
+      "floor": 2,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "-z",
+      "center": [
+        7.635,
+        7.3,
+        6.555
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_56"
+    },
+    {
+      "floor": 2,
+      "role": "office",
+      "kind": "archive_cabinet",
+      "facing": "+x",
+      "center": [
+        3.95,
+        7.52,
+        6.555
+      ],
+      "size": [
+        0.52,
+        1.44,
+        1.5575
+      ],
+      "color": "#8f7a62",
+      "collides": true,
+      "id": "fx_57"
+    },
+    {
+      "floor": 2,
+      "role": "washroom",
+      "kind": "toilet",
+      "facing": "+z",
+      "center": [
+        -9.23,
+        7.18,
+        -8.3
+      ],
+      "size": [
+        0.46,
+        0.76,
+        0.62
+      ],
+      "color": "#f7f5ec",
+      "collides": true,
+      "id": "fx_58"
+    },
+    {
+      "floor": 2,
+      "role": "washroom",
+      "kind": "toilet",
+      "facing": "+z",
+      "center": [
+        -8.18,
+        7.18,
+        -8.3
+      ],
+      "size": [
+        0.46,
+        0.76,
+        0.62
+      ],
+      "color": "#f7f5ec",
+      "collides": true,
+      "id": "fx_59"
+    },
+    {
+      "floor": 2,
+      "role": "washroom",
+      "kind": "toilet",
+      "facing": "+z",
+      "center": [
+        -7.13,
+        7.18,
+        -8.3
+      ],
+      "size": [
+        0.46,
+        0.76,
+        0.62
+      ],
+      "color": "#f7f5ec",
+      "collides": true,
+      "id": "fx_60"
+    },
+    {
+      "floor": 2,
+      "role": "washroom",
+      "kind": "vanity",
+      "facing": "+z",
+      "center": [
+        -4.85,
+        7.24,
+        -8.36
+      ],
+      "size": [
+        2.0,
+        0.88,
+        0.54
+      ],
+      "color": "#d0c5ad",
+      "collides": true,
+      "id": "fx_61"
+    },
+    {
+      "floor": 2,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        -1.175,
+        7.3,
+        -5.83
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_62"
+    },
+    {
+      "floor": 2,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        1.175,
+        7.3,
+        -5.83
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_63"
+    },
+    {
+      "floor": 2,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        -1.175,
+        7.3,
+        -3.23
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_64"
+    },
+    {
+      "floor": 2,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        1.175,
+        7.3,
+        -3.23
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_65"
+    },
+    {
+      "floor": 2,
+      "role": "office",
+      "kind": "archive_cabinet",
+      "facing": "+x",
+      "center": [
+        -3.05,
+        7.52,
+        -4.53
+      ],
+      "size": [
+        0.52,
+        1.44,
+        1.8
+      ],
+      "color": "#8f7a62",
+      "collides": true,
+      "id": "fx_66"
+    },
+    {
+      "floor": 2,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        5.645,
+        7.3,
+        -5.83
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_67"
+    },
+    {
+      "floor": 2,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        5.645,
+        7.3,
+        -3.23
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_68"
+    },
+    {
+      "floor": 2,
+      "role": "office",
+      "kind": "archive_cabinet",
+      "facing": "+x",
+      "center": [
+        3.95,
+        7.52,
+        -4.53
+      ],
+      "size": [
+        0.52,
+        1.44,
+        1.8
+      ],
+      "color": "#8f7a62",
+      "collides": true,
+      "id": "fx_69"
+    }
+  ],
+  "diagnostics": {
+    "decisions": 4,
+    "propagations": 8,
+    "backtracks": 0,
+    "variables": 12,
+    "clauses": 18,
+    "status": "SAT"
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "min_headroom": 2.2,
+    "blondel": 0.63
+  },
+  "assets": {
+    "shell_glb": "office_shell.glb",
+    "fitout_glb": "office_fitout.glb",
+    "blend": null
+  }
+}

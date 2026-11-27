@@ -1,0 +1,561 @@
+[gd_scene load_steps=45 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/asphalt_track_color.jpg" id="Asphalt0"]
+[ext_resource type="Texture2D" path="res://assets/textures/asphalt_track_normal.jpg" id="Asphalt1"]
+[ext_resource type="Texture2D" path="res://assets/textures/asphalt_track_roughness.jpg" id="Asphalt2"]
+[ext_resource type="Texture2D" path="res://assets/textures/asphalt_track_color.jpg" id="Ground0"]
+[ext_resource type="Texture2D" path="res://assets/textures/asphalt_track_normal.jpg" id="Ground1"]
+[ext_resource type="Texture2D" path="res://assets/textures/asphalt_track_roughness.jpg" id="Ground2"]
+[ext_resource type="Texture2D" path="res://assets/textures/brick_wall_001_color.jpg" id="Brick0"]
+[ext_resource type="Texture2D" path="res://assets/textures/brick_wall_001_normal.jpg" id="Brick1"]
+[ext_resource type="Texture2D" path="res://assets/textures/brick_wall_001_roughness.jpg" id="Brick2"]
+[ext_resource type="Texture2D" path="res://assets/textures/corrugated_iron_03_color.jpg" id="Sheet0"]
+[ext_resource type="Texture2D" path="res://assets/textures/corrugated_iron_03_normal.jpg" id="Sheet1"]
+[ext_resource type="Texture2D" path="res://assets/textures/corrugated_iron_03_roughness.jpg" id="Sheet2"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_floor_02_color.jpg" id="Concrete0"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_floor_02_normal.jpg" id="Concrete1"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_floor_02_roughness.jpg" id="Concrete2"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="Player"]
+[ext_resource type="PackedScene" path="res://lessons/warehouse.tscn" id="Warehouse"]
+[ext_resource type="Texture2D" path="res://assets/textures/overcast_soil_puresky.hdr" id="SkyImage"]
+[ext_resource type="Script" path="res://world/ban_klang.gd" id="Level"]
+[ext_resource type="Script" path="res://ui/world_map.gd" id="Map"]
+[ext_resource type="Script" path="res://world/nature/countryside.gd" id="Countryside"]
+[ext_resource type="Script" path="res://world/region/region.gd" id="Region"]
+[ext_resource type="Script" path="res://world/district_buildings.gd" id="DistrictBuildings"]
+[ext_resource type="Script" path="res://world/weather/weather.gd" id="Weather"]
+[ext_resource type="Script" path="res://world/traffic/road_users.gd" id="RoadUsers"]
+[ext_resource type="PackedScene" path="res://assets/props/street_lamp_01/street_lamp_01.gltf" id="RoadLamp"]
+[ext_resource type="PackedScene" path="res://assets/props/exterior_aircon_unit/exterior_aircon_unit.gltf" id="AC"]
+[ext_resource type="PackedScene" path="res://assets/props/Barrel_01/Barrel_01.gltf" id="Drum"]
+
+[sub_resource type="StandardMaterial3D" id="Asphalt"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("Asphalt0")
+normal_enabled = true
+normal_scale = 0.58
+normal_texture = ExtResource("Asphalt1")
+roughness_texture = ExtResource("Asphalt2")
+metallic = 0
+texture_filter = 5
+uv1_triplanar = true
+uv1_scale = Vector3(0.28, 0.28, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="Ground"]
+albedo_color = Color(0.65, 0.68, 0.63, 1)
+albedo_texture = ExtResource("Ground0")
+normal_enabled = true
+normal_scale = 0.58
+normal_texture = ExtResource("Ground1")
+roughness_texture = ExtResource("Ground2")
+metallic = 0
+texture_filter = 5
+uv1_triplanar = true
+uv1_scale = Vector3(0.18, 0.18, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="Brick"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("Brick0")
+normal_enabled = true
+normal_scale = 0.58
+normal_texture = ExtResource("Brick1")
+roughness_texture = ExtResource("Brick2")
+metallic = 0
+texture_filter = 5
+uv1_triplanar = true
+uv1_scale = Vector3(0.59, 0.59, 0.59)
+
+[sub_resource type="StandardMaterial3D" id="Sheet"]
+albedo_color = Color(0.76, 0.82, 0.77, 1)
+albedo_texture = ExtResource("Sheet0")
+normal_enabled = true
+normal_scale = 0.58
+normal_texture = ExtResource("Sheet1")
+roughness_texture = ExtResource("Sheet2")
+metallic = 0.22
+texture_filter = 5
+uv1_triplanar = true
+uv1_scale = Vector3(0.51, 0.51, 0.51)
+
+[sub_resource type="StandardMaterial3D" id="TerracottaTrim"]
+albedo_color = Color(0.68, 0.36, 0.24, 1)
+roughness = 0.82
+metallic = 0
+
+[sub_resource type="BoxOccluder3D" id="CustomsBoothOccluder"]
+size = Vector3(1.5, 2.4, 4.4)
+
+[sub_resource type="StandardMaterial3D" id="Concrete"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("Concrete0")
+normal_enabled = true
+normal_scale = 0.58
+normal_texture = ExtResource("Concrete1")
+roughness_texture = ExtResource("Concrete2")
+metallic = 0
+texture_filter = 5
+uv1_triplanar = true
+uv1_scale = Vector3(0.43, 0.43, 0.43)
+
+[sub_resource type="StandardMaterial3D" id="Frame"]
+albedo_color = Color(0.11, 0.23, 0.22, 1)
+roughness = 0.56
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Lane"]
+albedo_color = Color(0.76, 0.62, 0.33, 1)
+roughness = 0.8
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="White"]
+albedo_color = Color(0.78, 0.79, 0.75, 1)
+roughness = 0.8
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Glass"]
+albedo_color = Color(0.18, 0.31, 0.35, 1)
+roughness = 0.27
+metallic = 0.22
+
+[sub_resource type="PanoramaSkyMaterial" id="Panorama"]
+panorama = ExtResource("SkyImage")
+
+[sub_resource type="Sky" id="Sky"]
+resource_local_to_scene = true
+radiance_size = 1
+sky_material = SubResource("Panorama")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+background_energy_multiplier = 0.85
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.8, 0.85, 1)
+ambient_light_energy = 0.77
+fog_enabled = true
+fog_light_color = Color(0.65, 0.69, 0.71, 1)
+fog_density = 0.0027
+
+[sub_resource type="BoxShape3D" id="Arrival"]
+size = Vector3(7.0, 3.0, 6.8)
+
+[sub_resource type="StyleBoxFlat" id="HUDBox"]
+bg_color = Color(0.05, 0.09, 0.11, 0.92)
+content_margin_left = 16.0
+content_margin_right = 17.0
+content_margin_top = 12.0
+content_margin_bottom = 13.0
+border_width_left = 3
+border_color = Color(0.89, 0.69, 0.34, 1)
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+
+[node name="BanKlangFreightDistrict" type="Node3D"]
+script = ExtResource("Level")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Daylight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-45, -36, 0)
+light_color = Color(1, 0.96, 0.87, 1)
+light_energy = 0.77
+shadow_enabled = true
+directional_shadow_max_distance = 88.0
+
+[node name="District" type="Node3D" parent="."]
+
+[node name="DistrictGround" type="CSGBox3D" parent="District" groups=["map_area"]]
+position = Vector3(-0.5, -0.195, -5)
+size = Vector3(117, 0.38, 120)
+material = SubResource("Ground")
+use_collision = true
+metadata/kind = "district"
+
+[node name="MarketRoad" type="CSGBox3D" parent="District" groups=["map_area"]]
+position = Vector3(-0.5, 0.006, 19)
+size = Vector3(117, 0.022, 10.5)
+material = SubResource("Asphalt")
+use_collision = true
+metadata/kind = "road"
+
+[node name="CrossingRoad" type="CSGBox3D" parent="District" groups=["map_area"]]
+position = Vector3(27, 0.011, -15.5)
+size = Vector3(10.5, 0.024, 59)
+material = SubResource("Asphalt")
+use_collision = true
+metadata/kind = "road"
+
+[node name="FreightLink" type="CSGBox3D" parent="District" groups=["map_area"]]
+position = Vector3(0, 0.01, 12.55)
+size = Vector3(10.8, 0.022, 6)
+material = SubResource("Concrete")
+use_collision = true
+metadata/kind = "road"
+
+[node name="WarehouseServiceRoad" type="CSGBox3D" parent="District" groups=["map_area"]]
+position = Vector3(16.3, 0.008, 8.6)
+size = Vector3(9.7, 0.021, 32.8)
+material = SubResource("Asphalt")
+use_collision = true
+metadata/kind = "road"
+
+[node name="MarketMark0" type="CSGBox3D" parent="District"]
+position = Vector3(-50, 0.025, 19)
+size = Vector3(2.5, 0.012, 0.105)
+material = SubResource("Lane")
+
+[node name="MarketMark1" type="CSGBox3D" parent="District"]
+position = Vector3(-44, 0.025, 19)
+size = Vector3(2.5, 0.012, 0.105)
+material = SubResource("Lane")
+
+[node name="MarketMark2" type="CSGBox3D" parent="District"]
+position = Vector3(-38, 0.025, 19)
+size = Vector3(2.5, 0.012, 0.105)
+material = SubResource("Lane")
+
+[node name="MarketMark3" type="CSGBox3D" parent="District"]
+position = Vector3(-32, 0.025, 19)
+size = Vector3(2.5, 0.012, 0.105)
+material = SubResource("Lane")
+
+[node name="MarketMark4" type="CSGBox3D" parent="District"]
+position = Vector3(-26, 0.025, 19)
+size = Vector3(2.5, 0.012, 0.105)
+material = SubResource("Lane")
+
+[node name="MarketMark5" type="CSGBox3D" parent="District"]
+position = Vector3(-20, 0.025, 19)
+size = Vector3(2.5, 0.012, 0.105)
+material = SubResource("Lane")
+
+[node name="MarketMark6" type="CSGBox3D" parent="District"]
+position = Vector3(-14, 0.025, 19)
+size = Vector3(2.5, 0.012, 0.105)
+material = SubResource("Lane")
+
+[node name="MarketMark7" type="CSGBox3D" parent="District"]
+position = Vector3(-8, 0.025, 19)
+size = Vector3(2.5, 0.012, 0.105)
+material = SubResource("Lane")
+
+[node name="MarketMark8" type="CSGBox3D" parent="District"]
+position = Vector3(2, 0.025, 19)
+size = Vector3(2.5, 0.012, 0.105)
+material = SubResource("Lane")
+
+[node name="MarketMark9" type="CSGBox3D" parent="District"]
+position = Vector3(8, 0.025, 19)
+size = Vector3(2.5, 0.012, 0.105)
+material = SubResource("Lane")
+
+[node name="MarketMark10" type="CSGBox3D" parent="District"]
+position = Vector3(14, 0.025, 19)
+size = Vector3(2.5, 0.012, 0.105)
+material = SubResource("Lane")
+
+[node name="MarketMark11" type="CSGBox3D" parent="District"]
+position = Vector3(38, 0.025, 19)
+size = Vector3(2.5, 0.012, 0.105)
+material = SubResource("Lane")
+
+[node name="MarketMark12" type="CSGBox3D" parent="District"]
+position = Vector3(44, 0.025, 19)
+size = Vector3(2.5, 0.012, 0.105)
+material = SubResource("Lane")
+
+[node name="MarketMark13" type="CSGBox3D" parent="District"]
+position = Vector3(50, 0.025, 19)
+size = Vector3(2.5, 0.012, 0.105)
+material = SubResource("Lane")
+
+[node name="CrossingMark0" type="CSGBox3D" parent="District"]
+position = Vector3(27, 0.03, -41)
+size = Vector3(0.105, 0.012, 2.8)
+material = SubResource("Lane")
+
+[node name="CrossingMark1" type="CSGBox3D" parent="District"]
+position = Vector3(27, 0.03, -34)
+size = Vector3(0.105, 0.012, 2.8)
+material = SubResource("Lane")
+
+[node name="CrossingMark2" type="CSGBox3D" parent="District"]
+position = Vector3(27, 0.03, -24)
+size = Vector3(0.105, 0.012, 2.8)
+material = SubResource("Lane")
+
+[node name="CrossingMark3" type="CSGBox3D" parent="District"]
+position = Vector3(27, 0.03, -18)
+size = Vector3(0.105, 0.012, 2.8)
+material = SubResource("Lane")
+
+[node name="CrossingMark4" type="CSGBox3D" parent="District"]
+position = Vector3(27, 0.03, -12)
+size = Vector3(0.105, 0.012, 2.8)
+material = SubResource("Lane")
+
+[node name="CrossingMark5" type="CSGBox3D" parent="District"]
+position = Vector3(27, 0.03, -6)
+size = Vector3(0.105, 0.012, 2.8)
+material = SubResource("Lane")
+
+[node name="CrossingMark6" type="CSGBox3D" parent="District"]
+position = Vector3(27, 0.03, 1)
+size = Vector3(0.105, 0.012, 2.8)
+material = SubResource("Lane")
+
+[node name="CrossingMark7" type="CSGBox3D" parent="District"]
+position = Vector3(27, 0.03, 7)
+size = Vector3(0.105, 0.012, 2.8)
+material = SubResource("Lane")
+
+[node name="CrossingMark8" type="CSGBox3D" parent="District"]
+position = Vector3(27, 0.03, 13)
+size = Vector3(0.105, 0.012, 2.8)
+material = SubResource("Lane")
+
+[node name="MarketLamp0" parent="District" instance=ExtResource("RoadLamp")]
+position = Vector3(-50, 0.024, 24.1)
+scale = Vector3(1.27, 1.27, 1.27)
+
+[node name="MarketLamp1" parent="District" instance=ExtResource("RoadLamp")]
+position = Vector3(-23, 0.024, 24.1)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1.27, 1.27, 1.27)
+
+[node name="MarketLamp2" parent="District" instance=ExtResource("RoadLamp")]
+position = Vector3(-7, 0.024, 24.1)
+scale = Vector3(1.27, 1.27, 1.27)
+
+[node name="MarketLamp3" parent="District" instance=ExtResource("RoadLamp")]
+position = Vector3(9, 0.024, 24.1)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1.27, 1.27, 1.27)
+
+[node name="MarketLamp4" parent="District" instance=ExtResource("RoadLamp")]
+position = Vector3(41, 0.024, 24.1)
+scale = Vector3(1.27, 1.27, 1.27)
+
+[node name="MarketLamp5" parent="District" instance=ExtResource("RoadLamp")]
+position = Vector3(53, 0.024, 24.1)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1.27, 1.27, 1.27)
+
+[node name="CrossingLamp0" parent="District" instance=ExtResource("RoadLamp")]
+position = Vector3(32.8, 0.024, -35)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(1.24, 1.24, 1.24)
+
+[node name="CrossingLamp1" parent="District" instance=ExtResource("RoadLamp")]
+position = Vector3(32.8, 0.024, -15)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(1.24, 1.24, 1.24)
+
+[node name="CrossingLamp2" parent="District" instance=ExtResource("RoadLamp")]
+position = Vector3(32.8, 0.024, 4)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(1.24, 1.24, 1.24)
+
+[node name="CheckpointIsland" type="CSGBox3D" parent="District" groups=["map_area"]]
+position = Vector3(32, 0.125, -23.8)
+size = Vector3(1.35, 0.25, 9.5)
+material = SubResource("Concrete")
+use_collision = true
+metadata/kind = "checkpoint"
+
+[node name="CustomsBooth" type="CSGBox3D" parent="District"]
+position = Vector3(32.37, 1.35, -23.8)
+size = Vector3(1.75, 2.65, 4.8)
+material = SubResource("Brick")
+use_collision = true
+
+[node name="BoothRoof" type="CSGBox3D" parent="District"]
+position = Vector3(32.37, 2.74, -23.8)
+size = Vector3(2.1, 0.19, 5.1)
+material = SubResource("Sheet")
+
+[node name="BoothRoofRidge" type="CSGBox3D" parent="District"]
+position = Vector3(32.37, 2.94, -23.8)
+size = Vector3(1.45, 0.22, 4.3)
+material = SubResource("TerracottaTrim")
+
+[node name="BoothOccluder" type="OccluderInstance3D" parent="District"]
+occluder = SubResource("CustomsBoothOccluder")
+position = Vector3(32.37, 1.35, -23.8)
+
+[node name="BoothGlass" type="CSGBox3D" parent="District"]
+position = Vector3(31.46, 1.7, -23.8)
+size = Vector3(0.068, 0.64, 2.42)
+material = SubResource("Glass")
+
+[node name="CheckpointCanopy" type="CSGBox3D" parent="District"]
+position = Vector3(26.6, 4.51, -23.9)
+size = Vector3(13.9, 0.3, 5.9)
+material = SubResource("Sheet")
+use_collision = true
+
+[node name="CheckpointCanopyRidge" type="CSGBox3D" parent="District"]
+position = Vector3(26.6, 4.86, -23.9)
+size = Vector3(11.6, 0.4, 4.4)
+material = SubResource("TerracottaTrim")
+
+[node name="GatePostWest" type="CSGBox3D" parent="District"]
+position = Vector3(20.35, 2.19, -23.9)
+size = Vector3(0.29, 4.35, 0.41)
+material = SubResource("Frame")
+use_collision = true
+
+[node name="GatePostEast" type="CSGBox3D" parent="District"]
+position = Vector3(33.14, 2.19, -23.9)
+size = Vector3(0.29, 4.35, 0.41)
+material = SubResource("Frame")
+use_collision = true
+
+[node name="CustomsSignBoard" type="CSGBox3D" parent="District"]
+position = Vector3(26.6, 4.45, -20.89)
+size = Vector3(7.3, 0.63, 0.095)
+material = SubResource("Frame")
+
+[node name="CustomsSign" type="Label3D" parent="District"]
+position = Vector3(26.6, 4.45, -20.83)
+text = "SIAMBURI  /  CUSTOMS"
+font_size = 55
+outline_size = 3
+pixel_size = 0.0078
+double_sided = false
+modulate = Color(0.96, 0.91, 0.75, 1)
+visibility_range_end = 60.0
+visibility_range_end_margin = 6.0
+
+[node name="Crosswalk0" type="CSGBox3D" parent="District"]
+position = Vector3(22.8, 0.033, -19)
+size = Vector3(0.49, 0.014, 2.05)
+material = SubResource("White")
+
+[node name="Crosswalk1" type="CSGBox3D" parent="District"]
+position = Vector3(23.990000000000002, 0.033, -19)
+size = Vector3(0.49, 0.014, 2.05)
+material = SubResource("White")
+
+[node name="Crosswalk2" type="CSGBox3D" parent="District"]
+position = Vector3(25.18, 0.033, -19)
+size = Vector3(0.49, 0.014, 2.05)
+material = SubResource("White")
+
+[node name="Crosswalk3" type="CSGBox3D" parent="District"]
+position = Vector3(26.37, 0.033, -19)
+size = Vector3(0.49, 0.014, 2.05)
+material = SubResource("White")
+
+[node name="Crosswalk4" type="CSGBox3D" parent="District"]
+position = Vector3(27.560000000000002, 0.033, -19)
+size = Vector3(0.49, 0.014, 2.05)
+material = SubResource("White")
+
+[node name="Crosswalk5" type="CSGBox3D" parent="District"]
+position = Vector3(28.75, 0.033, -19)
+size = Vector3(0.49, 0.014, 2.05)
+material = SubResource("White")
+
+[node name="Crosswalk6" type="CSGBox3D" parent="District"]
+position = Vector3(29.94, 0.033, -19)
+size = Vector3(0.49, 0.014, 2.05)
+material = SubResource("White")
+
+[node name="Crosswalk7" type="CSGBox3D" parent="District"]
+position = Vector3(31.130000000000003, 0.033, -19)
+size = Vector3(0.49, 0.014, 2.05)
+material = SubResource("White")
+
+[node name="MarketPOI" type="Marker3D" parent="District" groups=["map_poi"]]
+position = Vector3(-23, 0, 19)
+metadata/map_id = "market"
+metadata/label = "Market road"
+
+[node name="CustomsPOI" type="Marker3D" parent="District" groups=["map_poi"]]
+position = Vector3(27, 0, -21.75)
+metadata/map_id = "customs"
+metadata/label = "Customs gate"
+
+[node name="Drum0" parent="District" instance=ExtResource("Drum")]
+position = Vector3(11.87, 0.04, 8)
+
+[node name="Drum1" parent="District" instance=ExtResource("Drum")]
+position = Vector3(12, 0.04, 8.7)
+rotation_degrees = Vector3(0, 21, 0)
+
+[node name="Drum2" parent="District" instance=ExtResource("Drum")]
+position = Vector3(32.6, 0.04, -29)
+rotation_degrees = Vector3(0, 42, 0)
+
+[node name="FreightWarehouse" parent="." instance=ExtResource("Warehouse")]
+position = Vector3(0, 0.013, 0)
+
+[node name="Player" parent="." instance=ExtResource("Player")]
+position = Vector3(0, 0.07, 20.5)
+
+[node name="CustomsArrival" type="Area3D" parent="."]
+position = Vector3(27, 1, -21.75)
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="CustomsArrival"]
+shape = SubResource("Arrival")
+
+[node name="PlayerWaypoint" type="Label3D" parent="."]
+visible = false
+billboard = 1
+modulate = Color(0.58, 0.91, 0.86, 1)
+text = "WAYPOINT"
+font_size = 43
+pixel_size = 0.012
+outline_size = 9
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Margin" type="MarginContainer" parent="HUD"]
+offset_left = 22.0
+offset_top = 20.0
+mouse_filter = 2
+
+[node name="Guide" type="PanelContainer" parent="HUD/Margin"]
+mouse_filter = 2
+theme_override_styles/panel = SubResource("HUDBox")
+
+[node name="Stack" type="VBoxContainer" parent="HUD/Margin/Guide"]
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Location" type="Label" parent="HUD/Margin/Guide/Stack"]
+theme_override_colors/font_color = Color(0.96, 0.76, 0.41, 1)
+theme_override_font_sizes/font_size = 13
+text = "BAN KLANG  /  FREIGHT DISTRICT"
+
+[node name="Objective" type="Label" parent="HUD/Margin/Guide/Stack"]
+theme_override_font_sizes/font_size = 23
+text = "Find the dispatch desk"
+
+[node name="Interaction" type="Label" parent="HUD/Margin/Guide/Stack"]
+theme_override_colors/font_color = Color(0.76, 0.84, 0.86, 1)
+theme_override_font_sizes/font_size = 14
+text = "M  World map  ·  Follow the freight yard entrance"
+
+[node name="Countryside" type="Node3D" parent="."]
+script = ExtResource("Countryside")
+
+[node name="Region" type="Node3D" parent="."]
+script = ExtResource("Region")
+
+[node name="DistrictBuildings" type="Node3D" parent="."]
+script = ExtResource("DistrictBuildings")
+
+[node name="Weather" type="Node3D" parent="."]
+script = ExtResource("Weather")
+
+[node name="RoadUsers" type="Node3D" parent="."]
+script = ExtResource("RoadUsers")
+
+[node name="WorldMap" type="CanvasLayer" parent="."]
+layer = 8
+script = ExtResource("Map")

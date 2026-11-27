@@ -1,0 +1,513 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_floor_02_color.jpg" id="Concrete0"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_floor_02_normal.jpg" id="Concrete1"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_floor_02_roughness.jpg" id="Concrete2"]
+[ext_resource type="Texture2D" path="res://assets/textures/corrugated_iron_03_color.jpg" id="Sheet0"]
+[ext_resource type="Texture2D" path="res://assets/textures/corrugated_iron_03_normal.jpg" id="Sheet1"]
+[ext_resource type="Texture2D" path="res://assets/textures/corrugated_iron_03_roughness.jpg" id="Sheet2"]
+[ext_resource type="Script" path="res://lessons/dispatch_desk.gd" id="Desk"]
+[ext_resource type="PackedScene" path="res://assets/props/cardboard_box_01/cardboard_box_01.gltf" id="Box"]
+[ext_resource type="PackedScene" path="res://assets/props/wooden_crate_01/wooden_crate_01.gltf" id="Crate"]
+
+[sub_resource type="StandardMaterial3D" id="Concrete"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("Concrete0")
+normal_enabled = true
+normal_scale = 0.58
+normal_texture = ExtResource("Concrete1")
+roughness_texture = ExtResource("Concrete2")
+metallic = 0
+texture_filter = 5
+uv1_triplanar = true
+uv1_scale = Vector3(0.42, 0.42, 0.42)
+
+[sub_resource type="StandardMaterial3D" id="Sheet"]
+albedo_color = Color(0.76, 0.82, 0.77, 1)
+albedo_texture = ExtResource("Sheet0")
+normal_enabled = true
+normal_scale = 0.58
+normal_texture = ExtResource("Sheet1")
+roughness_texture = ExtResource("Sheet2")
+metallic = 0.24
+texture_filter = 5
+uv1_triplanar = true
+uv1_scale = Vector3(0.54, 0.54, 0.54)
+
+[sub_resource type="StandardMaterial3D" id="Beam"]
+albedo_color = Color(0.19, 0.25, 0.24, 1)
+roughness = 0.49
+metallic = 0.32
+
+[sub_resource type="StandardMaterial3D" id="Paint"]
+albedo_color = Color(0.82, 0.55, 0.15, 1)
+roughness = 0.8
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.28, 0.20, 0.13, 1)
+roughness = 0.8
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Paper"]
+albedo_color = Color(0.83, 0.81, 0.72, 1)
+roughness = 0.8
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Sign"]
+albedo_color = Color(0.1, 0.22, 0.21, 1)
+roughness = 0.8
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="TerracottaTrim"]
+albedo_color = Color(0.68, 0.36, 0.24, 1)
+roughness = 0.82
+metallic = 0
+
+[sub_resource type="BoxOccluder3D" id="SideWallOccluder"]
+size = Vector3(0.2, 5.4, 20.0)
+
+[sub_resource type="BoxOccluder3D" id="RearWallOccluder"]
+size = Vector3(21.6, 5.4, 0.2)
+
+[sub_resource type="BoxShape3D" id="DeskArea"]
+size = Vector3(3.5, 2.2, 2.7)
+
+[node name="FreightWarehouse" type="Node3D"]
+
+[node name="Floor" type="CSGBox3D" parent="." groups=["map_area"]]
+position = Vector3(0, 0.025, -6.93)
+size = Vector3(22.3, 0.05, 20.46)
+material = SubResource("Concrete")
+use_collision = true
+metadata/kind = "building"
+
+[node name="Apron" type="CSGBox3D" parent="." groups=["map_area"]]
+position = Vector3(0, 0.02, 7)
+size = Vector3(22.5, 0.04, 8.5)
+material = SubResource("Concrete")
+use_collision = true
+metadata/kind = "yard"
+
+[node name="WestWall" type="CSGBox3D" parent="."]
+position = Vector3(-11.12, 2.91, -6.8)
+size = Vector3(0.24, 5.8, 20.75)
+material = SubResource("Sheet")
+use_collision = true
+
+[node name="WestBase" type="CSGBox3D" parent="."]
+position = Vector3(-11, 0.39, -6.8)
+size = Vector3(0.15, 0.74, 20.55)
+material = SubResource("Concrete")
+
+[node name="WestFront" type="CSGBox3D" parent="."]
+position = Vector3(-7.02, 2.9, 3.33)
+size = Vector3(8.28, 5.77, 0.28)
+material = SubResource("Sheet")
+use_collision = true
+
+[node name="WestFrontBase" type="CSGBox3D" parent="."]
+position = Vector3(-7.02, 0.39, 3.5)
+size = Vector3(8.24, 0.74, 0.09)
+material = SubResource("Concrete")
+
+[node name="WestAwningPost0" type="CSGBox3D" parent="."]
+position = Vector3(-2.87, 2.13, 5.23)
+size = Vector3(0.18, 4.21, 0.19)
+material = SubResource("Beam")
+use_collision = true
+
+[node name="WestAwningPost1" type="CSGBox3D" parent="."]
+position = Vector3(-5.64, 2.13, 5.23)
+size = Vector3(0.18, 4.21, 0.19)
+material = SubResource("Beam")
+use_collision = true
+
+[node name="WestAwningPost2" type="CSGBox3D" parent="."]
+position = Vector3(-10, 2.13, 5.23)
+size = Vector3(0.18, 4.21, 0.19)
+material = SubResource("Beam")
+use_collision = true
+
+[node name="WestBollard" type="CSGBox3D" parent="."]
+position = Vector3(-3.28, 0.52, 4.45)
+size = Vector3(0.19, 1.03, 0.2)
+material = SubResource("Paint")
+use_collision = true
+
+[node name="WestYardPaint" type="CSGBox3D" parent="."]
+position = Vector3(-2.42, 0.05, 8.2)
+size = Vector3(0.09, 0.012, 5.62)
+material = SubResource("Paint")
+
+[node name="EastWall" type="CSGBox3D" parent="."]
+position = Vector3(11.12, 2.91, -6.8)
+size = Vector3(0.24, 5.8, 20.75)
+material = SubResource("Sheet")
+use_collision = true
+
+[node name="EastBase" type="CSGBox3D" parent="."]
+position = Vector3(11, 0.39, -6.8)
+size = Vector3(0.15, 0.74, 20.55)
+material = SubResource("Concrete")
+
+[node name="EastFront" type="CSGBox3D" parent="."]
+position = Vector3(7.02, 2.9, 3.33)
+size = Vector3(8.28, 5.77, 0.28)
+material = SubResource("Sheet")
+use_collision = true
+
+[node name="EastFrontBase" type="CSGBox3D" parent="."]
+position = Vector3(7.02, 0.39, 3.5)
+size = Vector3(8.24, 0.74, 0.09)
+material = SubResource("Concrete")
+
+[node name="EastAwningPost0" type="CSGBox3D" parent="."]
+position = Vector3(2.87, 2.13, 5.23)
+size = Vector3(0.18, 4.21, 0.19)
+material = SubResource("Beam")
+use_collision = true
+
+[node name="EastAwningPost1" type="CSGBox3D" parent="."]
+position = Vector3(5.64, 2.13, 5.23)
+size = Vector3(0.18, 4.21, 0.19)
+material = SubResource("Beam")
+use_collision = true
+
+[node name="EastAwningPost2" type="CSGBox3D" parent="."]
+position = Vector3(10, 2.13, 5.23)
+size = Vector3(0.18, 4.21, 0.19)
+material = SubResource("Beam")
+use_collision = true
+
+[node name="EastBollard" type="CSGBox3D" parent="."]
+position = Vector3(3.28, 0.52, 4.45)
+size = Vector3(0.19, 1.03, 0.2)
+material = SubResource("Paint")
+use_collision = true
+
+[node name="EastYardPaint" type="CSGBox3D" parent="."]
+position = Vector3(2.42, 0.05, 8.2)
+size = Vector3(0.09, 0.012, 5.62)
+material = SubResource("Paint")
+
+[node name="RearWall" type="CSGBox3D" parent="."]
+position = Vector3(0, 2.91, -17.03)
+size = Vector3(22.4, 5.8, 0.24)
+material = SubResource("Sheet")
+use_collision = true
+
+[node name="WarehouseRoof" type="CSGBox3D" parent="."]
+position = Vector3(0, 5.87, -6.8)
+size = Vector3(23.01, 0.29, 21.13)
+material = SubResource("Sheet")
+use_collision = true
+
+[node name="RoofRidge" type="CSGBox3D" parent="."]
+position = Vector3(0, 6.22, -6.8)
+size = Vector3(17.5, 0.42, 16.2)
+material = SubResource("TerracottaTrim")
+
+[node name="WestOccluder" type="OccluderInstance3D" parent="."]
+occluder = SubResource("SideWallOccluder")
+position = Vector3(-11.12, 2.91, -6.8)
+
+[node name="EastOccluder" type="OccluderInstance3D" parent="."]
+occluder = SubResource("SideWallOccluder")
+position = Vector3(11.12, 2.91, -6.8)
+
+[node name="RearOccluder" type="OccluderInstance3D" parent="."]
+occluder = SubResource("RearWallOccluder")
+position = Vector3(0, 2.91, -17.03)
+
+[node name="PortalHeader" type="CSGBox3D" parent="."]
+position = Vector3(0, 4.84, 3.33)
+size = Vector3(5.79, 2.02, 0.32)
+material = SubResource("Sheet")
+use_collision = true
+
+[node name="Awning" type="CSGBox3D" parent="."]
+position = Vector3(0, 4.37, 4.73)
+size = Vector3(22.4, 0.12, 3.23)
+material = SubResource("Sheet")
+use_collision = true
+
+[node name="AwningFascia" type="CSGBox3D" parent="."]
+position = Vector3(0, 4.28, 6.31)
+size = Vector3(22.5, 0.3, 0.142)
+material = SubResource("Beam")
+
+[node name="AwningTrim" type="CSGBox3D" parent="."]
+position = Vector3(0, 4.44, 6.32)
+size = Vector3(22.6, 0.14, 0.22)
+material = SubResource("TerracottaTrim")
+
+[node name="SignBoard" type="CSGBox3D" parent="."]
+position = Vector3(0, 4.99, 3.54)
+size = Vector3(7.2, 0.79, 0.09)
+material = SubResource("Sign")
+
+[node name="FreightSign" type="Label3D" parent="."]
+position = Vector3(0, 4.99, 3.6)
+text = "BAN KLANG  /  FREIGHT RECEIVING"
+font_size = 55
+outline_size = 3
+pixel_size = 0.008
+double_sided = false
+modulate = Color(0.96, 0.91, 0.75, 1)
+visibility_range_end = 56.0
+visibility_range_end_margin = 6.0
+
+[node name="BayTwoShutter" type="CSGBox3D" parent="."]
+position = Vector3(7.04, 1.89, 3.56)
+size = Vector3(5.08, 3.62, 0.15)
+material = SubResource("Beam")
+
+[node name="ShutterSlat0" type="CSGBox3D" parent="."]
+position = Vector3(7.04, 0.23, 3.645)
+size = Vector3(4.91, 0.108, 0.042)
+material = SubResource("Sheet")
+
+[node name="ShutterSlat1" type="CSGBox3D" parent="."]
+position = Vector3(7.04, 0.47, 3.645)
+size = Vector3(4.91, 0.108, 0.042)
+material = SubResource("Sheet")
+
+[node name="ShutterSlat2" type="CSGBox3D" parent="."]
+position = Vector3(7.04, 0.71, 3.645)
+size = Vector3(4.91, 0.108, 0.042)
+material = SubResource("Sheet")
+
+[node name="ShutterSlat3" type="CSGBox3D" parent="."]
+position = Vector3(7.04, 0.95, 3.645)
+size = Vector3(4.91, 0.108, 0.042)
+material = SubResource("Sheet")
+
+[node name="ShutterSlat4" type="CSGBox3D" parent="."]
+position = Vector3(7.04, 1.19, 3.645)
+size = Vector3(4.91, 0.108, 0.042)
+material = SubResource("Sheet")
+
+[node name="ShutterSlat5" type="CSGBox3D" parent="."]
+position = Vector3(7.04, 1.43, 3.645)
+size = Vector3(4.91, 0.108, 0.042)
+material = SubResource("Sheet")
+
+[node name="ShutterSlat6" type="CSGBox3D" parent="."]
+position = Vector3(7.04, 1.67, 3.645)
+size = Vector3(4.91, 0.108, 0.042)
+material = SubResource("Sheet")
+
+[node name="ShutterSlat7" type="CSGBox3D" parent="."]
+position = Vector3(7.04, 1.91, 3.645)
+size = Vector3(4.91, 0.108, 0.042)
+material = SubResource("Sheet")
+
+[node name="ShutterSlat8" type="CSGBox3D" parent="."]
+position = Vector3(7.04, 2.15, 3.645)
+size = Vector3(4.91, 0.108, 0.042)
+material = SubResource("Sheet")
+
+[node name="ShutterSlat9" type="CSGBox3D" parent="."]
+position = Vector3(7.04, 2.39, 3.645)
+size = Vector3(4.91, 0.108, 0.042)
+material = SubResource("Sheet")
+
+[node name="ShutterSlat10" type="CSGBox3D" parent="."]
+position = Vector3(7.04, 2.63, 3.645)
+size = Vector3(4.91, 0.108, 0.042)
+material = SubResource("Sheet")
+
+[node name="ShutterSlat11" type="CSGBox3D" parent="."]
+position = Vector3(7.04, 2.8699999999999997, 3.645)
+size = Vector3(4.91, 0.108, 0.042)
+material = SubResource("Sheet")
+
+[node name="ShutterSlat12" type="CSGBox3D" parent="."]
+position = Vector3(7.04, 3.11, 3.645)
+size = Vector3(4.91, 0.108, 0.042)
+material = SubResource("Sheet")
+
+[node name="ShutterSlat13" type="CSGBox3D" parent="."]
+position = Vector3(7.04, 3.35, 3.645)
+size = Vector3(4.91, 0.108, 0.042)
+material = SubResource("Sheet")
+
+[node name="Truss0" type="CSGBox3D" parent="."]
+position = Vector3(0, 5.43, -13)
+size = Vector3(22.02, 0.3, 0.22)
+material = SubResource("Beam")
+
+[node name="LightHousing0" type="CSGBox3D" parent="."]
+position = Vector3(0.45, 4.99, -13)
+size = Vector3(2.34, 0.16, 0.24)
+material = SubResource("Beam")
+
+[node name="WorkLight0" type="OmniLight3D" parent="."]
+position = Vector3(0.45, 4.78, -13)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.65
+omni_range = 12.5
+
+[node name="Truss1" type="CSGBox3D" parent="."]
+position = Vector3(0, 5.43, -8.8)
+size = Vector3(22.02, 0.3, 0.22)
+material = SubResource("Beam")
+
+[node name="LightHousing1" type="CSGBox3D" parent="."]
+position = Vector3(0.45, 4.99, -8.8)
+size = Vector3(2.34, 0.16, 0.24)
+material = SubResource("Beam")
+
+[node name="WorkLight1" type="OmniLight3D" parent="."]
+position = Vector3(0.45, 4.78, -8.8)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.65
+omni_range = 12.5
+
+[node name="Truss2" type="CSGBox3D" parent="."]
+position = Vector3(0, 5.43, -4.4)
+size = Vector3(22.02, 0.3, 0.22)
+material = SubResource("Beam")
+
+[node name="LightHousing2" type="CSGBox3D" parent="."]
+position = Vector3(0.45, 4.99, -4.4)
+size = Vector3(2.34, 0.16, 0.24)
+material = SubResource("Beam")
+
+[node name="WorkLight2" type="OmniLight3D" parent="."]
+position = Vector3(0.45, 4.78, -4.4)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.65
+omni_range = 12.5
+
+[node name="Truss3" type="CSGBox3D" parent="."]
+position = Vector3(0, 5.43, 0)
+size = Vector3(22.02, 0.3, 0.22)
+material = SubResource("Beam")
+
+[node name="LightHousing3" type="CSGBox3D" parent="."]
+position = Vector3(0.45, 4.99, 0)
+size = Vector3(2.34, 0.16, 0.24)
+material = SubResource("Beam")
+
+[node name="WorkLight3" type="OmniLight3D" parent="."]
+position = Vector3(0.45, 4.78, 0)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.65
+omni_range = 12.5
+
+[node name="Crate0" parent="." instance=ExtResource("Crate")]
+position = Vector3(-8, 0.055, -2.4)
+scale = Vector3(1.65, 1.65, 1.65)
+
+[node name="Crate1" parent="." instance=ExtResource("Crate")]
+position = Vector3(-7.1, 0.055, -2.65)
+rotation_degrees = Vector3(0, 11, 0)
+scale = Vector3(1.65, 1.65, 1.65)
+
+[node name="Crate2" parent="." instance=ExtResource("Crate")]
+position = Vector3(-7.7, 0.055, -4.15)
+rotation_degrees = Vector3(0, 22, 0)
+scale = Vector3(1.65, 1.65, 1.65)
+
+[node name="Crate3" parent="." instance=ExtResource("Crate")]
+position = Vector3(7, 0.055, -6.7)
+rotation_degrees = Vector3(0, 33, 0)
+scale = Vector3(1.65, 1.65, 1.65)
+
+[node name="Crate4" parent="." instance=ExtResource("Crate")]
+position = Vector3(8.02, 0.055, -7.9)
+rotation_degrees = Vector3(0, 44, 0)
+scale = Vector3(1.65, 1.65, 1.65)
+
+[node name="Crate5" parent="." instance=ExtResource("Crate")]
+position = Vector3(9, 0.055, -7.5)
+rotation_degrees = Vector3(0, 55, 0)
+scale = Vector3(1.65, 1.65, 1.65)
+
+[node name="Carton0" parent="." instance=ExtResource("Box")]
+position = Vector3(-7.9, 0.052, -3.35)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Carton1" parent="." instance=ExtResource("Box")]
+position = Vector3(-7.34, 0.052, -3.35)
+rotation_degrees = Vector3(0, 9, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Carton2" parent="." instance=ExtResource("Box")]
+position = Vector3(-6.78, 0.052, -3.35)
+rotation_degrees = Vector3(0, 18, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Carton3" parent="." instance=ExtResource("Box")]
+position = Vector3(-7.9, 0.477, -3.35)
+rotation_degrees = Vector3(0, 27, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Carton4" parent="." instance=ExtResource("Box")]
+position = Vector3(-7.34, 0.477, -3.35)
+rotation_degrees = Vector3(0, 36, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Carton5" parent="." instance=ExtResource("Box")]
+position = Vector3(-6.78, 0.477, -3.35)
+rotation_degrees = Vector3(0, 45, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="DispatchDesk" type="Area3D" parent="."]
+position = Vector3(0.78, 0.07, -7.65)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("Desk")
+
+[node name="InteractionZone" type="CollisionShape3D" parent="DispatchDesk"]
+position = Vector3(0, 0.94, 0.82)
+shape = SubResource("DeskArea")
+
+[node name="DeskFrame" type="CSGBox3D" parent="DispatchDesk"]
+position = Vector3(0, 0.46, -0.6)
+size = Vector3(2.27, 0.9, 0.66)
+material = SubResource("Beam")
+use_collision = true
+
+[node name="Counter" type="CSGBox3D" parent="DispatchDesk"]
+position = Vector3(0, 0.97, -0.61)
+size = Vector3(2.42, 0.13, 1.04)
+material = SubResource("Wood")
+
+[node name="Manifest" type="CSGBox3D" parent="DispatchDesk"]
+position = Vector3(0.25, 1.047, -0.43)
+size = Vector3(0.32, 0.023, 0.39)
+material = SubResource("Paper")
+
+[node name="SignPostLeft" type="CSGBox3D" parent="DispatchDesk"]
+position = Vector3(-0.9, 1.43, -1.04)
+size = Vector3(0.068, 0.95, 0.088)
+material = SubResource("Beam")
+
+[node name="SignPostRight" type="CSGBox3D" parent="DispatchDesk"]
+position = Vector3(0.9, 1.43, -1.04)
+size = Vector3(0.068, 0.95, 0.088)
+material = SubResource("Beam")
+
+[node name="DispatchSign" type="CSGBox3D" parent="DispatchDesk"]
+position = Vector3(0, 2.02, -1.04)
+size = Vector3(2.58, 0.49, 0.1)
+material = SubResource("Sign")
+
+[node name="DispatchText" type="Label3D" parent="DispatchDesk"]
+position = Vector3(0, 2.02, -0.98)
+text = "DISPATCH"
+font_size = 55
+outline_size = 3
+pixel_size = 0.0063
+double_sided = false
+modulate = Color(0.96, 0.91, 0.75, 1)
+visibility_range_end = 40.0
+visibility_range_end_margin = 4.0
+
+[node name="DispatchPOI" type="Marker3D" parent="DispatchDesk" groups=["map_poi"]]
+position = Vector3(0, 0, 0.34)
+metadata/map_id = "dispatch"
+metadata/label = "Freight dispatch"

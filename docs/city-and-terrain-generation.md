@@ -1,0 +1,73 @@
+# Downtown and terrain generation
+
+Borderline can use a fixed world layout with procedural tools for authoring. Place the market, customs, warehouse, downtown destinations, river crossings and regional approaches in one world plan. Generate local streets, parcels and building envelopes around those anchors. The game controls mission access, environmental storytelling and what gets streamed when the player moves.
+
+## Baseline inspection
+
+`hxtnv/citygen` is a useful downtown baseline. The inspected source is version 0.1.0 at commit `3cee5d844398c741b971b16a425160c1e45e41f9`. It carries the MIT license. The TypeScript core produces seeded street plans, network geometry, blocks and building placements. Its Three.js layer combines road triangles by surface and instances buildings and trees. This core and renderer split fits the independent module strategy. [Pinned package manifest](https://github.com/hxtnv/citygen/blob/3cee5d844398c741b971b16a425160c1e45e41f9/package.json) · [License](https://github.com/hxtnv/citygen/blob/3cee5d844398c741b971b16a425160c1e45e41f9/LICENSE) · [Generator pipeline](https://github.com/hxtnv/citygen/blob/3cee5d844398c741b971b16a425160c1e45e41f9/README.md#how-it-works)
+
+The public `generateCity()` creates a flat grid with 4 m spacing before laying the street plan. Its `hill` and `river` characters select layout patterns. The settings accept exit directions, and constrained exits at specific world coordinates would need an adapter or independent implementation. There is internal road-profile and bridge code, and the README highlights limited exercise of those paths. The checked-in tests cover preset output, seed repeatability, samples of building placement relative to roads and mesh construction. Use the public API benchmark for planar morphology and mesh generation. Record imported relief and bridge-grade workloads as unsupported for that entry point. [Public generator](https://github.com/hxtnv/citygen/blob/3cee5d844398c741b971b16a425160c1e45e41f9/src/core/city.ts#L10-L156) · [Road internals](https://github.com/hxtnv/citygen/blob/3cee5d844398c741b971b16a425160c1e45e41f9/src/core/roads.ts) · [Upstream tests](https://github.com/hxtnv/citygen/blob/3cee5d844398c741b971b16a425160c1e45e41f9/test/city.test.ts)
+
+The internal `planTownStreets()` accepts a `ground(x,z)` callback. The hill planner estimates a local elevation gradient with central differences and pulls a subset of residential streets toward the contour. The `openSide` parameter reserves a side of the main street for river-style layouts. These are candidate comparisons for contour following and building-side policies. [Internal planner](https://github.com/hxtnv/citygen/blob/3cee5d844398c741b971b16a425160c1e45e41f9/src/core/town-plan.ts#L485-L525)
+
+## Methods worth borrowing
+
+| Source | Method and application |
+| --- | --- |
+| Parish and Müller, 2001 | Their city rules separate global goals such as density and street pattern from local constraints such as water, parks, elevation and intersections. Use district street orientation and density as preferences, and use excluded land or reserved sites as hard constraints. [Procedural Modeling of Cities](https://people.eecs.berkeley.edu/~sequin/CS285/PAPERS/Parish_Muller01.pdf) |
+| Kelly and McCabe, 2007 | The original Citygen samples terrain for artist-controlled primary roads, grows secondary roads inside cells bounded by those primary roads, and recursively divides blocks into lots. Their even-elevation strategy makes each sampling step aim for its share of the rise to the endpoint. It is a useful simple comparator for the rural–urban approach. [Citygen paper, sections 2–4](https://www.citygen.net/files/citygen_gdtw07.pdf) |
+| Chen et al., 2008 | Editable tensor fields guide street orientation. The field can blend a regular downtown grid into directions shaped by boundaries. Begin with authored directions by district and evaluate a full tensor field once continuous blends are needed. [Interactive Procedural Street Modeling](https://web.engr.oregonstate.edu/~zhange/images/street_sig08.pdf) |
+| Galin et al., 2010 and 2011 | Weighted paths account for terrain slope and obstacles, and their hierarchical method connects cities, towns and villages in stages. Use a connector between fixed approaches, and account for grade, water, reserved land, curve quality and earthwork before accepting its alignment. Road Corridor can grade the approved alignment. [Procedural Generation of Roads](https://perso.liris.cnrs.fr/egalin/Articles/2010-roads.pdf) · [Authoring Hierarchical Road Networks](https://perso.liris.cnrs.fr/egalin/Articles/2011-network.pdf) |
+| Aliaga, Vanegas and Beneš, 2008 | Example fragments supply structured street and parcel relationships for layout synthesis. For a fictional region, capture block dimensions, bend frequencies, junction types and frontage rhythms as a district profile. Keep fixed story geometry as anchors. [Interactive Example-Based Urban Layout Synthesis](https://www.cs.purdue.edu/cgvlab/www/resources/papers/Aliaga-2008-Interactive_Example-Based_Urban_Layout_Synthesis.pdf) |
+| Vanegas et al., 2012 | Parcel subdivision can use measured street frontage, area and shape. Their edit mapping preserves parcel customizations when blocks change. Use stable parcel identifiers and ownership of authored landmarks so regenerating one block preserves gameplay edits that still fit. [Procedural Generation of Parcels in Urban Modeling](https://www.cs.purdue.edu/cgvlab/www/resources/papers/Vanegas-Eurographics-2012-Procedural_Generation_of_Parcels_in_Urban_Modeling.pdf) |
+| Zhou et al., 2007 and Génevaux et al., 2013 | Zhou and colleagues synthesize heightfield patches from sample DEMs under a terrain-feature sketch. Génevaux and colleagues build a drainage network, then shape watersheds and terrain around it. Capture river, floodplain, ridgeline and saddle relationships from references. Preserve authored waterways through any terrain variation pass. [Terrain Synthesis from Digital Elevation Models](https://www.howardzzh.com/research/terrain/doc/terrain_TVCG2007_lowres.pdf) · [Terrain Generation Using Procedural Models Based on Hydrology](https://perso.liris.cnrs.fr/apeytavi/website/publication/hal-01339224/) |
+
+## Sampling a target
+
+Choose what to keep from a target before importing it. For a supplied terrain mesh, normalize its scale and axes, then sample only terrain-designated triangles on a common grid with a documented missing-data mask. Use separate bridge, building and cliff geometry where multiple elevations share the same horizontal position. For geospatial input, convert the raster and vector layers to a common projected coordinate system, then record the local origin, vertical datum, metres per sample and original data resolution. [Gaea mesh projection](https://docs.gaea.app/using/getting-started/basics/importing-meshes.html) · [GDAL raster reprojection](https://gdal.org/en/stable/programs/gdalwarp.html)
+
+For reference-inspired generation, derive a low-resolution relief and drainage sketch, relief and slope distributions, and sample profiles across channels and hillsides. Collect street direction, junction degree, block size, frontage width and building height distributions from corresponding urban fragments. Generate new geometry inside the authored constraints and compare its distributions against a separate reference area. Copernicus GLO-30 samples a digital surface model that includes vegetation and structures, so use it for regional relief. Street grading, water edges and foundations need local authored or finer survey geometry. Keep source geography and licence metadata alongside the collected input. OpenStreetMap offers an optional road and footprint source with its own attribution and database terms. [Copernicus DEM product](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) · [OpenStreetMap source terms](https://www.openstreetmap.org/copyright)
+
+## Proposed module interfaces
+
+| Module | Inputs | Outputs |
+| --- | --- | --- |
+| Terrain source | Author-provided mesh, raster or relief sketch, sampled extent and origin | Heights, water and buildable masks, spacing and source metadata |
+| City Layout | Bounds, fixed anchors and connections, terrain queries, exclusion and reserved polygons, district rules and seed | Stable street and junction IDs, centerlines, blocks, parcel and building envelopes, and frontage entrances |
+| [Road Corridor](../../modules/road_corridor/README.md) | Network alignment, profiles and terrain queries | Graded terrain samples, pavement footprint, markings and lane geometry |
+| Borderline world | World plan, generated data and authored scenes | Playable tiles and collision, map and navigation, assets and gameplay |
+
+Solve roads and parcel topology in world coordinates before assigning geometry to tiles. Neighboring tiles share the same edge samples and connection IDs. Use common graded render and collision geometry for at-grade road interfaces, and verify lateral crossing at junctions, curbs, ramps and tile boundaries. Bake geometry where practical. For a threaded Godot loader, queue resource loads and attach ready scenes on the main thread. [Canal Road grading regression](road-terrain-grading.md) · [Godot background loading](https://docs.godotengine.org/en/stable/tutorials/io/background_loading.html) · [Godot thread safety](https://docs.godotengine.org/en/stable/tutorials/performance/thread_safe_apis.html)
+
+For the first city build, draw the downtown spine and two connections to existing routes, reserve a public space and landmark access, and fill blocks with walkable street-scale proxies. Validate the resulting path between distinct districts with the actual controller and pause-map destinations. The next method milestone is replacing the planar street proposals on the slopes with terrain- and water-aware alignments and checking the resulting cut-and-fill before generating parcels. Keep mission interiors and key exits authored by the game.
+
+## Benchmark fixtures
+
+| Proposed fixture | Common input | Pass checks and measurements |
+| --- | --- | --- |
+| Flat downtown | 520 × 420 m, about 62 m block spacing, shared profile classes and exits, three fixed seeds | Connected-component count, reached exits, valid simple block polygons, frontage access, footprint clearance, block and height distribution, CPU plan and mesh bake time |
+| Terraced river town | 600 × 500 m, fixed slope raster and channel mask, two district entrances, one reserved anchor and one permitted crossing | Route coverage, after-grade slope and curvature, cut and fill volume at the same grid resolution, dry-parcel placement, bridge clearance and real capsule traversal |
+| Mesh-to-heightfield | A synthetic source mesh with analytic slopes and a declared bridge exclusion over a channel | Height and slope error away from exclusions, preservation of channel and breaklines, shared tile edge error, rasterization time and memory |
+| Edit and rebake | The flat fixture with one local street moved and one authored parcel entrance pinned | Unchanged IDs outside affected blocks, preserved entrances and overrides, and edit-to-ready time |
+
+Compare identical capabilities first. Use the upstream generator for planar layouts, Esri CityEngine for street growth and terrain/obstacle controls, CityBLD with RoadBLD for road-linked lots and kit placement, Houdini Labs for the OSM-to-city authoring workflow, and Gaea for terrain sampling and processing. Epic's City Sample shows an offline Houdini city pipeline delivering authored metadata to a game engine, a reference for the bake/runtime split. These are documented comparison candidates. [Esri Grow Streets](https://doc.arcgis.com/en/cityengine/latest/help/help-grow-a-street.htm) · [CityBLD documentation](https://worldbld.notion.site/CityBLD-Documentation-73f3e466e50b4fe9a2447037b9e0cef6) · [WorldBLD tools](https://worldbld.com/) · [SideFX OSM city workflow](https://www.sidefx.com/tutorials/city-building-with-osm-data/) · [Gaea terrain import](https://docs.gaea.app/using/using-gaea/importing-terrains/) · [Epic City Sample](https://dev.epicgames.com/documentation/unreal-engine/city-sample-project-unreal-engine-demonstration)
+
+Record hardware, executable or plug-in version, settings, resolution, warmup and run counts, and every manual correction. Report authoring time, bake time and peak memory per stage. For game-side cost, load comparable assets in the same Godot project and capture frame times along the same route. Mark unsupported or manual stages in the result sheet.
+
+## Measured reference
+
+Ran `generateCity()` at the pinned revision with Bun 1.3.14 on Intel i7-1360P. The city preset covers 520 × 420 m with nominal 62 m block spacing and default settings. Each row uses two warmup runs and nine timed runs of terrain samples, street planning, network geometry data, blocks and placements. The Three.js rendering pass and physics are outside the timed path. Times are local observations.
+
+| Seed | Nodes | Streets | Blocks | Buildings | CPU p50 | CPU p95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1701 | 34 | 45 | 12 | 119 | 94.41 ms | 127.85 ms |
+| 1702 | 38 | 47 | 10 | 110 | 85.01 ms | 91.93 ms |
+| 1703 | 31 | 38 | 8 | 140 | 126.71 ms | 174.80 ms |
+
+To rerun, check out the pinned commit and run `bun modules/city_blocks/benchmarks/citygen-reference.ts <checkout>` from the workspace root. [City Blocks](../../modules/city_blocks/README.md) currently benchmarks the narrower task of parcel placement inside provided blocks. The two timing sets cover different stages. Commercial comparisons are pending.
+
+## Borderline implementation
+
+The game uses [Terrain Field](../../modules/terrain_field/README.md) to sample a fictional control mesh that describes its northern terraces, eastern ridge and southern floodplain. The project authors the arterial and downtown street centerlines. Junction heights come from the terrain except at the two fixed legacy entrances. [Road Corridor](../../modules/road_corridor/README.md) provides cross sections, junction footprints and lane data. [City Blocks](../../modules/city_blocks/README.md) subdivides downtown and terrace blocks with ground samples and a plaza reservation.
+
+The regional scene keeps visual tiles resident and activates nearby terrain and building collision. Offline tile baking and threaded resource loading belong to the next integration pass. The next generator comparison can use a common grade- and water-constrained route fixture with the current authored road as a reference.
