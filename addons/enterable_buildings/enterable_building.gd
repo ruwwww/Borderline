@@ -4,6 +4,7 @@ extends Node3D
 
 const FloorPlan = preload("floor_plan.gd")
 const InteractiveDoor = preload("interactive_door.gd")
+const BakedGiShader = preload("baked_gi_material.gdshader")
 
 var plan: FloorPlan
 var exterior_color := Color("#b8ab95")
@@ -22,7 +23,7 @@ var _unit_box := BoxMesh.new()
 var _materials: Dictionary = {}
 
 static var _scene_cache: Dictionary = {}
-static var _baked_gi_materials: Dictionary[StandardMaterial3D, float] = {}
+static var _baked_gi_materials: Dictionary = {}
 static var _baked_gi_scale := 1.0
 
 
@@ -358,20 +359,43 @@ static func _load_glb_scene(path: String) -> PackedScene:
 static func _tune_baked_gi_materials(node: Node) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
-		if mi.mesh != null:
+		if mi.mesh != null and not mi.name.contains("Glass"):
 			for si in mi.mesh.get_surface_count():
 				var mat := mi.mesh.surface_get_material(si)
 				if mat is StandardMaterial3D:
 					var sm := mat as StandardMaterial3D
-					# The glTF importer can remap the atlas from TEXCOORD_1 to Godot's primary UV.
-					# Keep its AO and emission UV flags paired with the imported mesh channels.
-					if sm.ao_enabled and sm.ao_texture != null:
-						sm.ao_light_affect = 0.62
-					if sm.emission_enabled and sm.emission_texture != null and not _baked_gi_materials.has(sm):
-						var base_energy := sm.emission_energy_multiplier
-						_baked_gi_materials[sm] = base_energy
-						sm.set_meta(&"base_emission_energy", base_energy)
-						sm.emission_energy_multiplier = base_energy * _baked_gi_scale
+					if sm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or sm.albedo_color.a < 0.999:
+						continue
+					# Solid-color light_fixture keeps its own emissive StandardMaterial3D.
+					if sm.emission_enabled and sm.emission_texture == null:
+						continue
+					var has_ao := sm.ao_texture != null
+					var has_gi := sm.emission_texture != null
+					if not has_ao and not has_gi:
+						continue
+					var shader_mat := ShaderMaterial.new()
+					shader_mat.shader = BakedGiShader
+					shader_mat.set_shader_parameter("albedo_color", sm.albedo_color)
+					shader_mat.set_shader_parameter("roughness_val", sm.roughness)
+					shader_mat.set_shader_parameter("metallic_val", sm.metallic)
+					shader_mat.set_shader_parameter("ao_light_affect", 0.62)
+					shader_mat.set_shader_parameter("has_ao", has_ao)
+					shader_mat.set_shader_parameter("ao_on_uv2", sm.ao_on_uv2)
+					if has_ao:
+						shader_mat.set_shader_parameter("ao_tex", sm.ao_texture)
+					shader_mat.set_shader_parameter("has_gi", has_gi)
+					shader_mat.set_shader_parameter("gi_on_uv2", sm.emission_on_uv2)
+					var base_exposure := 0.0
+					if has_gi:
+						shader_mat.set_shader_parameter("gi_tex", sm.emission_texture)
+						var em_peak := maxf(sm.emission.r, maxf(sm.emission.g, sm.emission.b))
+						base_exposure = em_peak * sm.emission_energy_multiplier if em_peak > 0.001 else sm.emission_energy_multiplier
+						if base_exposure <= 0.001:
+							base_exposure = 0.42
+					shader_mat.set_shader_parameter("gi_exposure", base_exposure * _baked_gi_scale)
+					shader_mat.set_meta(&"base_gi_exposure", base_exposure)
+					_baked_gi_materials[shader_mat] = base_exposure
+					mi.mesh.surface_set_material(si, shader_mat)
 	for child in node.get_children():
 		_tune_baked_gi_materials(child)
 
@@ -381,8 +405,10 @@ static func set_shared_baked_gi_scale(scale: float) -> void:
 		return
 	_baked_gi_scale = scale
 	# Kit instances share their GLB surface materials, including streamed fit-outs.
-	for material: StandardMaterial3D in _baked_gi_materials:
-		material.emission_energy_multiplier = _baked_gi_materials[material] * scale
+	for material_key in _baked_gi_materials:
+		if material_key is ShaderMaterial:
+			var shader_mat := material_key as ShaderMaterial
+			shader_mat.set_shader_parameter("gi_exposure", float(_baked_gi_materials[material_key]) * scale)
 
 
 func set_gi_exposure(daylight_factor: float) -> void:
@@ -396,7 +422,10 @@ func _apply_gi_exposure_recursive(node: Node, scale: float) -> void:
 		if mi.mesh != null:
 			for si in mi.mesh.get_surface_count():
 				var mat := mi.mesh.surface_get_material(si)
-				if mat is StandardMaterial3D and mat.has_meta(&"base_emission_energy"):
+				if mat is ShaderMaterial and mat.has_meta(&"base_gi_exposure"):
+					var shader_mat := mat as ShaderMaterial
+					shader_mat.set_shader_parameter("gi_exposure", float(shader_mat.get_meta(&"base_gi_exposure")) * scale)
+				elif mat is StandardMaterial3D and mat.has_meta(&"base_emission_energy"):
 					var sm := mat as StandardMaterial3D
 					sm.emission_energy_multiplier = float(sm.get_meta(&"base_emission_energy")) * scale
 	for child in node.get_children():

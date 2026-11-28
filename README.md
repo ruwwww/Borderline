@@ -23,6 +23,12 @@ The playable region spans 1,012 × 888 m. Market Road links the freight district
 
 The [regional layout](world/region/layout.gd) holds the authored road anchors and target landform. [Terrain Field](../modules/terrain_field/README.md) samples that mesh. [City Blocks](../modules/city_blocks/README.md) places seeded building envelopes around reserved civic space. The game loads and releases terrain and building collision near the player while keeping the regional visual tiles resident. [Research and benchmarks](docs/city-and-terrain-generation.md) cover `hxtnv/citygen`, classic city generators, and methods for terrain-aware roads and DEM sampling.
 
+Open [Regional Terrain Lab](tools/terrain_lab/terrain_lab.tscn) and press **F6** to explore the next regional map at 144 × 112 km or larger. Generate a variation, inspect the dry and monsoon terrain, and mark a preferred candidate. [Terrain Lab controls and export](docs/terrain-generator.md)
+
+Use **Settlements & Network** in Terrain Lab to inspect the preferred region's planning layer. [Placement, routing and export](docs/settlements-and-network.md)
+
+Open [Regional Exploration](world/exploration/regional_exploration.tscn) with **F6** to fly, land, and walk on the approved 320 × 256 km terrain. [Controls and the first district](docs/regional-exploration.md)
+
 Civic Plaza has two walk-in proxies, **Records Office** and **Civic Grocer**, on the world map. Approach the marked entrance and walk into the building. The minimap changes to the ground-floor plan. **M** opens the larger plan and **World map** switches the overlay back to the outdoor map. [Enterable Buildings](../modules/enterable_buildings/README.md) handles door geometry, collision and proximity fit-outs.
 
 [World Visibility](../modules/world_visibility/README.md) applies camera-distance culling to regional facade details and trunks, with simpler meshes for distant canopies.

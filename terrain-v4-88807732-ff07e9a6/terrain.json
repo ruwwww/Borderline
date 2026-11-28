@@ -1,0 +1,46 @@
+{
+	"axes": "columns east (+X), rows south (+Z), height up (+Y)",
+	"deposited_m3": 11147357421.875,
+	"eroded_m3": 34008648437.5,
+	"generator_version": 4,
+	"lake_area_km2": 431.957525728208,
+	"lake_land_fraction": 0.00698907455012853,
+	"max_height_m": 1631.73303222656,
+	"min_height_m": -110.508590698242,
+	"northwest_sample_xz_m": [
+		-160000.0,
+		-128000.0
+	],
+	"ocean_fraction": 0.24554832296932,
+	"preferred": false,
+	"preview_season": "monsoon",
+	"raster_size_px": [
+		321,
+		257
+	],
+	"review_note": "",
+	"sample_spacing_m": [
+		1000.0,
+		1000.0
+	],
+	"sea_level_m": 0,
+	"seasonal_water_area_km2": 0.0,
+	"settings": {
+		"depth_km": 256,
+		"erosion_passes": 2,
+		"flood_percent": 0,
+		"lake_limit_percent": 0.7,
+		"ocean_percent": 25,
+		"relief_percent": 100,
+		"rotation": 17,
+		"seed": 88807732,
+		"width_km": 320
+	},
+	"water_codes": {
+		"0": "land",
+		"1": "ocean",
+		"2": "permanent lake",
+		"3": "river",
+		"4": "seasonal water"
+	}
+}

@@ -33,20 +33,13 @@ var world_bounds := Rect2(-60.0, -66.0, 120.0, 122.0)
 var areas: Array[Dictionary] = []:
 	set(value):
 		areas = value
-		_area_bounds.clear()
-		for shape in areas:
-			var polygon: PackedVector2Array = shape.polygon
-			if polygon.is_empty():
-				_area_bounds.append(Rect2())
-				continue
-			var rect := Rect2(polygon[0], Vector2.ZERO)
-			for point in polygon:
-				rect = rect.expand(point)
-			_area_bounds.append(rect)
+		_rebuild_area_meshes()
+		queue_redraw()
 var points: Array[Dictionary] = []
 var rooms: Array[Dictionary] = []
 var indoor := false
 var full_map := false
+@export var minimap_scale := 2.3
 var rotate_with_heading := false:
 	set(value):
 		if rotate_with_heading == value:
@@ -70,7 +63,9 @@ var _pan := Vector2.ZERO
 var _zoom := 1.0
 var _dragging := false
 var _drag_total := 0.0
-var _area_bounds: Array[Rect2] = []
+var _areas_mesh: ArrayMesh
+var _outlines_mesh: ArrayMesh
+var _stair_polygons: Array[PackedVector2Array] = []
 var _view_rotation := 0.0
 var _has_rotation_sample := false
 
@@ -80,29 +75,86 @@ func _ready() -> void:
 	resized.connect(queue_redraw)
 
 
+func _rebuild_area_meshes() -> void:
+	_areas_mesh = null
+	_outlines_mesh = null
+	_stair_polygons.clear()
+	if areas.is_empty():
+		return
+
+	var fill_verts := PackedVector2Array()
+	var fill_colors := PackedColorArray()
+	var fill_indices := PackedInt32Array()
+
+	var line_verts := PackedVector2Array()
+	var line_colors := PackedColorArray()
+	var outline_color := Color("#70838a")
+
+	for shape in areas:
+		var polygon: PackedVector2Array = shape.get("polygon", PackedVector2Array())
+		if polygon.size() < 3:
+			continue
+		var kind := str(shape.get("kind", ""))
+		var role := str(shape.get("role", ""))
+		var fill: Color = COLORS[role] if kind == "room" and COLORS.has(role) else COLORS.get(kind, INK)
+
+		var tris := Geometry2D.triangulate_polygon(polygon)
+		if not tris.is_empty():
+			var base_idx := fill_verts.size()
+			fill_verts.append_array(polygon)
+			for _i in range(polygon.size()):
+				fill_colors.append(fill)
+			for idx in tris:
+				fill_indices.append(base_idx + idx)
+
+		if kind == "stair" and polygon.size() >= 4:
+			_stair_polygons.append(polygon)
+
+		if kind not in ["district", "natural"]:
+			var n := polygon.size()
+			for i in range(n):
+				line_verts.append(polygon[i])
+				line_verts.append(polygon[(i + 1) % n])
+				line_colors.append(outline_color)
+				line_colors.append(outline_color)
+
+	if not fill_verts.is_empty() and not fill_indices.is_empty():
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = fill_verts
+		arr[Mesh.ARRAY_COLOR] = fill_colors
+		arr[Mesh.ARRAY_INDEX] = fill_indices
+		_areas_mesh = ArrayMesh.new()
+		_areas_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+
+	if not line_verts.is_empty():
+		var larr := []
+		larr.resize(Mesh.ARRAY_MAX)
+		larr[Mesh.ARRAY_VERTEX] = line_verts
+		larr[Mesh.ARRAY_COLOR] = line_colors
+		_outlines_mesh = ArrayMesh.new()
+		_outlines_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, larr)
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), BACKGROUND)
 	_draw_grid()
-	var visible_bounds := _visible_world_bounds()
-	for index in areas.size():
-		if not visible_bounds.intersects(_area_bounds[index]):
-			continue
-		var shape := areas[index]
-		var polygon := PackedVector2Array()
-		for coordinate: Vector2 in shape["polygon"]:
-			polygon.append(_to_screen(coordinate))
-		var kind: String = shape["kind"]
-		var role: String = shape.get("role", "")
-		var fill: Color = COLORS[role] if kind == "room" and COLORS.has(role) else COLORS.get(kind, INK)
-		if polygon.size() >= 3 and not Geometry2D.triangulate_polygon(polygon).is_empty():
-			draw_colored_polygon(polygon, fill)
-		if shape["kind"] == "stair" and polygon.size() >= 4:
-			for step_i in range(1, 5):
-				var t := float(step_i) / 5.0
-				draw_line(polygon[0].lerp(polygon[3], t), polygon[1].lerp(polygon[2], t), Color("#c8d6cd"), 1.0, true)
-		if full_map and not indoor and shape["kind"] not in ["district", "natural"]:
-			polygon.append(polygon[0])
-			draw_polyline(polygon, Color("#70838a"), 1.0, true)
+	var s := _scale()
+	var world_to_screen := Transform2D(_view_rotation, Vector2(s, s), 0.0, size * 0.5) * Transform2D(0.0, -_center())
+	draw_set_transform_matrix(world_to_screen)
+	if _areas_mesh != null:
+		draw_mesh(_areas_mesh, null)
+	if full_map and not indoor and _outlines_mesh != null and s >= 0.35:
+		draw_mesh(_outlines_mesh, null)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	for poly in _stair_polygons:
+		var p0 := _to_screen(poly[0])
+		var p1 := _to_screen(poly[1])
+		var p2 := _to_screen(poly[2])
+		var p3 := _to_screen(poly[3])
+		for step_i in range(1, 5):
+			var t := float(step_i) / 5.0
+			draw_line(p0.lerp(p3, t), p1.lerp(p2, t), Color("#c8d6cd"), 1.0, true)
 	_draw_gps_route()
 	if has_waypoint:
 		var target := _marker_position(waypoint)
@@ -110,9 +162,12 @@ func _draw() -> void:
 		draw_circle(target, 3.0, WAYPOINT)
 		if full_map:
 			_draw_text(target + Vector2(13.0, 4.0), "Waypoint", WAYPOINT)
+	var cull_rect := Rect2(-64.0, -64.0, size.x + 128.0, size.y + 128.0)
 	for point in points:
 		var active: bool = point["id"] == mission_id
 		var center := _marker_position(point["position"]) if active else _to_screen(point["position"])
+		if not full_map and not active and not cull_rect.has_point(center):
+			continue
 		var color := ACCENT if active else (WAYPOINT if point.get("kind") == "entrance" else INK)
 		var radius := 6.0 if active else 4.0
 		draw_colored_polygon(PackedVector2Array([center + Vector2(0, -radius), center + Vector2(radius, 0),
@@ -149,7 +204,7 @@ func _gui_input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			if event.pressed:
 				var before := _to_world(event.position)
-				_zoom = clampf(_zoom * (1.18 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.18), 0.65, 4.0)
+				_zoom = clampf(_zoom * (1.18 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.18), 0.65, 24.0)
 				_pan += before - _to_world(event.position)
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
@@ -209,8 +264,8 @@ func _center() -> Vector2:
 
 func _scale() -> float:
 	if not full_map and not indoor:
-		return 2.3
-	return maxf(0.1, minf(size.x / world_bounds.size.x, size.y / world_bounds.size.y) * 0.88 * _zoom)
+		return maxf(0.05, minimap_scale)
+	return maxf(0.005, minf(size.x / world_bounds.size.x, size.y / world_bounds.size.y) * 0.88 * _zoom)
 
 
 func _to_screen(coordinate: Vector2) -> Vector2:
@@ -242,11 +297,27 @@ func _visible_world_bounds() -> Rect2:
 
 func _draw_grid() -> void:
 	var vb := _visible_world_bounds()
-	var spacing := 2 if indoor else (10 if _scale() >= 1.4 else 50)
-	for x in range(floori(vb.position.x / spacing) * spacing, ceili(vb.end.x) + 1, spacing):
+	var s := _scale()
+	var steps := [2, 5, 10, 25, 50, 100, 250, 500, 1000, 2000, 5000]
+	var start_idx := 0 if indoor else 2
+	var spacing := 5000
+	for i in range(start_idx, steps.size()):
+		if float(steps[i]) * s >= 56.0:
+			spacing = steps[i]
+			break
+	var max_span := maxf(vb.size.x, vb.size.y)
+	while max_span / float(spacing) > 30.0:
+		spacing *= 2
+	var x := floori(vb.position.x / float(spacing)) * spacing
+	var x_end := ceili(vb.end.x)
+	while x <= x_end:
 		draw_line(_to_screen(Vector2(x, vb.position.y)), _to_screen(Vector2(x, vb.end.y)), GRID)
-	for y in range(floori(vb.position.y / spacing) * spacing, ceili(vb.end.y) + 1, spacing):
+		x += spacing
+	var y := floori(vb.position.y / float(spacing)) * spacing
+	var y_end := ceili(vb.end.y)
+	while y <= y_end:
 		draw_line(_to_screen(Vector2(vb.position.x, y)), _to_screen(Vector2(vb.end.x, y)), GRID)
+		y += spacing
 
 
 func _draw_north_compass() -> void:

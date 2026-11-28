@@ -271,12 +271,21 @@ func _update_camera(delta: float) -> void:
 
 
 func get_map_heading() -> Vector2:
-	if is_driving and active_vehicle != null and is_instance_valid(active_vehicle):
-		var fwd := active_vehicle.global_basis.z
-		var flat := Vector2(fwd.x, fwd.z)
-		if flat.length_squared() > 0.0001:
-			return flat.normalized()
-	return Vector2(avatar.global_basis.z.x, avatar.global_basis.z.z).normalized()
+	if is_instance_valid(camera):
+		var cam_fwd := -camera.global_basis.z
+		var cam_flat := Vector2(cam_fwd.x, cam_fwd.z)
+		if cam_flat.length_squared() > 0.01:
+			return cam_flat.normalized()
+	if is_instance_valid(camera_yaw):
+		var yaw_fwd := -camera_yaw.global_basis.z
+		var yaw_flat := Vector2(yaw_fwd.x, yaw_fwd.z)
+		if yaw_flat.length_squared() > 0.0001:
+			return yaw_flat.normalized()
+	if is_instance_valid(avatar):
+		var av_flat := Vector2(avatar.global_basis.z.x, avatar.global_basis.z.z)
+		if av_flat.length_squared() > 0.0001:
+			return av_flat.normalized()
+	return Vector2.UP
 
 
 func _play_animation(clip: StringName) -> void:

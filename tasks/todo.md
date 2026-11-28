@@ -1,5 +1,13 @@
 # Borderline development checklist
 
+## Regional map port
+
+- [ ] Wire the existing controller, world map, developer tools and weather to the approved regional snapshot. Verify waypoint, bookmark and terrain coordinates across an origin shift.
+- [ ] Generate one city graph with the `citygen` queue and proposal/constraint rules. Verify repeatability, fixed backbone connections, legal intersections and closed block faces.
+- [ ] Feed blocks and frontage lots to City Blocks and the existing building kits. Verify clear road and door approaches and the existing interior streaming lifecycle.
+- [ ] Connect the existing Road Corridor, traffic, pedestrians and GPS in Gulf Port. Review driving, side entry from both shoulders and matching map routes.
+- [ ] Apply the same port to the remaining settlement anchors. Reuse the existing vegetation and visibility logic and activate the existing gameplay systems by proximity.
+
 ## Current focus
 
 - [ ] **OW2 Bake and stream regional tiles.** Bake generated mesh, silhouettes, collision and parcels offline. Load proximity cells in the background. Measure startup, memory, and p95 and p99 frame time along Market Road → Civic Plaza → the ridge.

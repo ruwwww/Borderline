@@ -155,20 +155,31 @@ func _verify_baked_atlas_sampling(b: EnterableBuilding, building_id: String) -> 
 				var ao_surfaces := 0
 				var gi_surfaces := 0
 				for si in mi.mesh.get_surface_count():
-					var mat := mi.get_active_material(si) as StandardMaterial3D
-					if mat == null or (mat.ao_texture == null and mat.emission_texture == null):
-						continue
-					var arrays := mi.mesh.surface_get_arrays(si)
+					var raw_mat := mi.get_active_material(si)
 					var surface := "%s %s surface %d" % [building_id, mi.name, si]
-					if mat.ao_texture != null:
-						ao_surfaces += 1
-						_check(mat.ao_enabled and _uses_atlas_uvs(arrays, mat.ao_on_uv2),
-							"%s AO samples the packed atlas UVs" % surface)
-					if mat.emission_texture != null:
-						gi_surfaces += 1
-						_check(mat.emission_enabled and _uses_atlas_uvs(arrays, mat.emission_on_uv2),
-							"%s GI samples the packed atlas UVs" % surface)
-				_check(ao_surfaces > 0 and gi_surfaces > 0, "%s %s has AO and GI atlases" % [building_id, mi.name])
+					if raw_mat is StandardMaterial3D:
+						var std_mat := raw_mat as StandardMaterial3D
+						var is_opaque := std_mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and std_mat.albedo_color.a >= 0.999
+						if is_opaque:
+							_check(std_mat.emission_texture == null,
+								"%s must not remain StandardMaterial3D with emission_texture" % surface)
+						continue
+					if raw_mat is ShaderMaterial:
+						var sh_mat := raw_mat as ShaderMaterial
+						var has_ao := bool(sh_mat.get_shader_parameter("has_ao"))
+						var has_gi := bool(sh_mat.get_shader_parameter("has_gi"))
+						var ao_uv2 := bool(sh_mat.get_shader_parameter("ao_on_uv2"))
+						var gi_uv2 := bool(sh_mat.get_shader_parameter("gi_on_uv2"))
+						var arrays := mi.mesh.surface_get_arrays(si)
+						if has_ao:
+							ao_surfaces += 1
+							_check(sh_mat.get_shader_parameter("ao_tex") != null and _uses_atlas_uvs(arrays, ao_uv2),
+								"%s AO ShaderMaterial samples atlas UVs" % surface)
+						if has_gi:
+							gi_surfaces += 1
+							_check(sh_mat.get_shader_parameter("gi_tex") != null and _uses_atlas_uvs(arrays, gi_uv2),
+								"%s GI ShaderMaterial samples atlas UVs" % surface)
+				_check(ao_surfaces > 0 and gi_surfaces > 0, "%s %s has UV2 AO and GI ShaderMaterials" % [building_id, mi.name])
 		for c in n.get_children():
 			stack.append(c)
 	_check(baked_meshes == 2, "%s has ShellMesh and FitOutMesh" % building_id)
