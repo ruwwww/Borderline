@@ -594,6 +594,9 @@ func _input(event: InputEvent) -> void:
 			_player.developer_input_locked = true
 		KEY_F:
 			_toggle_flight()
+		KEY_T:
+			if _map_layer == null or not _map_layer.has_method("teleport_to_pin") or not bool(_map_layer.call("teleport_to_pin")):
+				_show_message("Drop a GPS pin on Map [M] first (or Double-Click / Shift+Click to teleport)")
 		KEY_R:
 			_speed_index = (_speed_index + 1) % FLY_SPEEDS_MPS.size()
 			_set_fly_speed()

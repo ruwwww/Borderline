@@ -255,8 +255,22 @@ func _run() -> void:
 	map_layer.call("set_region_map_mode", true)
 	await _wait_process(2)
 	_check(region_canvas.visible and not street_map.visible, "set_region_map_mode(true) switches back to Region Map")
-	map_layer.call("toggle_map")
-	await _wait_physics(4)
+
+	var tp_dests: Array = map_layer.get("_teleport_destinations")
+	_check(tp_dests.size() >= 30, "All-map teleport dropdown exposes >= 30 settlements/hubs (count=%d)" % tp_dests.size())
+
+	# Teleport to Pin [T] across the map to East Market (116000, -16000)
+	var east_market_xz := Vector2(116000.0, -16000.0)
+	map_layer.call("set_gps_waypoint_world", east_market_xz)
+	await _wait_process(2)
+	var tp_ok := bool(map_layer.call("teleport_to_pin"))
+	_check(tp_ok and not bool(map_layer.call("is_map_open")), "teleport_to_pin() closes map and initiates teleport")
+	await _wait_physics(18)
+	var origin_em: Vector2 = level.get("_origin")
+	var em_pick := _nearest_pickup(tm, player.global_position)
+	_check(origin_em.distance_to(east_market_xz) <= 6000.0, "teleport_to_pin() arrived at East Market (%s)" % [origin_em])
+	_check(em_pick["node"] != null and float(em_pick["dist"]) < 40.0,
+		"teleport_to_pin() at East Market provides drivable Pickup Truck within 40m (dist=%.1fm)" % float(em_pick["dist"]))
 
 	# 5. Continental "Drive Here" ground teleport (alt=0.0) to River Hub + nearby Pickup + non-blank camera-rotated _mini_region
 	map_layer.teleport_requested.emit(RIVER_HUB_XZ, 0.0)

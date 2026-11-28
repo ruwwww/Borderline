@@ -113,8 +113,14 @@ class RegionCanvas extends Control:
 					queue_redraw()
 			elif event.button_index == MOUSE_BUTTON_LEFT:
 				if event.pressed:
-					_dragging = true
-					_drag_total = 0.0
+					if event.double_click:
+						_dragging = false
+						var dbl_clicked := _to_world(event.position)
+						if region_bounds.has_point(dbl_clicked):
+							teleport_world_requested.emit(dbl_clicked)
+					else:
+						_dragging = true
+						_drag_total = 0.0
 				elif _dragging:
 					_dragging = false
 					var clicked := _to_world(event.position)
@@ -524,6 +530,8 @@ var _region_tab_btn: Button
 var _streets_tab_btn: Button
 var _orientation_button: Button
 var _dest_opt: OptionButton
+var _tp_pin_btn: Button
+var _teleport_destinations: Array[Dictionary] = []
 
 var _player: CharacterBody3D
 var _roads: Node
@@ -609,6 +617,18 @@ func set_region_map_mode(enabled: bool) -> void:
 	_region_map_mode = enabled
 	_sync_map_tab_visibility()
 	_sync_dynamic_overlays(false)
+
+
+func teleport_to_pin() -> bool:
+	if not _has_waypoint:
+		return false
+	var alt := 0.0
+	if _snapshot != null and _snapshot.has_method("is_submerged") and bool(_snapshot.call("is_submerged", _waypoint_world)):
+		alt = 320.0
+	if is_map_open():
+		toggle_map()
+	teleport_requested.emit(_waypoint_world, alt)
+	return true
 
 
 func get_gps_waypoint_world() -> Vector2:
@@ -839,6 +859,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key := event as InputEventKey
+		if key.physical_keycode == KEY_T and _overlay.visible and not key.ctrl_pressed and not key.alt_pressed and not key.meta_pressed:
+			if not _is_hotkey_blocked() and teleport_to_pin():
+				get_viewport().set_input_as_handled()
+				return
 		if key.physical_keycode == KEY_N and not key.ctrl_pressed and not key.alt_pressed and not key.meta_pressed:
 			if _is_hotkey_blocked():
 				return
@@ -912,6 +936,28 @@ func _populate_regional_data() -> void:
 							"is_backbone": true,
 							"bounds": _poly_bounds(pts),
 						})
+
+	_teleport_destinations.clear()
+	var seen_labels := {}
+	for d: Dictionary in TELEPORT_DESTINATIONS:
+		_teleport_destinations.append(d)
+		seen_labels[str(d["label"])] = true
+	var extra_sites: Array[Dictionary] = []
+	for s in _region_sites:
+		var lbl := str(s.get("label", ""))
+		if lbl.is_empty() or seen_labels.has(lbl):
+			continue
+		seen_labels[lbl] = true
+		extra_sites.append({
+			"label": lbl,
+			"xz_m": s.get("pos", Vector2.ZERO),
+			"fly_alt_m": 450.0,
+		})
+	extra_sites.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return str(a["label"]) < str(b["label"])
+	)
+	for es in extra_sites:
+		_teleport_destinations.append(es)
 
 
 func _poly_bounds(pts: PackedVector2Array) -> Rect2:
@@ -1128,6 +1174,8 @@ func _sync_map_tab_visibility() -> void:
 
 
 func _update_header_and_help() -> void:
+	if _tp_pin_btn != null:
+		_tp_pin_btn.disabled = not _has_waypoint
 	if _header == null or _help == null:
 		return
 	if _map != null and _map.indoor and _interior != null and not _region_canvas.visible:
@@ -1138,15 +1186,15 @@ func _update_header_and_help() -> void:
 	elif _region_canvas != null and _region_canvas.visible:
 		_header.text = "REGION MAP"
 		if _has_waypoint and _gps != null and _gps.active:
-			_help.text = "GPS Route: %s  ·  Left-drag pan  ·  Scroll zoom  ·  Click GPS pin  ·  Shift+Click Drive here  ·  Right-click clear" % ("Arrived" if _gps.arrived else _gps.format_distance())
+			_help.text = "GPS Route: %s  ·  Click GPS pin  ·  Double-Click / Shift+Click / [T] Teleport  ·  Right-click clear" % ("Arrived" if _gps.arrived else _gps.format_distance())
 		else:
-			_help.text = "Left-drag pan  ·  Scroll zoom  ·  Click set GPS pin  ·  Shift+Click teleport  ·  Right-click clear"
+			_help.text = "Left-drag pan  ·  Scroll zoom  ·  Click GPS pin  ·  Double-Click / Shift+Click / [T] Teleport  ·  Right-click clear"
 	else:
 		_header.text = "GULF PORT STREETS"
 		if _has_waypoint and _gps != null and _gps.active:
-			_help.text = "GPS Route: %s  ·  Drag to pan  ·  Scroll to zoom  ·  Left-click to move pin  ·  Right-click to clear" % ("Arrived" if _gps.arrived else _gps.format_distance())
+			_help.text = "GPS Route: %s  ·  Left-click move pin  ·  [T] Teleport to Pin  ·  Right-click clear" % ("Arrived" if _gps.arrived else _gps.format_distance())
 		else:
-			_help.text = "N ↑    Drag to pan   ·   Scroll to zoom   ·   Left-click to set GPS pin   ·   Right-click to clear"
+			_help.text = "N ↑    Drag to pan   ·   Scroll to zoom   ·   Left-click GPS pin   ·   [T] Teleport to Pin   ·   Right-click clear"
 
 
 func _update_orientation_ui() -> void:
@@ -1261,25 +1309,27 @@ func _build_ui() -> void:
 	var top_bar := HBoxContainer.new()
 	header_bar.add_child(top_bar)
 	top_bar.alignment = BoxContainer.ALIGNMENT_END
-	top_bar.add_theme_constant_override("separation", 6)
+	top_bar.add_theme_constant_override("separation", 4)
 
 	_region_tab_btn = Button.new()
 	_region_tab_btn.focus_mode = Control.FOCUS_NONE
 	_region_tab_btn.toggle_mode = true
-	_region_tab_btn.text = "Region Map (320×256 km)"
+	_region_tab_btn.text = "Region (320×256 km)"
 	_region_tab_btn.pressed.connect(func() -> void: set_region_map_mode(true))
 	top_bar.add_child(_region_tab_btn)
 
 	_streets_tab_btn = Button.new()
 	_streets_tab_btn.focus_mode = Control.FOCUS_NONE
 	_streets_tab_btn.toggle_mode = true
-	_streets_tab_btn.text = "Gulf Port Streets"
+	_streets_tab_btn.text = "Streets"
 	_streets_tab_btn.pressed.connect(func() -> void: set_region_map_mode(false))
 	top_bar.add_child(_streets_tab_btn)
 
 	_dest_opt = OptionButton.new()
 	_dest_opt.focus_mode = Control.FOCUS_NONE
-	for d: Dictionary in TELEPORT_DESTINATIONS:
+	_dest_opt.custom_minimum_size = Vector2(138.0, 0.0)
+	_dest_opt.clip_text = true
+	for d: Dictionary in _teleport_destinations:
 		_dest_opt.add_item(str(d["label"]))
 	top_bar.add_child(_dest_opt)
 
@@ -1288,8 +1338,8 @@ func _build_ui() -> void:
 	drive_btn.text = "Drive Here"
 	drive_btn.pressed.connect(func() -> void:
 		var idx := _dest_opt.selected
-		if idx >= 0 and idx < TELEPORT_DESTINATIONS.size():
-			var d: Dictionary = TELEPORT_DESTINATIONS[idx]
+		if idx >= 0 and idx < _teleport_destinations.size():
+			var d: Dictionary = _teleport_destinations[idx]
 			toggle_map()
 			teleport_requested.emit(d["xz_m"] as Vector2, 0.0)
 	)
@@ -1300,12 +1350,19 @@ func _build_ui() -> void:
 	fly_btn.text = "Fly Here"
 	fly_btn.pressed.connect(func() -> void:
 		var idx := _dest_opt.selected
-		if idx >= 0 and idx < TELEPORT_DESTINATIONS.size():
-			var d: Dictionary = TELEPORT_DESTINATIONS[idx]
+		if idx >= 0 and idx < _teleport_destinations.size():
+			var d: Dictionary = _teleport_destinations[idx]
 			toggle_map()
 			teleport_requested.emit(d["xz_m"] as Vector2, float(d.get("fly_alt_m", 450.0)))
 	)
 	top_bar.add_child(fly_btn)
+
+	_tp_pin_btn = Button.new()
+	_tp_pin_btn.focus_mode = Control.FOCUS_NONE
+	_tp_pin_btn.text = "TP Pin [T]"
+	_tp_pin_btn.disabled = true
+	_tp_pin_btn.pressed.connect(teleport_to_pin)
+	top_bar.add_child(_tp_pin_btn)
 
 	_orientation_button = Button.new()
 	_orientation_button.focus_mode = Control.FOCUS_NONE
