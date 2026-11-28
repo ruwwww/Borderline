@@ -829,6 +829,10 @@ func update_player_state(player_district_xz: Vector2, delta: float) -> void:
 		return
 
 	var current: Node3D = _buildings.get("active_interior") as Node3D if _buildings != null else null
+	if current == null and _regional_cities != null:
+		current = _regional_cities.get("active_interior") as Node3D
+	if current != null and not is_instance_valid(current):
+		current = null
 	var next_floor := 0
 	if current != null and current.get("plan") != null:
 		if current.has_method("current_floor"):

@@ -119,8 +119,15 @@ func _run() -> void:
 	var city_road_segments := int(regional_cities.get("total_road_segments")) if regional_cities != null else 0
 	_check(city_settlement_count >= 25 and settlement_sites.size() >= 25,
 		"At least 25 non-Gulf-Port settlements populated (sites=%d cities=%d)" % [settlement_sites.size(), city_settlement_count])
-	_check(city_road_segments >= 2500,
-		"RegionalCities generated >= 2500 local road segments across settlements (count=%d)" % city_road_segments)
+	_check(city_road_segments >= 5000,
+		"RegionalCities generated >= 5000 local road segments across settlements (count=%d)" % city_road_segments)
+	var all_rc_overlaps := int(regional_cities.call("count_road_overlapping_lots", "")) if regional_cities != null else -1
+	var rh_rc_overlaps := int(regional_cities.call("count_road_overlapping_lots", "river_hub")) if regional_cities != null else -1
+	var em_rc_overlaps := int(regional_cities.call("count_road_overlapping_lots", "east_market")) if regional_cities != null else -1
+	_check(all_rc_overlaps == 0 and rh_rc_overlaps == 0 and em_rc_overlaps == 0,
+		"0 road-overlapping lots across ALL 29 regional cities (all=%d, river_hub=%d, east_market=%d)" % [
+			all_rc_overlaps, rh_rc_overlaps, em_rc_overlaps
+		])
 	var has_gp_dup := false
 	for s in settlement_sites:
 		var sid := str((s as Dictionary).get("id", ""))
@@ -307,6 +314,26 @@ func _run() -> void:
 	var rh_pick := _nearest_pickup(tm, player.global_position)
 	var rh_active_cities := (regional_cities.get("_active_cities") as Dictionary).size() if regional_cities != null else 0
 	var rh_active_bodies := (regional_cities.get("_active_bodies") as Dictionary).size() if regional_cities != null else 0
+	var rh_enterables := (regional_cities.get("_active_enterables") as Dictionary).size() if regional_cities != null else 0
+	var rh_ent_nodes := 0
+	var rh_sample_door: Node3D = null
+	if regional_cities != null:
+		for ch in regional_cities.get_children():
+			if ch is Node3D and ch.has_method("set_gi_exposure") and ch.has_method("update_observer"):
+				rh_ent_nodes += 1
+				if rh_sample_door == null:
+					var st: Array[Node] = [ch]
+					while not st.is_empty():
+						var cur: Node = st.pop_back()
+						if cur is Node3D and cur.has_method("toggle") and cur.has_method("prompt_label"):
+							rh_sample_door = cur as Node3D
+							break
+						for c in cur.get_children():
+							st.append(c)
+	var rh_door_found := false
+	if rh_sample_door != null:
+		var found_rh_door: Node3D = regional_cities.call("find_nearest_door", rh_sample_door.global_position + Vector3(0.0, 0.2, 0.0), 2.4) as Node3D
+		rh_door_found = found_rh_door != null
 	_check(not bool(player.get("developer_flying")), "Drive Here (alt=0.0) at River Hub lands on ground")
 	_check(origin_rh.distance_to(RIVER_HUB_XZ) <= 6000.0, "Drive Here at River Hub rebased _origin (%s)" % [origin_rh])
 	_check(player.is_on_floor() or absf(player.global_position.y - rh_ground) < 0.8,
@@ -315,6 +342,10 @@ func _run() -> void:
 		])
 	_check(rh_active_cities >= 1 and rh_active_bodies > 0,
 		"River Hub streams populated local city streets & urban buildings (cities=%d bodies=%d)" % [rh_active_cities, rh_active_bodies])
+	_check(rh_enterables >= 8 and rh_ent_nodes >= 8 and rh_door_found,
+		"River Hub streams >= 8 genuine EnterableBuildings with InteractiveDoor (active=%d nodes=%d door=%s)" % [
+			rh_enterables, rh_ent_nodes, str(rh_door_found)
+		])
 	_check(rh_pick["node"] != null and float(rh_pick["dist"]) < 40.0,
 		"Drive Here at River Hub provides drivable Pickup Truck within 40m (dist=%.1fm)" % float(rh_pick["dist"]))
 

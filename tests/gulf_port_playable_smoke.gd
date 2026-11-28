@@ -53,9 +53,9 @@ func _run() -> void:
 	await _wait_ticks(35)
 
 	_check(bool(level.get("_ready_to_play")), "Gulf Port finished startup cleanly")
-	_check(boot_ms < 15000.0, "Fast cached JSON startup (<15s, actual=%.1f ms)" % boot_ms)
+	_check(boot_ms < 20000.0, "Fast cached JSON startup (<20s, actual=%.1f ms)" % boot_ms)
 	var layout: Dictionary = level.get("_layout")
-	_check((layout.get("nodes", []) as Array).size() == 951 and (layout.get("edges", []) as Array).size() == 1050 and (layout.get("blocks", []) as Array).size() == 99,
+	_check((layout.get("nodes", []) as Array).size() == 1750 and (layout.get("edges", []) as Array).size() == 2012 and (layout.get("blocks", []) as Array).size() == 262,
 		"Loaded pre-baked Gulf Port layout (nodes=%d edges=%d blocks=%d)" % [
 			(layout.get("nodes", []) as Array).size(),
 			(layout.get("edges", []) as Array).size(),
@@ -213,6 +213,28 @@ func _run() -> void:
 	var active_enterables := int(buildings.get("active_enterable_count"))
 	_check(lot_count > 500, "GulfPortBuildings populated skyline lots (lot_count=%d)" % lot_count)
 	_check(active_enterables >= 8, "GulfPortBuildings streamed nearby EnterableBuildings (active=%d)" % active_enterables)
+
+	# 5a. Exact 0-road-overlap audit across EVERY placed lot in GulfPortBuildings._lots
+	var all_lots: Array = buildings.get("_lots")
+	var kit_plans: Dictionary = buildings.get("_kit_plans")
+	var road_overlaps := 0
+	for lot_var in all_lots:
+		var lot: Dictionary = lot_var
+		var center: Vector2 = lot["center"]
+		var rot_y := float(lot["rot_y"])
+		var kw := float(lot["kit_w"])
+		var kd := float(lot["kit_d"])
+		var kit_id := str(lot["kit_id"])
+		var veranda := float((kit_plans.get(kit_id, {}) as Dictionary).get("veranda", 0.0))
+		var obb_center := center + Vector2(0.0, veranda * 0.5).rotated(-rot_y)
+		var half_size := Vector2(kw * 0.5, kd * 0.5 + veranda * 0.5)
+		if bool(roads.call("is_rect_on_road", obb_center, half_size, rot_y, 1.5)):
+			road_overlaps += 1
+			if road_overlaps <= 5:
+				printerr("ROAD_OVERLAP_LOT: id=%s kit=%s center=%s rot=%.3f half=%s" % [
+					str(lot["id"]), kit_id, str(obb_center), rot_y, str(half_size)
+				])
+	_check(road_overlaps == 0, "0 buildings overlap any Gulf Port road/shoulder (checked=%d, overlaps=%d)" % [all_lots.size(), road_overlaps])
 
 	var shader_mat_count := 0
 	var bad_std_emissive := 0

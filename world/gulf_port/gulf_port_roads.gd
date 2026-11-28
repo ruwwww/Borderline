@@ -349,6 +349,86 @@ func is_on_road(local_xz: Vector2, extra_margin: float = 1.5) -> bool:
 	return false
 
 
+func is_rect_on_road(center: Vector2, half_size: Vector2, rot_y: float, extra_margin: float = 1.6) -> bool:
+	var ca := absf(cos(rot_y))
+	var sa := absf(sin(rot_y))
+	var pad := extra_margin + SHOULDER_WIDTH_M + 10.0
+	var ext := Vector2(half_size.x * ca + half_size.y * sa + pad, half_size.x * sa + half_size.y * ca + pad)
+	var min_b := _bucket_of(center - ext)
+	var max_b := _bucket_of(center + ext)
+	for bx in range(min_b.x, max_b.x + 1):
+		for bz in range(min_b.y, max_b.y + 1):
+			var bkey := Vector2i(bx, bz)
+			if not _height_buckets.has(bkey):
+				continue
+			var spans: Array = _height_buckets[bkey]
+			for s_var in spans:
+				var s: Array = s_var
+				var a: Vector2 = s[0]
+				var ab: Vector2 = s[1]
+				var hw: float = float(s[5])
+				var la := (a - center).rotated(rot_y)
+				var lb := (a + ab - center).rotated(rot_y)
+				var d_sq := _segment_to_box_dist_sq(la, lb, half_size)
+				var limit := hw + SHOULDER_WIDTH_M + extra_margin
+				if d_sq <= limit * limit:
+					return true
+	return false
+
+
+static func _segment_to_box_dist_sq(p0: Vector2, p1: Vector2, half_size: Vector2) -> float:
+	# Exact Liang-Barsky clip to check segment vs [-half_size, +half_size] intersection.
+	var d := p1 - p0
+	var t0 := 0.0
+	var t1 := 1.0
+	var hit := true
+	for axis in 2:
+		var p_val := p0.x if axis == 0 else p0.y
+		var d_val := d.x if axis == 0 else d.y
+		var h_val := half_size.x if axis == 0 else half_size.y
+		if absf(d_val) < 1e-8:
+			if p_val < -h_val or p_val > h_val:
+				hit = false
+				break
+		else:
+			var inv_d := 1.0 / d_val
+			var ta := (-h_val - p_val) * inv_d
+			var tb := (h_val - p_val) * inv_d
+			if ta > tb:
+				var tmp := ta
+				ta = tb
+				tb = tmp
+			t0 = maxf(t0, ta)
+			t1 = minf(t1, tb)
+			if t0 > t1:
+				hit = false
+				break
+	if hit:
+		return 0.0
+
+	var best := minf(_point_to_box_dist_sq(p0, half_size), _point_to_box_dist_sq(p1, half_size))
+	best = minf(best, _point_to_seg_dist_sq(Vector2(-half_size.x, -half_size.y), p0, p1))
+	best = minf(best, _point_to_seg_dist_sq(Vector2(half_size.x, -half_size.y), p0, p1))
+	best = minf(best, _point_to_seg_dist_sq(Vector2(half_size.x, half_size.y), p0, p1))
+	best = minf(best, _point_to_seg_dist_sq(Vector2(-half_size.x, half_size.y), p0, p1))
+	return best
+
+
+static func _point_to_box_dist_sq(p: Vector2, half_size: Vector2) -> float:
+	var dx := maxf(0.0, absf(p.x) - half_size.x)
+	var dy := maxf(0.0, absf(p.y) - half_size.y)
+	return dx * dx + dy * dy
+
+
+static func _point_to_seg_dist_sq(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var len_sq := ab.length_squared()
+	if len_sq < 1e-8:
+		return p.distance_squared_to(a)
+	var t := clampf((p - a).dot(ab) / len_sq, 0.0, 1.0)
+	return p.distance_squared_to(a + ab * t)
+
+
 func get_traffic_polylines(max_radius_m: float = 2400.0) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var r2 := max_radius_m * max_radius_m

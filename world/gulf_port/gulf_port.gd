@@ -206,10 +206,15 @@ func _run_capture_and_quit() -> void:
 		for _i in 4:
 			await get_tree().process_frame
 	elif not _capture_river_hub_path.is_empty():
-		_on_map_teleport_requested(RIVER_HUB_XZ, 0.0)
-		var cam_xz := RIVER_HUB_XZ + Vector2(-12.0, 4.0)
+		var target_rh := RIVER_HUB_XZ
+		if _regional_cities != null and _regional_cities.has_method("find_street_spawn_near"):
+			target_rh = _regional_cities.call("find_street_spawn_near", RIVER_HUB_XZ)
+		_on_map_teleport_requested(target_rh, 0.0)
+		var cam_xz := target_rh
 		var cam_y := ground_height_world(cam_xz) + 0.16
 		_place_world(cam_xz, cam_y)
+		if _regional_cities != null and _regional_cities.has_method("update_observer_buildings"):
+			_regional_cities.call("update_observer_buildings", cam_xz, _player.global_position, true)
 		_player.camera_yaw.rotation.y = -PI * 0.42
 		_player.arm.rotation.x = -0.14
 		_player.camera_rig.set_look_angles(-PI * 0.42, -0.14)
@@ -333,7 +338,11 @@ func _build_district_roads_and_buildings() -> void:
 			if _buildings.has_method("build_from_layout"):
 				var gh_fn := Callable(self, "ground_height_local")
 				var road_fn := Callable(_roads, "is_on_road") if _roads != null and _roads.has_method("is_on_road") else Callable(self, "_fallback_not_on_road")
-				_buildings.call("build_from_layout", _layout, gh_fn, road_fn)
+				var rect_road_fn := Callable(_roads, "is_rect_on_road") if _roads != null and _roads.has_method("is_rect_on_road") else Callable()
+				if _buildings.get_method_argument_count(&"build_from_layout") >= 4:
+					_buildings.call("build_from_layout", _layout, gh_fn, road_fn, rect_road_fn)
+				else:
+					_buildings.call("build_from_layout", _layout, gh_fn, road_fn)
 
 
 func _fallback_not_on_road(_xz: Vector2, _margin: float = 1.5) -> bool:
@@ -496,6 +505,8 @@ func _on_map_teleport_requested(world_xz: Vector2, altitude_m: float) -> void:
 			_clear_player_platform_state()
 			_place_world(target_world, y)
 			_player.reset_physics_interpolation()
+			if _regional_cities != null and _regional_cities.has_method("update_observer_buildings"):
+				_regional_cities.call("update_observer_buildings", target_world, _player.global_position, true)
 			_player.velocity = Vector3.ZERO
 			_player.set_developer_flight(false)
 			_surface.set_guides_visible(false)
@@ -611,6 +622,10 @@ func _physics_process(delta: float) -> void:
 		_regional_highways.call("update_streaming", inside, false)
 	if _regional_cities != null and _regional_cities.has_method("update_streaming"):
 		_regional_cities.call("update_streaming", inside, not flying, false)
+	if _regional_cities != null and _regional_cities.has_method("update_observer_buildings"):
+		var alt_above := _player.position.y - maxf(ground_height_world(inside), 0.0)
+		if not flying or alt_above < 280.0:
+			_regional_cities.call("update_observer_buildings", inside, _player.global_position)
 	if _habitats != null and _habitats.has_method("update_observer"):
 		_habitats.call("update_observer", inside, _player.position.y - maxf(ground_height_world(inside), 0.0))
 
@@ -873,6 +888,8 @@ func _setup_weather() -> void:
 	if _regional_cities != null and _regional_cities.has_method("set_weather_surface"):
 		_regional_cities.call("set_weather_surface", cell)
 		_regional_cities.call("set_weather_origin", _origin)
+		if _regional_cities.has_method("set_gi_exposure"):
+			_weather.building_daylight_changed.connect(Callable(_regional_cities, "set_gi_exposure"))
 	add_child(_weather)
 
 
@@ -932,6 +949,8 @@ func _build_hud() -> void:
 
 func get_location_label(world_xz: Vector2) -> String:
 	var active_int: Node3D = _buildings.get("active_interior") as Node3D if _buildings != null else null
+	if active_int == null and _regional_cities != null:
+		active_int = _regional_cities.get("active_interior") as Node3D
 	if active_int != null and active_int.get("plan") != null:
 		var flr := int(active_int.call("current_floor", _player.global_position.y)) if active_int.has_method("current_floor") else 0
 		var flr_tag := "GROUND FLOOR" if flr == 0 else "FLOOR %d" % (flr + 1)
@@ -1005,6 +1024,8 @@ func _update_interaction(driving: bool, flying: bool) -> void:
 	var eye := _player.global_position + Vector3.UP * 1.42
 	var space := get_world_3d().direct_space_state
 	var door: Node3D = _buildings.call("find_nearest_door", eye, 2.15) if _buildings != null else null
+	if door == null and _regional_cities != null and _regional_cities.has_method("find_nearest_door"):
+		door = _regional_cities.call("find_nearest_door", eye, 2.15) as Node3D
 	if door != null:
 		var point: Vector3 = door.interaction_point()
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, point, 1))
@@ -1012,10 +1033,11 @@ func _update_interaction(driving: bool, flying: bool) -> void:
 			door = null
 	# Only controls from the occupied building are eligible. Physics checks the side of the wall.
 	var lighting: InteriorLighting
-	if _buildings != null:
-		var building: Node3D = _buildings.get("active_interior")
-		if is_instance_valid(building):
-			lighting = building.interior_lighting
+	var active_bldg: Node3D = _buildings.get("active_interior") as Node3D if _buildings != null else null
+	if active_bldg == null and _regional_cities != null:
+		active_bldg = _regional_cities.get("active_interior") as Node3D
+	if is_instance_valid(active_bldg):
+		lighting = active_bldg.interior_lighting
 	var light_action := lighting.find_control(eye, space) if lighting else {}
 	var aimed := lighting.find_control(eye, space, _player.camera) if clicked and lighting else {}
 	if not aimed.is_empty():

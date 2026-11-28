@@ -63,12 +63,19 @@ var _active_buildings: Dictionary = {} # int (lot_idx) -> Enterable
 var _proxy_cells: Dictionary = {} # Vector2i -> {walls: MultiMeshInstance3D, roofs: MultiMeshInstance3D}
 var _last_stream_xz := Vector2(INF, INF)
 var _ground_height_fn: Callable = Callable()
+var _is_rect_on_road_fn: Callable = Callable()
 var _gi_exposure := 1.0
 
 
-func build_from_layout(layout: Dictionary, ground_height_local_fn: Callable, is_on_road_fn: Callable) -> void:
+func build_from_layout(
+		layout: Dictionary,
+		ground_height_local_fn: Callable,
+		is_on_road_fn: Callable,
+		is_rect_on_road_fn: Callable = Callable()
+) -> void:
 	_clear_existing()
 	_ground_height_fn = ground_height_local_fn
+	_is_rect_on_road_fn = is_rect_on_road_fn
 	_load_kit_plans()
 
 	var exclusions_local := _extract_local_exclusions(layout)
@@ -509,7 +516,7 @@ func _generate_strip_lots(
 				out, "lot_s_%d_%d_%02d" % [blk_seed, s_idx, k], center, outward, kit_id,
 				district_id, var_val, ground_height_fn, is_on_road_fn, exclusions, occupied
 			)
-			cursor += kit_w + rng.randf_range(1.6, 3.6)
+			cursor += kit_w + (rng.randf_range(1.6, 3.6) if is_core else rng.randf_range(5.0, 10.0))
 			k += 1
 
 
@@ -574,21 +581,26 @@ func _ensure_core_cluster(
 		base_seed: int
 ) -> void:
 	var core_count := 0
+	var boulevard_count := 0
+	var boulevard_anchor := Vector2(60.0, 0.0)
 	for lot in out:
-		if (lot["center"] as Vector2).length() <= 160.0:
+		var c: Vector2 = lot["center"]
+		if c.length() <= 160.0:
 			core_count += 1
-	if core_count >= 10:
+		if c.distance_squared_to(boulevard_anchor) <= 45.0 * 45.0:
+			boulevard_count += 1
+	if core_count >= 10 and boulevard_count >= 4:
 		return
 
-	var core_kits := ["hotel", "office", "civic_grocer", "apartment", "shophouse", "shophouse_single"]
+	var core_kits := ["hotel", "office", "civic_grocer", "apartment", "shophouse", "civic_office"]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = base_seed + 991
 	var step_idx := 0
-	for x_off in [24.0, 56.0, 88.0, 120.0, 152.0, -32.0, -64.0, -96.0, -128.0]:
+	for x_off: float in [24.0, 56.0, 88.0, 120.0, 152.0, -32.0, -64.0, -96.0, -128.0]:
 		for side_sign: float in [-1.0, 1.0]:
 			var kit_id: String = core_kits[step_idx % core_kits.size()]
 			var info: Dictionary = _kit_plans[kit_id]
-			var z_pos := side_sign * (12.0 + float(info["d"]) * 0.5 + float(info["veranda"]))
+			var z_pos := side_sign * (13.0 + float(info["d"]) * 0.5 + float(info["veranda"]))
 			var outward := Vector2(0.0, -side_sign)
 			_try_add_lot(
 				out, "lot_anchor_%02d" % step_idx, Vector2(x_off, z_pos), outward, kit_id,
@@ -619,48 +631,12 @@ func _try_add_lot(
 	var total_h := float(info["total_h"])
 	var entrance_x := float(info["entrance_x"])
 	var rot_y := atan2(outward_dir.x, outward_dir.y)
+	var obb_center := center + Vector2(0.0, veranda * 0.5).rotated(-rot_y)
+	var half_size := Vector2(kit_w * 0.5, kit_d * 0.5 + veranda * 0.5)
+	var radius := half_size.length()
 
-	var test_pts := [
-		center,
-		center + Vector2(-kit_w * 0.5, -kit_d * 0.5).rotated(-rot_y),
-		center + Vector2(kit_w * 0.5, -kit_d * 0.5).rotated(-rot_y),
-		center + Vector2(kit_w * 0.5, kit_d * 0.5 + veranda).rotated(-rot_y),
-		center + Vector2(-kit_w * 0.5, kit_d * 0.5 + veranda).rotated(-rot_y),
-		center + Vector2(entrance_x, kit_d * 0.5 + veranda + 1.0).rotated(-rot_y),
-	]
-
-	for pt_idx in range(test_pts.size()):
-		var pt: Vector2 = test_pts[pt_idx]
-		var road_margin := 0.4 if pt_idx == 5 else ROAD_CLEARANCE_MARGIN_M
-		if is_on_road_fn.is_valid() and bool(is_on_road_fn.call(pt, road_margin)):
-			return false
-		for ex: Dictionary in exclusions:
-			var aabb: Rect2 = ex["aabb"]
-			if aabb.has_point(pt) and Geometry2D.is_point_in_polygon(pt, ex["poly"]):
-				return false
-
-	# Check foundation drop across building corners + doorstep.
-	var low := INF
-	var high := -INF
-	var door_pt: Vector2 = test_pts[5]
-	var threshold_pt := center + Vector2(entrance_x, kit_d * 0.5).rotated(-rot_y)
-	var door_y := 0.0
-	if ground_height_fn.is_valid():
-		door_y = maxf(float(ground_height_fn.call(door_pt)), float(ground_height_fn.call(threshold_pt)))
-		if door_y <= 0.15:
-			return false
-		for i in range(5):
-			var h := float(ground_height_fn.call(test_pts[i]))
-			if h <= 0.10:
-				return false
-			low = minf(low, h)
-			high = maxf(high, h)
-		if high - low > MAX_FOUNDATION_DROP_M:
-			return false
-
-	# Check spacing against already placed lots (prevent overlaps).
-	var radius := Vector2(kit_w * 0.5, kit_d * 0.5 + veranda * 0.5).length()
-	var cell := _cell_of(center)
+	# 1. Fast OBB-vs-OBB spacing check first (no terrain/road bucket calls on overlapping candidates).
+	var cell := _cell_of(obb_center)
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):
 			var c := cell + Vector2i(dx, dz)
@@ -668,12 +644,67 @@ func _try_add_lot(
 				continue
 			for prev: Dictionary in occupied[c]:
 				var min_sep := radius + float(prev["radius"]) + LOT_SPACING_M
-				if center.distance_squared_to(prev["center"]) < min_sep * min_sep * 0.72:
+				if obb_center.distance_squared_to(prev["obb_center"]) > min_sep * min_sep:
+					continue
+				if _obbs_overlap(
+					obb_center, half_size, rot_y,
+					prev["obb_center"] as Vector2, prev["half_size"] as Vector2, float(prev["rot_y"]),
+					LOT_SPACING_M
+				):
 					return false
+
+	# 2. Exact OBB vs road segment+shoulder check across full building + veranda footprint.
+	if _is_rect_on_road_fn.is_valid():
+		if bool(_is_rect_on_road_fn.call(obb_center, half_size, rot_y, 1.6)):
+			return false
+
+	# 3. 9-point (3x3) footprint grid + doorstep for exclusions, point-road fallback, and terrain foundation drop.
+	var grid_pts: Array[Vector2] = []
+	for sx: float in [-kit_w * 0.5, 0.0, kit_w * 0.5]:
+		for sz: float in [-kit_d * 0.5, 0.0, kit_d * 0.5 + veranda]:
+			grid_pts.append(center + Vector2(sx, sz).rotated(-rot_y))
+	var door_pt := center + Vector2(entrance_x, kit_d * 0.5 + veranda + 1.0).rotated(-rot_y)
+
+	if not _is_rect_on_road_fn.is_valid() and is_on_road_fn.is_valid():
+		for pt in grid_pts:
+			if bool(is_on_road_fn.call(pt, ROAD_CLEARANCE_MARGIN_M)):
+				return false
+		if bool(is_on_road_fn.call(door_pt, 0.4)):
+			return false
+
+	var lot_aabb := Rect2(obb_center - Vector2(radius + 2.0, radius + 2.0), Vector2((radius + 2.0) * 2.0, (radius + 2.0) * 2.0))
+	for ex: Dictionary in exclusions:
+		var aabb: Rect2 = ex["aabb"]
+		if not aabb.intersects(lot_aabb):
+			continue
+		var poly: PackedVector2Array = ex["poly"]
+		for pt in grid_pts:
+			if aabb.has_point(pt) and Geometry2D.is_point_in_polygon(pt, poly):
+				return false
+		if aabb.has_point(door_pt) and Geometry2D.is_point_in_polygon(door_pt, poly):
+			return false
+
+	# 4. Check foundation drop across 3x3 grid + doorstep.
+	var low := INF
+	var high := -INF
+	var threshold_pt := center + Vector2(entrance_x, kit_d * 0.5).rotated(-rot_y)
+	var door_y := 0.0
+	if ground_height_fn.is_valid():
+		door_y = maxf(float(ground_height_fn.call(door_pt)), float(ground_height_fn.call(threshold_pt)))
+		if door_y <= 0.15:
+			return false
+		for pt in grid_pts:
+			var h := float(ground_height_fn.call(pt))
+			if h <= 0.10:
+				return false
+			low = minf(low, h)
+			high = maxf(high, h)
+		if high - low > MAX_FOUNDATION_DROP_M:
+			return false
 
 	if not occupied.has(cell):
 		occupied[cell] = []
-	occupied[cell].append({"center": center, "radius": radius})
+	occupied[cell].append({"obb_center": obb_center, "half_size": half_size, "rot_y": rot_y, "radius": radius})
 
 	var wall_color: Color = WALL_COLORS[mini(int(variation * WALL_COLORS.size()), WALL_COLORS.size() - 1)]
 	var roof_color: Color = ROOF_COLORS[mini(int(fmod(variation * 3.7, 1.0) * ROOF_COLORS.size()), ROOF_COLORS.size() - 1)]
@@ -824,6 +855,28 @@ func _lot_polygon(center: Vector2, size_xz: Vector2, rot_y: float) -> PackedVect
 		center + Vector2(hw, hd).rotated(-rot_y),
 		center + Vector2(-hw, hd).rotated(-rot_y),
 	])
+
+
+static func _obbs_overlap(
+		c1: Vector2, h1: Vector2, r1: float,
+		c2: Vector2, h2: Vector2, r2: float,
+		spacing: float
+) -> bool:
+	var u1 := Vector2(cos(r1), -sin(r1))
+	var v1 := Vector2(sin(r1), cos(r1))
+	var u2 := Vector2(cos(r2), -sin(r2))
+	var v2 := Vector2(sin(r2), cos(r2))
+	var pad := spacing * 0.5
+	var ph1 := h1 + Vector2(pad, pad)
+	var ph2 := h2 + Vector2(pad, pad)
+	var d := c2 - c1
+	for ax: Vector2 in [u1, v1, u2, v2]:
+		var dist := absf(d.dot(ax))
+		var r_a := ph1.x * absf(u1.dot(ax)) + ph1.y * absf(v1.dot(ax))
+		var r_b := ph2.x * absf(u2.dot(ax)) + ph2.y * absf(v2.dot(ax))
+		if dist >= r_a + r_b:
+			return false
+	return true
 
 
 func _cell_of(xz: Vector2) -> Vector2i:

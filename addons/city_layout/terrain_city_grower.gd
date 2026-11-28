@@ -12,8 +12,8 @@ const DEFAULT_RADIAL_BIAS := 0.30
 const DEFAULT_SLOPE_TOLERANCE := 0.08
 const DEFAULT_STREET_BRANCHING := 0.58
 const DEFAULT_MAX_BRIDGE_M := 240.0
-const DEFAULT_BASE_LENGTHS_M := [165.0, 100.0, 64.0]
-const DEFAULT_CAPS := [34, 20, 12]
+const DEFAULT_BASE_LENGTHS_M := [240.0, 145.0, 88.0]
+const DEFAULT_CAPS := [24, 9, 5]
 const DEFAULT_THRESHOLDS := [0.0, 0.04, 0.08]
 
 const MIN_SEGMENT_LEN_M := 14.0
@@ -38,8 +38,8 @@ var _radial_bias := DEFAULT_RADIAL_BIAS
 var _slope_tol := DEFAULT_SLOPE_TOLERANCE
 var _branching := DEFAULT_STREET_BRANCHING
 var _max_bridge_m := DEFAULT_MAX_BRIDGE_M
-var _base_lengths: Array[float] = [165.0, 100.0, 64.0]
-var _caps: Array[int] = [34, 20, 12]
+var _base_lengths: Array[float] = [240.0, 145.0, 88.0]
+var _caps: Array[int] = [24, 9, 5]
 var _cell_size := 120.0
 var _grid_angle := 0.0
 
@@ -117,7 +117,8 @@ func _run_settlement(config: Dictionary) -> Dictionary:
 	for dir_ang in seeded_dirs:
 		queue[0].append({"n": root_idx, "dir": dir_ang, "cls": 0, "steps": 0, "tries": 0})
 
-	_grow_loop(queue, max_segments, center, radius_m, false)
+	var max_nodes := maxi(16, int(config.get("max_nodes", max_segments * 2)))
+	_grow_loop(queue, max_segments, max_nodes, center, radius_m, false)
 
 	var out := _build_settlement_output(center)
 	return out
@@ -147,9 +148,10 @@ func _run_district(config: Dictionary, constraint_query: Object) -> Dictionary:
 		_ortho = 0.10
 		_radial_bias = 0.25
 
-	# Cap arterial & collector reach so all 3 tiers (arterial/collector/local) populate rich urban blocks
-	_caps = [11, 4, 5]
-	var max_segments := int(config.get("max_edges", roundi(820.0 * clampf(0.55 + 0.45 * density_scale, 0.45, 1.55))))
+	if not config.has("caps"):
+		_caps = [19, 6, 5]
+	var max_segments := int(config.get("max_edges", roundi(2400.0 * clampf(0.6 + 0.4 * density_scale, 0.5, 1.5))))
+	var max_nodes := int(config.get("max_nodes", roundi(1750.0 * clampf(0.6 + 0.4 * density_scale, 0.5, 1.5))))
 	_branching = clampf(DEFAULT_STREET_BRANCHING * clampf(0.65 + 0.35 * density_scale, 0.4, 1.35), 0.20, 0.92)
 
 	if _query != null:
@@ -182,7 +184,7 @@ func _run_district(config: Dictionary, constraint_query: Object) -> Dictionary:
 		var best_d := 0.25
 		for c in _centres:
 			var dist := xz.distance_to(c)
-			best_d = maxf(best_d, exp(-(dist * dist) / (2.0 * 2400.0 * 2400.0)))
+			best_d = maxf(best_d, exp(-(dist * dist) / (2.0 * 3400.0 * 3400.0)))
 		if _query != null and _query.has_method("district_at"):
 			var d_info: Variant = _query.call("district_at", xz)
 			if d_info is Dictionary and not (d_info as Dictionary).is_empty():
@@ -190,7 +192,7 @@ func _run_district(config: Dictionary, constraint_query: Object) -> Dictionary:
 				best_d = clampf(best_d * 0.5 + eff * 0.5 * density_scale, 0.15, 1.35)
 		return clampf(best_d * density_scale, 0.12, 1.35)
 
-	_grow_loop(queue, max_segments, _bounds.get_center(), maxf(_bounds.size.x, _bounds.size.y), true)
+	_grow_loop(queue, max_segments, max_nodes, _bounds.get_center(), maxf(_bounds.size.x, _bounds.size.y), true)
 	return _export_district_graph()
 
 
@@ -231,12 +233,12 @@ func _init_common(seed_val: int, config: Dictionary) -> void:
 	_rejected_counts.clear()
 
 
-func _grow_loop(queue: Array[Array], max_segments: int, center: Vector2, radius_m: float, use_query_screen: bool) -> void:
+func _grow_loop(queue: Array[Array], max_segments: int, max_nodes: int, center: Vector2, radius_m: float, use_query_screen: bool) -> void:
 	var guard := 0
 	var max_guard := maxi(8000, max_segments * 18)
 	var r_limit_sq := (radius_m * 1.05) * (radius_m * 1.05)
 
-	while _active_edges < max_segments and guard < max_guard:
+	while _active_edges < max_segments and _nodes.size() < max_nodes and guard < max_guard:
 		guard += 1
 		var tier := 0 if not queue[0].is_empty() else (1 if not queue[1].is_empty() else (2 if not queue[2].is_empty() else -1))
 		if tier < 0:
@@ -353,9 +355,9 @@ func _grow_loop(queue: Array[Array], max_segments: int, center: Vector2, radius_
 			queue[cls].append({"n": end_idx, "dir": cand_a, "cls": cls, "steps": steps + 1, "tries": 0})
 
 		if cls == 0:
-			if _rng.randf() < (0.42 if use_query_screen else 0.26):
+			if _rng.randf() < (0.52 if use_query_screen else 0.26):
 				queue[1].append({"n": end_idx, "dir": cand_a + _rand_side() * _branch_angle(), "cls": 1, "steps": 0, "tries": 0})
-			if use_query_screen and _rng.randf() < 0.14:
+			if use_query_screen and _rng.randf() < 0.16:
 				queue[0].append({"n": end_idx, "dir": cand_a + _rand_side() * _branch_angle(), "cls": 0, "steps": steps + 2, "tries": 0})
 		elif cls == 1:
 			if _rng.randf() < 0.55:

@@ -37,9 +37,9 @@ static func generate_gulf_port(seed_value: int = DEFAULT_SEED, overrides: Dictio
 		"density_scale": tc.control_map.density_scale,
 		"pattern_override": tc.control_map.pattern_override,
 		"max_grade_override": tc.control_map.max_grade_override,
-		"max_nodes": int(overrides.get("max_nodes", roundi(850.0 * clampf(0.6 + 0.4 * tc.control_map.density_scale, 0.5, 1.5)))),
-		"max_edges": int(overrides.get("max_edges", roundi(1050.0 * clampf(0.6 + 0.4 * tc.control_map.density_scale, 0.5, 1.5)))),
-		"max_depth": overrides.get("max_depth", {"arterial": 12, "collector": 5, "local": 3}),
+		"max_nodes": int(overrides.get("max_nodes", roundi(1750.0 * clampf(0.6 + 0.4 * tc.control_map.density_scale, 0.5, 1.5)))),
+		"max_edges": int(overrides.get("max_edges", roundi(2400.0 * clampf(0.6 + 0.4 * tc.control_map.density_scale, 0.5, 1.5)))),
+		"max_depth": overrides.get("max_depth", {"arterial": 26, "collector": 9, "local": 5}),
 	}
 	if overrides.has("segment_lengths"):
 		gen_config["segment_lengths"] = overrides["segment_lengths"]
