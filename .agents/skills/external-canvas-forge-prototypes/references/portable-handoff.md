@@ -58,13 +58,13 @@ The example values are placeholders. Replace them with measured values matching 
 
 ## Copy-ready external-agent prompt
 
-Paste this prompt into an external Next.js canvas agent and replace the bracketed fields:
+Paste this prompt into an external coding website's Canvas agent and replace the bracketed fields:
 
-> Create an interactive Next.js canvas/3D prototype of **[one asset or asset variant]** for Borderline, a Godot 4.7 open-world game with a grounded photoreal art target. You do not have access to the game's repository, shell, Blender, or Godot, so do not claim local integration or engine validation.
+> Create an interactive prototype of **[one asset or asset variant]** in this website's Canvas/HTML preview for Borderline, a Godot 4.7 open-world game with a grounded photoreal art target. “Canvas” means this website's preview feature; use its supported technology, not a required framework. Three.js is a common option if already available and suitable. You do not have access to the game's repository, shell, Blender, or Godot, so do not claim local integration or engine validation.
 >
-> Use only the provided website sandbox and its available dependencies. Make the shape procedural and interactive with controls for **[2–5 useful parameters]**. Preserve realistic meter-scale proportions. Project coordinates are meters with +X right, +Y up, +Z front; define the origin/pivot explicitly. Use the supplied reference and do not invent unseen details.
+> Use only the provided website sandbox and its available dependencies. Make the shape procedural and interactive with controls for **[2–5 useful parameters]**. Prefer an orbitable 3D view when supported. Preserve realistic meter-scale proportions. Project coordinates are meters with +X right, +Y up, +Z front; define the origin/pivot explicitly. Use the supplied reference and do not invent unseen details.
 >
-> Deliver: (1) a working preview in the provided Next.js canvas, (2) source for the key component, (3) full `borderline_asset_prototype_v1` JSON manifest whose dimensions/transforms/materials update with the controls, and (4) concise notes for recreating the named parts as Blender objects/collections, including collision intent. If the request is a building-layout edit, provide an IR patch separately; do not mislabel the generic part manifest as Building IR.
+> Deliver: (1) a working preview in this website's Canvas, (2) source for the key preview component/page, (3) full `borderline_asset_prototype_v1` JSON manifest whose dimensions/transforms/materials update with the controls, and (4) concise notes for recreating the named parts as Blender objects/collections, including collision intent. If the request is a building-layout edit, provide an IR patch separately; do not mislabel the generic part manifest as Building IR.
 >
 > Before handoff, use the available browser preview to check the default view and each control, verify all part bounds and intentional intersections, and report exactly what you could not test. Blender baking, Godot import, collision, and gameplay checks belong to the local project owner.
 
