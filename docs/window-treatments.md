@@ -1,0 +1,11 @@
+# Glazed doors and window treatments
+
+EnergyPlus's window model treats glazing and coverings as separate optical layers. Fabric and slatted blinds pass different amounts of light. Borderline approximates this visually with physical curtain folds, gaps between blind slats, and reduced apparent glow on the covered pane. [EnergyPlus window engineering reference](https://energyplus.readthedocs.io/en/stable/guides/engineering-reference/7.7-window-calculation-module.html#optical-properties-of-window-shading-devices)
+
+Godot's alpha-blended materials have sorting and shadow limitations in the Compatibility renderer. The door applies the nighttime color to the existing material on each glass leaf. The frame, handles, walls, and open door gap retain their own materials. Covered windows use opaque geometry behind the glass and a shader that fades the exterior tint as the camera approaches. [Godot material transparency](https://docs.godotengine.org/en/stable/tutorials/3d/standard_material_3d.html#transparency)
+
+Door glass stays neutral when viewed from the room that owns the light circuit. The glass shader uses the camera position relative to the fixed doorway to apply the warm tint only when the viewer looks into the lit room. The doorway keeps this direction when the leaves move. [Godot spatial shader reference](https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/spatial_shader.html)
+
+The baked plan supplies a stable opening ID and the associated room ID. Circuit and shade states follow the lot ID. Glass-door proxies take over when the animated fit-out streams out. A sliding door that was left open keeps only its fixed pane proxy. The live leaf carries its attached blind when it moves. [Godot distance visibility](https://docs.godotengine.org/en/stable/classes/class_geometryinstance3d.html#class-geometryinstance3d-property-visibility-range-end)
+
+The current kit policy picks up to four windows and one glazed balcony door per building. A window can specify `treatment` as `none`, `curtain`, or `blind`. Door metadata can select a leaf-mounted `blind` or opt out with `none`. The interior handle uses Gulf Port's contextual **E** prompt and aimed left click. The underlying GI bake stays static.

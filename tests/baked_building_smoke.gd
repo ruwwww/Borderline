@@ -37,7 +37,7 @@ func _test_baked_building_walk_and_stairs(building_id: String, test_stair_climb:
 	await physics_frame
 
 	_check(b.has_node("Shell"), "%s has Shell node" % building_id)
-	var uses_window_lights := building_id in ["hotel", "apartment"]
+	var uses_window_lights := not b.plan.light_circuits.is_empty()
 	_check(b.get_node("Shell").has_node("ShellOccluder") != uses_window_lights,
 		"%s box occluder policy keeps room window lights visible" % building_id)
 	_check(not b.is_content_loaded(), "%s FitOut is initially unloaded" % building_id)

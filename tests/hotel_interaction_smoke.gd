@@ -36,6 +36,7 @@ func _run() -> void:
 		return
 	var center: Vector2 = selected.center
 	player.set_physics_process(false)
+	player.developer_input_locked = false
 	player.set_intent_source(IdleInput.new())
 	player.global_position = Vector3(center.x, selected.ground_y + 0.04, center.y)
 	await _ticks(12)

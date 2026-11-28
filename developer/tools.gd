@@ -4,6 +4,7 @@ const Player = preload("res://player/player.gd")
 const Region = preload("res://world/region/region.gd")
 const Bookmarks = preload("bookmarks.gd")
 const Weather = preload("res://world/weather/weather.gd")
+const RainEffects = preload("res://world/weather/rain_effects.gd")
 const DayNightCycle = preload("res://world/weather/day_night_cycle.gd")
 const SPEEDS := [1.0, 2.0, 4.0, 8.0]
 const FRAME_SAMPLE_COUNT := 120
@@ -18,7 +19,9 @@ const PRESETS := [
 var bookmarks := Bookmarks.new()
 var _player: Player
 var _region: Region
+var _level: Node
 var _weather: Weather
+var _traffic_manager: Node
 var _panel: PanelContainer
 var _metrics_panel: PanelContainer
 var _metrics_label: Label
@@ -35,6 +38,7 @@ var _pending: Dictionary
 var _arrival: Dictionary
 var _previous: Dictionary
 var _flight_requested := false
+var _npcs_enabled := true
 var _cursor_before_panel := Input.MOUSE_MODE_CAPTURED
 var _speed_index := 0
 var _frame_times := PackedFloat32Array()
@@ -45,8 +49,10 @@ var _metric_timer := 0.0
 func _ready() -> void:
 	layer = 7
 	_player = get_parent().get_node("Player")
-	_region = get_parent().get_node("Region")
+	_level = get_parent()
+	_region = _level.get_node_or_null("Region") as Region
 	_weather = get_parent().get_node("Weather")
+	_traffic_manager = _level.find_child("TrafficManager", true, false)
 	_last_walk_pose = _snapshot()
 	_build_ui()
 	var result := bookmarks.read()
@@ -80,6 +86,7 @@ func _input(event: InputEvent) -> void:
 		KEY_F6: _set_panel(not _panel.visible)
 		KEY_F7: _flight_requested = true
 		KEY_F8: _cycle_speed()
+		KEY_F9: _toggle_npcs()
 		KEY_F10: _toggle_metrics()
 		_: return
 	get_viewport().set_input_as_handled()
@@ -116,17 +123,40 @@ func _process(delta: float) -> void:
 	var sorted := _frame_times.duplicate()
 	sorted.sort()
 	var p95 := sorted[ceili(0.95 * sorted.size()) - 1]
-	var draws := get_viewport().get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
-	var primitives := get_viewport().get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
+	var viewport := get_viewport()
+	var draws := viewport.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+	var primitives := viewport.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
+	var objects := viewport.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_OBJECTS_IN_FRAME)
+	var nodes := Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
+	var resources := Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)
+	var physics_objects := Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS)
+	var video_mem := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
+	var render_cpu := RenderingServer.get_frame_setup_time_cpu() + RenderingServer.viewport_get_measured_render_time_cpu(viewport.get_viewport_rid())
+	var render_gpu := RenderingServer.viewport_get_measured_render_time_gpu(viewport.get_viewport_rid())
+	var scripts_ms := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 	var fitouts := 0
-	for interior in _region.interiors:
-		fitouts += int(interior.is_content_loaded())
+	if _region:
+		for interior in _region.interiors:
+			fitouts += int(interior.is_content_loaded())
+	var rain := _level.get_node_or_null("Weather/RainEffects") as RainEffects
+	var rain_stats := "off" if rain == null or not rain.is_visible_in_tree() else "%d active · %d rays" % [rain.active_drop_count, rain.raycast_count]
 	var at := _player.global_position
 	var movement := _player.velocity if _player.developer_flying else _player.get_real_velocity()
-	_metrics_label.text = ("%d FPS   |   Frame p95 %.1f ms (%d samples)\nPhysics %.2f ms   |   Visible draws %d\nPrimitives %d   |   Active tiles %d/%d\nInterior fit-outs %d   |   Speed %.1f m/s\n%s %.0fx   |   XYZ %.1f, %.1f, %.1f" %
-		[Engine.get_frames_per_second(), p95, sorted.size(), Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
-			draws, primitives, _region.active_cells.size(), _region.cells.size(), fitouts, movement.length(),
-			"Fly" if _player.developer_flying else "Ground", _player.developer_speed_scale, at.x, at.y, at.z])
+	var streaming := "Active tiles %d/%d · %d fit-outs" % [_region.active_cells.size(), _region.cells.size(), fitouts] if _region else "Streaming n/a"
+	var lines: Array[String] = [
+		"%d FPS  ·  Frame p95 %.1f ms (%d samples)" % [Engine.get_frames_per_second(), p95, sorted.size()],
+		"Scripts %.1f ms  ·  physics %.1f ms" % [
+			scripts_ms, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
+		"Render CPU %.1f ms  ·  GPU %.1f ms" % [render_cpu, render_gpu],
+		"Draws %d  ·  objects %d  ·  tris %d" % [draws, objects, primitives],
+		"Nodes %d  ·  resources %d  ·  physics bodies %d" % [nodes, resources, physics_objects],
+		"VRAM %.0f MB  ·  rain %s" % [video_mem / 1048576.0, rain_stats],
+		streaming,
+		"%s %.0fx  ·  speed %.1f m/s" % [
+			"Fly" if _player.developer_flying else "Ground", _player.developer_speed_scale, movement.length()],
+		"XYZ %.1f, %.1f, %.1f" % [at.x, at.y, at.z],
+	]
+	_metrics_label.text = "\n".join(lines)
 
 
 func _snapshot() -> Dictionary:
@@ -248,7 +278,8 @@ func _reload_locations() -> void:
 	_destinations.clear()
 	for row: Array in PRESETS:
 		var at: Vector2 = row[1]
-		var pose := {"position": Vector3(at.x, _region.ground_height(at) + 0.1, at.y),
+		var elevation := _region.ground_height(at) if _region else float(_level.call("ground_height_local", at))
+		var pose := {"position": Vector3(at.x, elevation + 0.1, at.y),
 			"look": Vector2(row[2], -0.24), "flying": false}
 		_add_location(row[0], pose)
 	var names := bookmarks.items.keys()
@@ -291,6 +322,17 @@ func _show_mode() -> void:
 	_mode.text = "%s   |   Speed %.0fx" % ["Free fly" if _player.developer_flying else "Ground", _player.developer_speed_scale]
 
 
+func _toggle_npcs() -> void:
+	if not is_instance_valid(_traffic_manager):
+		_traffic_manager = _level.find_child("TrafficManager", true, false)
+	if not is_instance_valid(_traffic_manager) or not _traffic_manager.has_method("set_npcs_enabled"):
+		_status.text = "NPC toggle unavailable in this scene."
+		return
+	_npcs_enabled = not _npcs_enabled
+	_traffic_manager.call("set_npcs_enabled", _npcs_enabled)
+	_status.text = "Ambient NPC traffic and pedestrians %s." % ("enabled" if _npcs_enabled else "disabled")
+
+
 func _build_ui() -> void:
 	_panel = PanelContainer.new()
 	add_child(_panel)
@@ -305,6 +347,7 @@ func _build_ui() -> void:
 	controls.add_child(movement)
 	_button(movement, "Fly [F7]", func() -> void: _flight_requested = true)
 	_button(movement, "Speed [F8]", _cycle_speed)
+	_button(movement, "NPCs [F9]", _toggle_npcs)
 	_button(movement, "Metrics [F10]", _toggle_metrics)
 	_label(controls, "Flight   WASD / Space ↑ / Ctrl ↓", 13)
 	_label(controls, "Click the game to look · Esc for cursor", 13)
@@ -340,9 +383,9 @@ func _build_ui() -> void:
 	_metrics_panel = PanelContainer.new()
 	add_child(_metrics_panel)
 	_metrics_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	_metrics_panel.offset_left = -331
+	_metrics_panel.offset_left = -455
 	_metrics_panel.offset_right = -17
-	_metrics_panel.offset_top = -143
+	_metrics_panel.offset_top = -290
 	_metrics_panel.offset_bottom = -17
 	_metrics_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_metrics_label = _label(_panel_stack(_metrics_panel), "Collecting metrics…", 13)

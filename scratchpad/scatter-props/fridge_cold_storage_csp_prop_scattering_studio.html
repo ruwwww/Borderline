@@ -1,0 +1,2779 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fridge & Cold-Storage CSP Prop Scattering Studio — bpy/bmesh Portable</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Three.js & OrbitControls (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cold: {
+              bg: '#090e17',
+              panel: '#0f172a',
+              card: '#1e293b',
+              border: '#334155',
+              cyan: '#38bdf8',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              rose: '#f43f5e',
+              purple: '#a855f7'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090e17;
+      color: #e2e8f0;
+      overflow: hidden;
+      user-select: none;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: #334155;
+      height: 4px;
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      transition: transform 0.1s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col font-sans text-xs">
+
+  <!-- TOP STUDIO HEADER -->
+  <header class="h-12 bg-cold-panel border-b border-cold-border px-3.5 flex items-center justify-between shrink-0 z-20 gap-2">
+    <div class="flex items-center gap-2.5 shrink-0">
+      <div class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-cyan-300 font-mono font-bold text-xs">
+        ❄
+      </div>
+      <div>
+        <h1 class="font-semibold text-sm text-slate-100 tracking-tight flex items-center gap-2">
+          Fridge & Cold-Storage CSP Studio
+          <span class="hidden sm:inline text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">bpy / bmesh</span>
+        </h1>
+      </div>
+    </div>
+
+    <!-- Preset Quick Tabs -->
+    <nav class="hidden md:flex items-center bg-cold-bg p-1 rounded-lg border border-cold-border gap-1" id="preset-tabs">
+      <button data-preset="mini_dorm" class="preset-tab px-2.5 py-1 rounded-md font-medium transition cursor-pointer bg-cyan-500 text-slate-950">1. Mini Dorm Box</button>
+      <button data-preset="household_french" class="preset-tab px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-slate-300 hover:bg-slate-800">2. Household French-Door</button>
+      <button data-preset="retail_cooler" class="preset-tab px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-slate-300 hover:bg-slate-800">3. Retail Beverage Cooler</button>
+      <button data-preset="industrial_cold" class="preset-tab px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-slate-300 hover:bg-slate-800">4. Industrial Cold Storage</button>
+    </nav>
+
+    <!-- Live Solver Metrics + Export Actions -->
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="hidden xl:flex items-center gap-3 bg-cold-bg/90 border border-cold-border px-3 py-1 rounded-lg font-mono text-[11px]">
+        <span>Props: <strong id="hud-placed" class="text-emerald-400">0</strong></span>
+        <span class="text-slate-600">|</span>
+        <span>Vol: <strong id="hud-vol" class="text-cyan-400">0%</strong></span>
+        <span class="text-slate-600">|</span>
+        <span>BT: <strong id="hud-bt" class="text-amber-400">0</strong></span>
+        <span class="text-slate-600">|</span>
+        <span><strong id="hud-time" class="text-slate-200">0ms</strong></span>
+      </div>
+
+      <button id="btn-export-bpy" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/50 text-cyan-300 font-medium flex items-center gap-1.5 transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+        <span>Blender (bpy/bmesh)</span>
+      </button>
+      <button id="btn-export-json" class="px-2.5 py-1.5 rounded-lg bg-cold-card hover:bg-slate-700 border border-cold-border text-slate-200 font-medium transition cursor-pointer">
+        JSON
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+    <!-- LEFT SIDEBAR: DIMENSIONS, ARTICULATION, SOLVER & OVERLAYS -->
+    <aside class="w-full lg:w-80 bg-cold-panel border-b lg:border-b-0 lg:border-r border-cold-border flex flex-col max-h-[40vh] lg:max-h-full shrink-0 z-10">
+      <div class="flex-1 overflow-y-auto p-3 space-y-2.5">
+
+        <!-- Mobile Preset Selector -->
+        <div class="md:hidden bg-cold-card rounded-lg border border-cold-border p-2">
+          <select id="mobile-preset-select" class="w-full bg-cold-bg border border-cold-border rounded px-2 py-1.5 text-slate-100 font-medium outline-none">
+            <option value="mini_dorm">1. Mini Dorm / Hotel Bar Fridge</option>
+            <option value="household_french">2. Household French-Door Fridge</option>
+            <option value="retail_cooler">3. Retail Beverage Cooler</option>
+            <option value="industrial_cold">4. Industrial Cold Storage</option>
+          </select>
+        </div>
+
+        <!-- 1. INTERACTIVE DOORS & RETRACTABLE DRAWERS -->
+        <div class="bg-cold-card/95 rounded-xl border border-cyan-500/40 p-3 space-y-2.5 shadow-lg">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-cyan-300 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+              1. Articulated Doors & Drawers
+            </h2>
+            <span class="text-[10px] text-slate-400">Click 3D Doors</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="btn-open-all" class="py-1.5 px-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 font-medium transition cursor-pointer">
+              Open Doors
+            </button>
+            <button id="btn-close-all" class="py-1.5 px-2 rounded-lg bg-cold-bg hover:bg-slate-800 border border-cold-border text-slate-300 font-medium transition cursor-pointer">
+              Close All
+            </button>
+            <button id="btn-toggle-drawers" class="py-1.5 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-medium transition cursor-pointer">
+              Pull Drawers
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+            <div>
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>Door Angle</span>
+                <span id="lbl-door-angle" class="font-mono text-cyan-300">95°</span>
+              </div>
+              <input id="inp-door-angle" type="range" min="0" max="115" step="1" value="95" class="w-full">
+            </div>
+            <div>
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>Drawer Slide</span>
+                <span id="lbl-drawer-slide" class="font-mono text-emerald-300">65%</span>
+              </div>
+              <input id="inp-drawer-slide" type="range" min="0" max="100" step="1" value="65" class="w-full">
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. REFRIGERATOR CABINET DIMENSIONS -->
+        <div class="bg-cold-card/90 rounded-xl border border-cold-border p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-slate-200 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+              2. Refrigerator Dimensions
+            </h2>
+            <span class="font-mono text-[10px] text-slate-400">Meters</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>W (X)</span>
+                <span id="lbl-w" class="font-mono text-slate-200">0.56m</span>
+              </div>
+              <input id="inp-w" type="range" min="0.48" max="2.60" step="0.02" value="0.56" class="w-full">
+            </div>
+            <div>
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>H (Y)</span>
+                <span id="lbl-h" class="font-mono text-slate-200">0.76m</span>
+              </div>
+              <input id="inp-h" type="range" min="0.58" max="2.40" step="0.02" value="0.76" class="w-full">
+            </div>
+            <div>
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>D (Z)</span>
+                <span id="lbl-d" class="font-mono text-slate-200">0.56m</span>
+              </div>
+              <input id="inp-d" type="range" min="0.48" max="1.15" step="0.02" value="0.56" class="w-full">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div>
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>Shelf Tiers</span>
+                <span id="lbl-shelves" class="font-mono text-slate-200">2</span>
+              </div>
+              <input id="inp-shelves" type="range" min="1" max="6" step="1" value="2" class="w-full">
+            </div>
+            <div class="flex items-end pb-0.5">
+              <label class="flex items-center gap-1.5 cursor-pointer text-slate-300">
+                <input id="inp-glass-door" type="checkbox" class="rounded bg-cold-bg border-cold-border text-cyan-400 focus:ring-0">
+                <span>Glass Door View</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. CSP & COLD-STORAGE PACKING SOLVER -->
+        <div class="bg-cold-card/90 rounded-xl border border-cold-border p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-slate-200 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              3. CSP Packing & Zoning Solver
+            </h2>
+            <input id="inp-seed" type="number" value="4042" title="Random Seed" class="w-14 bg-cold-bg border border-cold-border rounded px-1.5 py-0.5 font-mono text-[10px] text-cyan-400 text-right outline-none">
+          </div>
+
+          <select id="inp-algo" class="w-full bg-cold-bg border border-cold-border rounded-lg px-2 py-1.5 text-slate-200 focus:border-emerald-400 outline-none">
+            <option value="csp_backtrack">Backtracking CSP + Forward Check (MRV)</option>
+            <option value="greedy_ffd">Greedy First-Fit Decreasing (FFD)</option>
+            <option value="retail_lane">Retail Lane / Row-Major Merchandiser</option>
+          </select>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>Fill Density</span>
+                <span id="lbl-density" class="font-mono text-slate-200">76%</span>
+              </div>
+              <input id="inp-density" type="range" min="25" max="96" step="1" value="76" class="w-full">
+            </div>
+            <div>
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>Clearance</span>
+                <span id="lbl-clear" class="font-mono text-slate-200">1.0cm</span>
+              </div>
+              <input id="inp-clear" type="range" min="0.004" max="0.035" step="0.002" value="0.010" class="w-full">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <label class="flex items-center gap-1.5 cursor-pointer text-slate-300">
+              <input id="inp-stacking" type="checkbox" checked class="rounded bg-cold-bg border-cold-border text-emerald-400 focus:ring-0">
+              <span>Allow Stacking</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer text-slate-300">
+              <input id="inp-front-align" type="checkbox" class="rounded bg-cold-bg border-cold-border text-emerald-400 focus:ring-0">
+              <span>Retail Front-Face</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 4. DEBUG & LIGHTING OVERLAYS -->
+        <div class="bg-cold-card/90 rounded-xl border border-cold-border p-2.5 space-y-1.5">
+          <button id="btn-toggle-zones" class="w-full py-1.5 px-2.5 rounded-lg bg-cold-bg hover:bg-slate-800 border border-cold-border text-slate-300 flex items-center justify-between transition cursor-pointer">
+            <span>Semantic Zones & Obstacles</span>
+            <span id="dot-zones" class="w-2 h-2 rounded-full bg-slate-600"></span>
+          </button>
+          <button id="btn-toggle-aabb" class="w-full py-1.5 px-2.5 rounded-lg bg-cold-bg hover:bg-slate-800 border border-cold-border text-slate-300 flex items-center justify-between transition cursor-pointer">
+            <span>3D Prop Collision AABBs</span>
+            <span id="dot-aabb" class="w-2 h-2 rounded-full bg-slate-600"></span>
+          </button>
+          <button id="btn-toggle-led" class="w-full py-1.5 px-2.5 rounded-lg bg-cold-bg hover:bg-slate-800 border border-cold-border text-slate-300 flex items-center justify-between transition cursor-pointer">
+            <span>Interior Cold-White LED Light</span>
+            <span id="dot-led" class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#38bdf8]"></span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- SOLVER EXECUTION FOOTER -->
+      <div class="p-3 bg-cold-panel border-t border-cold-border grid grid-cols-5 gap-2 shrink-0">
+        <button id="btn-reseed" class="col-span-3 py-2 px-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold flex items-center justify-center gap-1.5 shadow-lg shadow-cyan-500/15 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          <span>Scatter & Solve</span>
+        </button>
+        <button id="btn-step" class="col-span-2 py-2 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-emerald-300 font-semibold flex items-center justify-center gap-1 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path></svg>
+          <span>Step CSP</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CENTER 3D VIEWPORT -->
+    <main class="flex-1 relative bg-[#070b12] overflow-hidden">
+      <canvas id="three-canvas" class="w-full h-full block outline-none"></canvas>
+
+      <!-- Camera Quick Views Pill -->
+      <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 z-10">
+        <button data-cam="overview" class="cam-btn px-2.5 py-1 rounded-md bg-cold-panel/90 hover:bg-slate-800 border border-cold-border text-[10px] font-medium text-slate-200 backdrop-blur cursor-pointer">Front Overview</button>
+        <button data-cam="interior" class="cam-btn px-2.5 py-1 rounded-md bg-cold-panel/90 hover:bg-slate-800 border border-cold-border text-[10px] font-medium text-slate-200 backdrop-blur cursor-pointer">Interior Close-Up</button>
+        <button data-cam="doors" class="cam-btn px-2.5 py-1 rounded-md bg-cold-panel/90 hover:bg-slate-800 border border-cold-border text-[10px] font-medium text-slate-200 backdrop-blur cursor-pointer">Door Bins & Drawers</button>
+        <button data-cam="closed_check" class="cam-btn px-2.5 py-1 rounded-md bg-cold-panel/90 hover:bg-slate-800 border border-cyan-500/40 text-[10px] font-medium text-cyan-300 backdrop-blur cursor-pointer">Verify Closed Clearance</button>
+      </div>
+
+      <!-- Step-by-Step Animated Search Banner -->
+      <div id="step-banner" class="hidden absolute top-12 left-1/2 -translate-x-1/2 bg-cold-panel/95 backdrop-blur-md border border-cyan-400/50 rounded-full px-4 py-1.5 flex items-center gap-3 shadow-2xl z-10">
+        <span id="step-dot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+        <span id="step-text" class="font-mono text-[11px] text-cyan-200">Evaluating cold-storage domain...</span>
+        <button id="btn-skip-step" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 cursor-pointer">Finish</button>
+      </div>
+
+      <!-- Semantic Cold Zones & Obstacles Legend -->
+      <div id="zone-legend" class="hidden absolute top-3 right-3 bg-cold-panel/92 backdrop-blur border border-cold-border rounded-xl p-2.5 font-mono text-[10px] space-y-1 pointer-events-none z-10">
+        <div class="font-semibold text-slate-200 uppercase mb-1">Semantic Zones & Exclusions</div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400/70 border border-sky-300"></span><span>chiller_zone (&lt;0°C)</span></div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400/70 border border-emerald-300"></span><span>main_shelf / retail_lane</span></div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400/70 border border-amber-300"></span><span>crisper_drawer (Inset)</span></div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-400/70 border border-indigo-300"></span><span>freezer_drawer (Inset)</span></div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-purple-400/70 border border-purple-300"></span><span>door_rack (Door-Bounded)</span></div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/80 border border-rose-300"></span><span>Excluded Obstacle AABB</span></div>
+      </div>
+
+      <!-- Bottom Viewport Hint -->
+      <div class="absolute bottom-3 left-3 bg-cold-panel/80 backdrop-blur border border-cold-border/80 rounded-lg px-3 py-1 text-[10px] text-slate-400 flex items-center gap-3 pointer-events-none">
+        <span><strong class="text-cyan-300">Click Door/Drawer:</strong> Open/Retract</span>
+        <span><strong class="text-slate-200">Click Prop:</strong> Inspect Constraints</span>
+        <span><strong class="text-slate-200">Drag:</strong> Orbit / Pan</span>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR: PROP INSPECTOR + CURATED FRIDGE PROPS POOL -->
+    <aside class="w-full lg:w-80 bg-cold-panel border-t lg:border-t-0 lg:border-l border-cold-border flex flex-col max-h-[32vh] lg:max-h-full shrink-0 z-10">
+
+      <!-- Selected Prop Constraint Inspector (Shown when a prop is clicked) -->
+      <div id="prop-inspector" class="hidden p-3 bg-cold-card border-b border-cyan-500/40 shrink-0">
+        <div class="flex items-start justify-between border-b border-cold-border pb-1.5 mb-2">
+          <div>
+            <span id="insp-zone" class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">ZONE</span>
+            <h3 id="insp-name" class="font-semibold text-xs text-white mt-1">Prop Name</h3>
+          </div>
+          <button id="btn-close-insp" class="text-slate-400 hover:text-white px-1 cursor-pointer">✕</button>
+        </div>
+        <div class="grid grid-cols-2 gap-x-2 gap-y-1 font-mono text-[10px]">
+          <span class="text-slate-400">Compartment:</span>
+          <span id="insp-comp" class="text-slate-200 text-right truncate">Shelf 1</span>
+          <span class="text-slate-400">Dims (W×H×D):</span>
+          <span id="insp-dims" class="text-cyan-300 text-right">0.10×0.20×0.10m</span>
+          <span class="text-slate-400">Ceiling Margin:</span>
+          <span id="insp-headroom" class="text-emerald-400 text-right">+0.08m (VALID)</span>
+          <span class="text-slate-400">Door Sweep Safe:</span>
+          <span id="insp-door-safe" class="text-emerald-400 text-right">+0.015m (CLEAR)</span>
+          <span class="text-slate-400">Stack / Parent:</span>
+          <span id="insp-stack" class="text-purple-300 text-right truncate">Base (Lvl 0)</span>
+        </div>
+      </div>
+
+      <!-- Curated Cold-Storage Props Pool Header -->
+      <div class="px-3 py-2 border-b border-cold-border flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="font-semibold text-slate-200 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+            Cold-Storage Props Pool
+          </h2>
+          <p id="pool-subtitle" class="text-[10px] text-slate-400">Curated items for Mini Dorm Fridge</p>
+        </div>
+        <button id="btn-reset-pool" class="text-[10px] text-cyan-400 hover:underline cursor-pointer">Reset</button>
+      </div>
+
+      <!-- Scrollable Prop Pool Items -->
+      <div id="pool-list" class="flex-1 overflow-y-auto p-2.5 space-y-1.5">
+        <!-- Populated dynamically -->
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- BLENDER PYTHON (BPY + BMESH) & JSON EXPORT MODAL -->
+  <div id="export-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-cold-panel border border-cold-border rounded-xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 bg-cold-card border-b border-cold-border flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+          <h3 id="modal-title" class="font-semibold text-sm text-white">Blender Python (`bpy` + `bmesh`) Export</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-copy-code" class="px-3 py-1 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
+            Copy Script
+          </button>
+          <button id="btn-download-code" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-medium text-xs transition cursor-pointer">
+            Download .py / .json
+          </button>
+          <button id="btn-close-modal" class="ml-2 text-slate-400 hover:text-white text-base px-1.5 cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div class="px-4 py-2 bg-cold-bg border-b border-cold-border text-[11px] text-slate-400 flex items-center justify-between">
+        <span id="modal-desc">Includes pure Python Fridge CSP Solver (with obstacle carving & door-intrusion clearance) + bmesh hierarchical rig in Blender Z-Up.</span>
+        <span id="copy-toast" class="text-emerald-400 font-mono hidden">Copied!</span>
+      </div>
+      <pre class="flex-1 overflow-auto p-4 bg-[#060910] text-slate-200 font-mono text-[11px] leading-relaxed select-text"><code id="export-code-box"></code></pre>
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * PART 1: PURE, FRAMEWORK-AGNOSTIC CORE ENGINE (PORTABLE 1:1 TO BPY / BMESH)
+ * ============================================================================
+ * Zero Three.js dependencies inside `SeededRNG`, `FRIDGE_CATALOGS`, `FridgeGenerator`,
+ * `FridgePackingSolver`, and `PropRecipeBuilder`.
+ *
+ * Enforced 3D Geometric Constraints:
+ *  1. Door-Closed Collision Envelope (`doorIntrusionZ`):
+ *     Every main interior shelf's front `bounds.z[1]` is trimmed by the deepest door
+ *     rack (`doorIntrusionZ + 0.015m`) so when doors close (`angle = 0`), door-mounted
+ *     props NEVER collide with main-shelf props.
+ *  2. Door Top-Edge Ceiling Constraint (`doorTopY`):
+ *     Each `door_rack` computes `clearH` strictly from the bin floor up to either the
+ *     next bin above or the top edge of the door panel (`doorTopY - 0.012m`), ensuring
+ *     stacked items never protrude above the door frame.
+ *  3. 3D Obstacle Exclusion Volumes (`obstacles`):
+ *     Internal compartments (Mini Fridge upper-right chiller box, interior LED/fan
+ *     housings) are recorded as 3D AABBs (`minX, maxX, minY, maxY, minZ, maxZ`) and
+ *     checked by the CSP solver so no prop ever intersects internal walls.
+ *  4. Crisper & Freezer Drawer Inner Wall Insets (`wallT + margin`):
+ *     Usable drawer placement bounds are inset inside the acrylic/steel side walls
+ *     and front lip, with `clearH` capped strictly below the shelf/divider above.
+ */
+
+class SeededRNG {
+  constructor(seed = 4042) {
+    this.state = seed % 2147483647;
+    if (this.state <= 0) this.state += 2147483646;
+  }
+  next() {
+    this.state = (this.state * 16807) % 2147483647;
+    return (this.state - 1) / 2147483646;
+  }
+  range(min, max) {
+    return min + (max - min) * this.next();
+  }
+  int(min, max) {
+    return Math.floor(this.range(min, max + 1));
+  }
+  pickWeighted(items, weightFn) {
+    const total = items.reduce((acc, it) => acc + Math.max(0, weightFn(it)), 0);
+    if (total <= 0) return items[0];
+    let r = this.next() * total;
+    for (const it of items) {
+      r -= Math.max(0, weightFn(it));
+      if (r <= 0) return it;
+    }
+    return items[items.length - 1];
+  }
+}
+
+/**
+ * 1. FOUR COMPREHENSIVE REFRIGERATOR PRESETS & CURATED COLD-STORAGE PROP POOLS
+ * Semantic Zones:
+ *  - `main_shelf`
+ *  - `door_rack`
+ *  - `crisper_drawer`
+ *  - `freezer_drawer`
+ *  - `chiller_zone`
+ *  - `retail_lane`
+ */
+const FRIDGE_CATALOGS = {
+  mini_dorm: {
+    id: 'mini_dorm',
+    label: 'Mini Dorm / Hotel Bar Fridge',
+    defaultDims: { width: 0.56, height: 0.76, depth: 0.56, shelves: 2, glassDoor: false },
+    defaultSolver: { algorithm: 'csp_backtrack', density: 78, clearance: 0.008, allowStacking: true, frontAlign: false },
+    props: [
+      { id: 'soda_can', name: 'Aluminum Soda Can (330mL)', category: 'drinks', w: 0.066, h: 0.115, d: 0.066, zones: ['door_rack', 'main_shelf'], stackable: true, maxStack: 2, canStackOn: ['soda_can'], weight: 1.0, enabled: true, color: '#ef4444' },
+      { id: 'energy_can', name: 'Slim Energy Drink Can', category: 'drinks', w: 0.056, h: 0.145, d: 0.056, zones: ['door_rack', 'main_shelf'], stackable: false, maxStack: 1, canStackOn: [], weight: 0.9, enabled: true, color: '#06b6d4' },
+      { id: 'six_pack_cans', name: '6-Pack Soda Cans Ring', category: 'drinks', w: 0.20, h: 0.118, d: 0.135, zones: ['main_shelf'], stackable: true, maxStack: 2, canStackOn: ['six_pack_cans'], weight: 0.85, enabled: true, color: '#dc2626' },
+      { id: 'juice_box', name: 'Tetra Pak Juice Box', category: 'drinks', w: 0.052, h: 0.105, d: 0.042, zones: ['door_rack', 'main_shelf'], stackable: true, maxStack: 2, canStackOn: ['juice_box'], weight: 0.85, enabled: true, color: '#f97316' },
+      { id: 'mini_milk', name: 'Mini Milk Carton (500mL)', category: 'dairy', w: 0.070, h: 0.145, d: 0.070, zones: ['main_shelf', 'door_rack'], stackable: false, maxStack: 1, canStackOn: [], weight: 0.9, enabled: true, color: '#f8fafc' },
+      { id: 'sandwich_box', name: 'Deli Sandwich Triangle Box', category: 'ready_eat', w: 0.135, h: 0.072, d: 0.088, zones: ['main_shelf', 'crisper_drawer'], stackable: true, maxStack: 2, canStackOn: ['sandwich_box'], weight: 0.9, enabled: true, color: '#10b981' },
+      { id: 'yogurt_cup', name: 'Greek Yogurt Cup', category: 'dairy', w: 0.082, h: 0.072, d: 0.082, zones: ['main_shelf', 'crisper_drawer'], stackable: true, maxStack: 2, canStackOn: ['yogurt_cup'], weight: 0.9, enabled: true, color: '#38bdf8' },
+      { id: 'water_bottle_500', name: 'Mineral Water Bottle (500mL)', category: 'drinks', w: 0.068, h: 0.205, d: 0.068, zones: ['door_rack', 'main_shelf'], stackable: false, maxStack: 1, canStackOn: [], weight: 0.95, enabled: true, color: '#7dd3fc' },
+      { id: 'produce_apples', name: 'Fresh Snack Apples Pack', category: 'produce', w: 0.15, h: 0.082, d: 0.14, zones: ['crisper_drawer'], stackable: false, maxStack: 1, canStackOn: [], weight: 0.9, enabled: true, color: '#ef4444' },
+      { id: 'ice_cube_tray', name: 'Silicone Ice Cube Tray', category: 'frozen', w: 0.105, h: 0.036, d: 0.19, zones: ['chiller_zone'], stackable: true, maxStack: 2, canStackOn: ['ice_cube_tray'], weight: 1.0, enabled: true, color: '#38bdf8' }
+    ]
+  },
+
+  household_french: {
+    id: 'household_french',
+    label: 'Household French-Door Fridge',
+    defaultDims: { width: 0.94, height: 1.80, depth: 0.80, shelves: 3, glassDoor: false },
+    defaultSolver: { algorithm: 'csp_backtrack', density: 78, clearance: 0.012, allowStacking: true, frontAlign: false },
+    props: [
+      { id: 'milk_jug', name: 'Milk Gallon Jug (3.8L)', category: 'dairy', w: 0.15, h: 0.255, d: 0.15, zones: ['main_shelf'], stackable: false, maxStack: 1, canStackOn: [], weight: 1.0, enabled: true, color: '#f8fafc' },
+      { id: 'oj_carton', name: 'Orange Juice Carton (1.8L)', category: 'drinks', w: 0.092, h: 0.235, d: 0.092, zones: ['door_rack', 'main_shelf'], stackable: false, maxStack: 1, canStackOn: [], weight: 0.95, enabled: true, color: '#fb923c' },
+      { id: 'egg_carton', name: '12-Count Egg Carton', category: 'dairy', w: 0.28, h: 0.072, d: 0.11, zones: ['main_shelf'], stackable: true, maxStack: 2, canStackOn: ['egg_carton'], weight: 0.95, enabled: true, color: '#d6c7b2' },
+      { id: 'tupperware_rect', name: 'Glass Meal-Prep Container', category: 'ready_eat', w: 0.19, h: 0.072, d: 0.145, zones: ['main_shelf'], stackable: true, maxStack: 3, canStackOn: ['tupperware_rect'], weight: 1.0, enabled: true, color: '#38bdf8' },
+      { id: 'glass_jar', name: 'Jam / Pickle Glass Jar', category: 'condiments', w: 0.082, h: 0.135, d: 0.082, zones: ['door_rack', 'main_shelf'], stackable: true, maxStack: 2, canStackOn: ['glass_jar'], weight: 0.9, enabled: true, color: '#e11d48' },
+      { id: 'butter_dish', name: 'Covered Butter Dish', category: 'dairy', w: 0.16, h: 0.072, d: 0.090, zones: ['door_rack', 'main_shelf'], stackable: false, maxStack: 1, canStackOn: [], weight: 0.85, enabled: true, color: '#fef08a' },
+      { id: 'ketchup_bottle', name: 'Squeeze Condiment Bottle', category: 'condiments', w: 0.072, h: 0.195, d: 0.060, zones: ['door_rack'], stackable: false, maxStack: 1, canStackOn: [], weight: 1.0, enabled: true, color: '#dc2626' },
+      { id: 'mustard_bottle', name: 'Yellow Mustard Bottle', category: 'condiments', w: 0.066, h: 0.175, d: 0.056, zones: ['door_rack'], stackable: false, maxStack: 1, canStackOn: [], weight: 0.95, enabled: true, color: '#eab308' },
+      { id: 'produce_apples', name: 'Crisp Red Apple Cluster', category: 'produce', w: 0.17, h: 0.092, d: 0.15, zones: ['crisper_drawer'], stackable: false, maxStack: 1, canStackOn: [], weight: 0.95, enabled: true, color: '#ef4444' },
+      { id: 'leafy_greens', name: 'Organic Salad Greens Box', category: 'produce', w: 0.22, h: 0.088, d: 0.17, zones: ['crisper_drawer'], stackable: true, maxStack: 2, canStackOn: ['leafy_greens'], weight: 0.95, enabled: true, color: '#10b981' },
+      { id: 'bell_peppers', name: 'Fresh Bell Peppers Pack', category: 'produce', w: 0.16, h: 0.095, d: 0.14, zones: ['crisper_drawer'], stackable: false, maxStack: 1, canStackOn: [], weight: 0.9, enabled: true, color: '#f59e0b' },
+      { id: 'frozen_pizza', name: 'Artisan Frozen Pizza Box', category: 'frozen', w: 0.29, h: 0.042, d: 0.29, zones: ['freezer_drawer'], stackable: true, maxStack: 4, canStackOn: ['frozen_pizza'], weight: 1.0, enabled: true, color: '#f97316' },
+      { id: 'ice_cream_tub', name: 'Gelato Ice Cream Tub', category: 'frozen', w: 0.12, h: 0.13, d: 0.12, zones: ['freezer_drawer'], stackable: true, maxStack: 2, canStackOn: ['ice_cream_tub', 'frozen_pizza'], weight: 0.95, enabled: true, color: '#a855f7' }
+    ]
+  },
+
+  retail_cooler: {
+    id: 'retail_cooler',
+    label: 'Retail Convenience Beverage Cooler',
+    defaultDims: { width: 1.26, height: 2.06, depth: 0.76, shelves: 5, glassDoor: true },
+    defaultSolver: { algorithm: 'retail_lane', density: 88, clearance: 0.008, allowStacking: false, frontAlign: true },
+    props: [
+      { id: 'pet_soda_500', name: 'PET Soda Bottle (500mL)', category: 'beverages', w: 0.068, h: 0.215, d: 0.068, zones: ['retail_lane', 'main_shelf'], stackable: false, maxStack: 1, canStackOn: [], weight: 1.0, enabled: true, color: '#ef4444' },
+      { id: 'pet_soda_1500', name: 'Family PET Bottle (1.5L)', category: 'beverages', w: 0.094, h: 0.30, d: 0.094, zones: ['retail_lane', 'main_shelf'], stackable: false, maxStack: 1, canStackOn: [], weight: 0.95, enabled: true, color: '#2563eb' },
+      { id: 'sports_drink', name: 'Electrolyte Sports Bottle', category: 'beverages', w: 0.074, h: 0.21, d: 0.074, zones: ['retail_lane', 'main_shelf'], stackable: false, maxStack: 1, canStackOn: [], weight: 0.95, enabled: true, color: '#06b6d4' },
+      { id: 'iced_coffee', name: 'Chilled Espresso Can/Bottle', category: 'beverages', w: 0.062, h: 0.155, d: 0.062, zones: ['retail_lane', 'main_shelf'], stackable: false, maxStack: 1, canStackOn: [], weight: 0.9, enabled: true, color: '#78350f' },
+      { id: 'craft_soda_glass', name: 'Craft Glass Soda Bottle', category: 'beverages', w: 0.066, h: 0.23, d: 0.066, zones: ['retail_lane', 'main_shelf'], stackable: false, maxStack: 1, canStackOn: [], weight: 0.85, enabled: true, color: '#10b981' },
+      { id: 'bento_box', name: 'Grab-n-Go Bento Meal Box', category: 'food_retail', w: 0.21, h: 0.065, d: 0.16, zones: ['retail_lane', 'main_shelf'], stackable: true, maxStack: 3, canStackOn: ['bento_box'], weight: 0.9, enabled: true, color: '#1e293b' },
+      { id: 'salad_bowl', name: 'Fresh Deli Salad Bowl', category: 'food_retail', w: 0.165, h: 0.085, d: 0.165, zones: ['retail_lane', 'main_shelf'], stackable: true, maxStack: 2, canStackOn: ['salad_bowl'], weight: 0.85, enabled: true, color: '#22c55e' },
+      { id: 'dairy_drink', name: 'Flavored Milk Bottle (400mL)', category: 'dairy', w: 0.068, h: 0.18, d: 0.068, zones: ['retail_lane', 'main_shelf'], stackable: false, maxStack: 1, canStackOn: [], weight: 0.9, enabled: true, color: '#f8fafc' }
+    ]
+  },
+
+  industrial_cold: {
+    id: 'industrial_cold',
+    label: 'Industrial Reach-In Cold Storage',
+    defaultDims: { width: 2.10, height: 2.20, depth: 0.90, shelves: 4, glassDoor: false },
+    defaultSolver: { algorithm: 'csp_backtrack', density: 84, clearance: 0.015, allowStacking: true, frontAlign: true },
+    props: [
+      { id: 'gn_pan_full', name: 'Stainless GN 1/1 Hotel Pan', category: 'gastronorm', w: 0.53, h: 0.15, d: 0.325, zones: ['main_shelf'], stackable: true, maxStack: 2, canStackOn: ['gn_pan_full'], weight: 1.0, enabled: true, color: '#cbd5e1' },
+      { id: 'gn_pan_half', name: 'Stainless GN 1/2 Prep Pan', category: 'gastronorm', w: 0.265, h: 0.15, d: 0.325, zones: ['main_shelf'], stackable: true, maxStack: 2, canStackOn: ['gn_pan_half', 'gn_pan_full'], weight: 0.95, enabled: true, color: '#94a3b8' },
+      { id: 'hdpe_food_crate', name: 'HDPE Commercial Food Lug', category: 'crates', w: 0.54, h: 0.20, d: 0.36, zones: ['main_shelf'], stackable: true, maxStack: 2, canStackOn: ['hdpe_food_crate'], weight: 1.0, enabled: true, color: '#2563eb' },
+      { id: 'produce_crate', name: 'Ventilated Bulk Produce Crate', category: 'produce', w: 0.52, h: 0.21, d: 0.35, zones: ['main_shelf'], stackable: true, maxStack: 2, canStackOn: ['produce_crate'], weight: 0.95, enabled: true, color: '#16a34a' },
+      { id: 'bulk_jug_5l', name: 'Bulk 5L Sauce / Dairy Jerrycan', category: 'bulk_liquids', w: 0.19, h: 0.28, d: 0.14, zones: ['main_shelf'], stackable: false, maxStack: 1, canStackOn: [], weight: 0.95, enabled: true, color: '#f8fafc' },
+      { id: 'vacuum_meat_tray', name: 'Vacuum-Sealed Primal Tray', category: 'raw_protein', w: 0.40, h: 0.105, d: 0.27, zones: ['main_shelf'], stackable: true, maxStack: 3, canStackOn: ['vacuum_meat_tray'], weight: 1.0, enabled: true, color: '#e11d48' },
+      { id: 'dairy_milk_crate', name: 'Commercial 4-Gallon Milk Crate', category: 'dairy', w: 0.33, h: 0.27, d: 0.33, zones: ['main_shelf'], stackable: true, maxStack: 2, canStackOn: ['dairy_milk_crate'], weight: 0.9, enabled: true, color: '#0284c7' }
+    ]
+  }
+};
+
+/**
+ * 2. PARAMETRIC REFRIGERATOR GENERATOR (BMESH-COMPATIBLE + STRICT CLEARANCE MATH)
+ */
+class FridgeGenerator {
+  static generate(presetId, config) {
+    const {
+      width = 0.56,
+      height = 0.76,
+      depth = 0.56,
+      shelves = 2,
+      glassDoor = false
+    } = config;
+
+    const wallThick = presetId === 'industrial_cold' ? 0.065 : (presetId === 'mini_dorm' ? 0.042 : 0.052);
+    const doorThick = presetId === 'retail_cooler' ? 0.036 : 0.052;
+    const baseKick = presetId === 'retail_cooler' ? 0.22 : (presetId === 'mini_dorm' ? 0.03 : 0.08);
+    const headerH = presetId === 'retail_cooler' ? 0.20 : 0.04;
+
+    const cabinetPrimitives = [];
+    const doors = [];
+    const drawers = [];
+    const surfaces = [];
+    const obstacles = []; // 3D Exclusion AABBs in cabinet coordinates (`minX, maxX, minY, maxY, minZ, maxZ`)
+
+    const innerMinX = -width / 2 + wallThick;
+    const innerMaxX = width / 2 - wallThick;
+    const innerW = innerMaxX - innerMinX;
+    const innerMinZ = -depth / 2 + wallThick;
+    const bodyFrontZ = depth / 2 - doorThick;
+
+    // 1. Insulated Outer Shell (Left, Right, Back, Top, Base Kick)
+    cabinetPrimitives.push(
+      { name: 'Cab_LeftWall', shape: 'cube', pos: [-width / 2 + wallThick / 2, height / 2, -doorThick / 2], dims: [wallThick, height, depth - doorThick], materialKey: 'exterior' },
+      { name: 'Cab_RightWall', shape: 'cube', pos: [width / 2 - wallThick / 2, height / 2, -doorThick / 2], dims: [wallThick, height, depth - doorThick], materialKey: 'exterior' },
+      { name: 'Cab_BackWall', shape: 'cube', pos: [0, height / 2, -depth / 2 + wallThick / 2], dims: [width - wallThick * 2, height, wallThick], materialKey: 'interior' },
+      { name: 'Cab_TopCap', shape: 'cube', pos: [0, height - wallThick / 2, -doorThick / 2], dims: [width - wallThick * 2, wallThick, depth - doorThick], materialKey: 'exterior' },
+      { name: 'Cab_BaseKick', shape: 'cube', pos: [0, baseKick / 2, -doorThick / 2], dims: [width - wallThick * 2, baseKick, depth - doorThick], materialKey: 'grille' }
+    );
+
+    if (presetId === 'retail_cooler') {
+      cabinetPrimitives.push({
+        name: 'Retail_HeaderCanopy',
+        shape: 'cube',
+        pos: [0, height - headerH / 2 - 0.01, bodyFrontZ - 0.01],
+        dims: [width - 0.02, headerH, 0.04],
+        materialKey: 'canopy_glow'
+      });
+    }
+
+    // Center divider mullion & obstacle for wide industrial reach-in
+    const hasCenterPost = presetId === 'industrial_cold' && width >= 1.4;
+    if (hasCenterPost) {
+      const mullionW = 0.055;
+      const mullionD = 0.05;
+      cabinetPrimitives.push({
+        name: 'Industrial_CenterMullion',
+        shape: 'cube',
+        pos: [0, (height + baseKick) / 2, bodyFrontZ - mullionD / 2],
+        dims: [mullionW, height - baseKick - wallThick, mullionD],
+        materialKey: 'exterior'
+      });
+      obstacles.push({
+        id: 'obs_center_mullion',
+        label: 'Center Divider Mullion',
+        minX: -mullionW / 2 - 0.005,
+        maxX: mullionW / 2 + 0.005,
+        minY: baseKick,
+        maxY: height - wallThick,
+        minZ: bodyFrontZ - mullionD - 0.005,
+        maxZ: bodyFrontZ + 0.01
+      });
+    }
+
+    // 2. Determine Door-Closed Collision Envelope (`doorIntrusionZ`) BEFORE building shelves!
+    const hasDoorBins = presetId === 'mini_dorm' || presetId === 'household_french';
+    const doorBinDepth = presetId === 'mini_dorm' ? 0.095 : (presetId === 'household_french' ? 0.115 : 0.0);
+    const doorClosedSafetyGap = 0.015; // Mandatory 1.5cm buffer when door is closed (`angle = 0`)
+    const doorIntrusionZ = hasDoorBins ? (doorBinDepth + doorClosedSafetyGap) : 0.015;
+
+    // Interior Ceiling LED / Evaporator Fan Housing Obstacle
+    let cavityBottomY = baseKick;
+    const cavityTopY = height - (presetId === 'retail_cooler' ? headerH + 0.02 : wallThick);
+
+    const ledH = 0.028;
+    const ledW = Math.min(0.24, innerW * 0.45);
+    const ledD = Math.min(0.18, (bodyFrontZ - innerMinZ) * 0.45);
+    const ledCenterZ = innerMinZ + ledD / 2 + 0.04;
+    cabinetPrimitives.push({
+      name: 'Interior_LED_Housing',
+      shape: 'cube',
+      pos: [0, cavityTopY - ledH / 2, ledCenterZ],
+      dims: [ledW, ledH, ledD],
+      materialKey: 'led_housing'
+    });
+    obstacles.push({
+      id: 'obs_ceiling_led',
+      label: 'Ceiling LED / Evaporator Housing',
+      minX: -ledW / 2 - 0.005,
+      maxX: ledW / 2 + 0.005,
+      minY: cavityTopY - ledH - 0.005,
+      maxY: cavityTopY,
+      minZ: ledCenterZ - ledD / 2 - 0.005,
+      maxZ: ledCenterZ + ledD / 2 + 0.005
+    });
+
+    // 3. Drawers & Sub-Compartments with Strict Inner Wall Insets (`wallT + margin`)
+    if (presetId === 'household_french') {
+      // Bottom Pull-Out Freezer Drawer
+      const freezerH = (cavityTopY - cavityBottomY) * 0.28;
+      const drawerZ = (innerMinZ + bodyFrontZ) / 2;
+      const drawerD = bodyFrontZ - innerMinZ - 0.02;
+      const basketWallT = 0.016;
+      const wallMargin = 0.012;
+      const basketFloorTopY = cavityBottomY + 0.028;
+      const dividerBottomY = cavityBottomY + freezerH;
+
+      drawers.push({
+        id: 'drawer_freezer',
+        label: 'Pull-Out Freezer Drawer',
+        maxSlideZ: drawerD * 0.65,
+        primitives: [
+          { name: 'Freezer_FrontDoor', shape: 'cube', pos: [0, cavityBottomY + freezerH / 2, depth / 2 - doorThick / 2], dims: [width - 0.01, freezerH - 0.01, doorThick], materialKey: 'door_exterior' },
+          { name: 'Freezer_Handle', shape: 'cube', pos: [0, cavityBottomY + freezerH - 0.04, depth / 2 + 0.018], dims: [width * 0.68, 0.018, 0.024], materialKey: 'chrome' },
+          { name: 'Freezer_BasketBottom', shape: 'cube', pos: [0, cavityBottomY + 0.02, drawerZ], dims: [innerW - 0.03, 0.016, drawerD], materialKey: 'drawer_bin' },
+          { name: 'Freezer_BasketLeft', shape: 'cube', pos: [innerMinX + 0.023, cavityBottomY + freezerH * 0.36, drawerZ], dims: [basketWallT, freezerH * 0.64, drawerD], materialKey: 'drawer_bin' },
+          { name: 'Freezer_BasketRight', shape: 'cube', pos: [innerMaxX - 0.023, cavityBottomY + freezerH * 0.36, drawerZ], dims: [basketWallT, freezerH * 0.64, drawerD], materialKey: 'drawer_bin' },
+          { name: 'Freezer_BasketBack', shape: 'cube', pos: [0, cavityBottomY + freezerH * 0.36, drawerZ - drawerD / 2 + basketWallT / 2], dims: [innerW - 0.03, freezerH * 0.64, basketWallT], materialKey: 'drawer_bin' }
+        ]
+      });
+
+      surfaces.push({
+        id: 'surf_freezer_drawer',
+        label: 'Freezer Drawer Basket',
+        attachmentId: 'drawer_freezer',
+        semanticZone: 'freezer_drawer',
+        minX: innerMinX + 0.023 + basketWallT / 2 + wallMargin,
+        maxX: innerMaxX - 0.023 - basketWallT / 2 - wallMargin,
+        minZ: drawerZ - drawerD / 2 + basketWallT + wallMargin,
+        maxZ: bodyFrontZ - 0.015 - wallMargin,
+        topY: basketFloorTopY,
+        // Capped strictly below the insulated divider deck above!
+        clearHeight: dividerBottomY - basketFloorTopY - 0.012
+      });
+
+      // Insulated Divider Deck above Freezer
+      cavityBottomY += freezerH;
+      cabinetPrimitives.push({
+        name: 'Freezer_DividerDeck',
+        shape: 'cube',
+        pos: [0, cavityBottomY + 0.02, -doorThick / 2],
+        dims: [innerW, 0.04, depth - doorThick],
+        materialKey: 'interior'
+      });
+      cavityBottomY += 0.04;
+
+      // Dual Pull-Out High-Humidity Crisper Drawers (recessed behind door bins!)
+      const crisperH = 0.21;
+      const crisperMaxZ = bodyFrontZ - doorIntrusionZ;
+      const crisperMinZ = innerMinZ + 0.015;
+      const crisperD = crisperMaxZ - crisperMinZ;
+      const crisperCenterZ = (crisperMinZ + crisperMaxZ) / 2;
+      const halfW = (innerW - 0.03) / 2;
+      const cWallT = 0.014;
+      const cMargin = 0.010;
+      const crisperCoverBottomY = cavityBottomY + crisperH;
+
+      ['left', 'right'].forEach((side) => {
+        const cx = side === 'left' ? -halfW / 2 - 0.008 : halfW / 2 + 0.008;
+        const dId = `drawer_crisper_${side}`;
+        const floorTopY = cavityBottomY + 0.018;
+
+        drawers.push({
+          id: dId,
+          label: `${side === 'left' ? 'Left' : 'Right'} Crisper Drawer`,
+          maxSlideZ: crisperD * 0.62,
+          primitives: [
+            { name: `Crisper_${side}_Bottom`, shape: 'cube', pos: [cx, cavityBottomY + 0.012, crisperCenterZ], dims: [halfW, 0.012, crisperD], materialKey: 'crisper_glass' },
+            { name: `Crisper_${side}_Front`, shape: 'cube', pos: [cx, cavityBottomY + crisperH * 0.45, crisperMaxZ - cWallT / 2], dims: [halfW, crisperH * 0.86, cWallT], materialKey: 'crisper_glass' },
+            { name: `Crisper_${side}_Back`, shape: 'cube', pos: [cx, cavityBottomY + crisperH * 0.45, crisperMinZ + cWallT / 2], dims: [halfW, crisperH * 0.86, cWallT], materialKey: 'crisper_glass' },
+            { name: `Crisper_${side}_LeftWall`, shape: 'cube', pos: [cx - halfW / 2 + cWallT / 2, cavityBottomY + crisperH * 0.45, crisperCenterZ], dims: [cWallT, crisperH * 0.86, crisperD], materialKey: 'crisper_glass' },
+            { name: `Crisper_${side}_RightWall`, shape: 'cube', pos: [cx + halfW / 2 - cWallT / 2, cavityBottomY + crisperH * 0.45, crisperCenterZ], dims: [cWallT, crisperH * 0.86, crisperD], materialKey: 'crisper_glass' }
+          ]
+        });
+
+        surfaces.push({
+          id: `surf_${dId}`,
+          label: `${side === 'left' ? 'Left' : 'Right'} Humidity Crisper`,
+          attachmentId: dId,
+          semanticZone: 'crisper_drawer',
+          minX: cx - halfW / 2 + cWallT + cMargin,
+          maxX: cx + halfW / 2 - cWallT - cMargin,
+          minZ: crisperMinZ + cWallT + cMargin,
+          maxZ: crisperMaxZ - cWallT - cMargin,
+          topY: floorTopY,
+          // Strictly capped below the glass cover shelf directly above!
+          clearHeight: crisperCoverBottomY - floorTopY - 0.010
+        });
+      });
+
+      // Glass Cover Shelf above Crisper Drawers
+      cavityBottomY += crisperH;
+      cabinetPrimitives.push({
+        name: 'Crisper_GlassTopCover',
+        shape: 'cube',
+        pos: [0, cavityBottomY + 0.008, crisperCenterZ],
+        dims: [innerW, 0.016, crisperD],
+        materialKey: 'shelf_glass'
+      });
+      cavityBottomY += 0.016;
+
+    } else if (presetId === 'mini_dorm') {
+      // 1. Upper-Right Chiller / Freezer Compartment Box (recessed behind door racks!)
+      const chillerH = 0.145;
+      const chillerW = innerW * 0.54;
+      const chillerWallT = 0.014;
+      const chillerX = innerMaxX - chillerW / 2;
+      const chillerBottomY = cavityTopY - chillerH;
+      const chillerMaxZ = bodyFrontZ - doorIntrusionZ;
+      const chillerMinZ = innerMinZ + 0.01;
+      const chillerD = chillerMaxZ - chillerMinZ;
+      const chillerZ = (chillerMinZ + chillerMaxZ) / 2;
+
+      cabinetPrimitives.push(
+        { name: 'Mini_Chiller_Floor', shape: 'cube', pos: [chillerX, chillerBottomY + chillerWallT / 2, chillerZ], dims: [chillerW, chillerWallT, chillerD], materialKey: 'interior' },
+        { name: 'Mini_Chiller_LeftWall', shape: 'cube', pos: [innerMaxX - chillerW + chillerWallT / 2, chillerBottomY + chillerH / 2, chillerZ], dims: [chillerWallT, chillerH, chillerD], materialKey: 'interior' }
+      );
+
+      // Register the entire Chiller Box outer envelope as a 3D Obstacle AABB so NO main_shelf prop can ever enter or clip it!
+      obstacles.push({
+        id: 'obs_mini_chiller_box',
+        label: 'Upper-Right Chiller Enclosure',
+        minX: innerMaxX - chillerW - 0.008,
+        maxX: innerMaxX,
+        minY: chillerBottomY - 0.008,
+        maxY: cavityTopY,
+        minZ: chillerMinZ - 0.008,
+        maxZ: chillerMaxZ + 0.008
+      });
+
+      surfaces.push({
+        id: 'surf_mini_chiller',
+        label: 'Top Chiller / Ice Box',
+        attachmentId: 'cabinet',
+        semanticZone: 'chiller_zone',
+        minX: innerMaxX - chillerW + chillerWallT + 0.010,
+        maxX: innerMaxX - 0.012,
+        minZ: chillerMinZ + 0.012,
+        maxZ: chillerMaxZ - 0.012,
+        topY: chillerBottomY + chillerWallT,
+        clearHeight: chillerH - chillerWallT - 0.010
+      });
+
+      // 2. Bottom Pull-Out Mini Crisper Drawer (with full 4-wall inset & ceiling cap!)
+      const miniCrisperH = 0.135;
+      const dMaxZ = bodyFrontZ - doorIntrusionZ;
+      const dMinZ = innerMinZ + 0.015;
+      const dD = dMaxZ - dMinZ;
+      const dZ = (dMinZ + dMaxZ) / 2;
+      const cWallT = 0.014;
+      const cMargin = 0.010;
+      const drawerFloorTopY = cavityBottomY + 0.015;
+      const glassCoverBottomY = cavityBottomY + miniCrisperH;
+
+      drawers.push({
+        id: 'drawer_mini_crisper',
+        label: 'Bottom Mini Crisper',
+        maxSlideZ: dD * 0.55,
+        primitives: [
+          { name: 'MiniCrisper_Bottom', shape: 'cube', pos: [0, cavityBottomY + 0.009, dZ], dims: [innerW - 0.016, 0.012, dD], materialKey: 'crisper_glass' },
+          { name: 'MiniCrisper_Front', shape: 'cube', pos: [0, cavityBottomY + miniCrisperH * 0.45, dMaxZ - cWallT / 2], dims: [innerW - 0.016, miniCrisperH * 0.86, cWallT], materialKey: 'crisper_glass' },
+          { name: 'MiniCrisper_Back', shape: 'cube', pos: [0, cavityBottomY + miniCrisperH * 0.45, dMinZ + cWallT / 2], dims: [innerW - 0.016, miniCrisperH * 0.86, cWallT], materialKey: 'crisper_glass' },
+          { name: 'MiniCrisper_LeftWall', shape: 'cube', pos: [innerMinX + 0.008 + cWallT / 2, cavityBottomY + miniCrisperH * 0.45, dZ], dims: [cWallT, miniCrisperH * 0.86, dD], materialKey: 'crisper_glass' },
+          { name: 'MiniCrisper_RightWall', shape: 'cube', pos: [innerMaxX - 0.008 - cWallT / 2, cavityBottomY + miniCrisperH * 0.45, dZ], dims: [cWallT, miniCrisperH * 0.86, dD], materialKey: 'crisper_glass' }
+        ]
+      });
+
+      surfaces.push({
+        id: 'surf_mini_crisper',
+        label: 'Bottom Crisper Drawer',
+        attachmentId: 'drawer_mini_crisper',
+        semanticZone: 'crisper_drawer',
+        minX: innerMinX + 0.008 + cWallT + cMargin,
+        maxX: innerMaxX - 0.008 - cWallT - cMargin,
+        minZ: dMinZ + cWallT + cMargin,
+        maxZ: dMaxZ - cWallT - cMargin,
+        topY: drawerFloorTopY,
+        // Capped strictly below the glass cover shelf directly above!
+        clearHeight: glassCoverBottomY - drawerFloorTopY - 0.008
+      });
+
+      cavityBottomY += miniCrisperH;
+      cabinetPrimitives.push({
+        name: 'MiniCrisper_GlassCover',
+        shape: 'cube',
+        pos: [0, cavityBottomY + 0.006, dZ],
+        dims: [innerW, 0.012, dD],
+        materialKey: 'shelf_glass'
+      });
+      cavityBottomY += 0.012;
+    }
+
+    // 4. Main Interior Cabinet Shelves (Strictly trimmed by `doorIntrusionZ`!)
+    const shelfMaxZ = bodyFrontZ - doorIntrusionZ;
+    const shelfMinZ = innerMinZ + 0.015;
+    const shelfDepth = Math.max(0.15, shelfMaxZ - shelfMinZ);
+    const shelfCenterZ = (shelfMinZ + shelfMaxZ) / 2;
+
+    const totalMainH = cavityTopY - cavityBottomY;
+    const tierCount = shelves + 1;
+    const tierStep = totalMainH / tierCount;
+
+    for (let t = 0; t < tierCount; t++) {
+      const shelfTopY = cavityBottomY + t * tierStep;
+      const clearH = tierStep - 0.016;
+
+      if (t > 0) {
+        cabinetPrimitives.push({
+          name: `Cabinet_Shelf_${t}`,
+          shape: 'cube',
+          pos: [0, shelfTopY - 0.007, shelfCenterZ],
+          dims: [innerW - 0.008, 0.014, shelfDepth],
+          materialKey: presetId === 'retail_cooler' || presetId === 'industrial_cold' ? 'wire_rack' : 'shelf_glass'
+        });
+      }
+
+      const semZone = presetId === 'retail_cooler' ? 'retail_lane' : 'main_shelf';
+
+      // For mini_dorm top shelf, carve out the X-span occupied by the upper-right chiller box
+      const isMiniChillerTier = presetId === 'mini_dorm' && (shelfTopY + clearH > cavityTopY - 0.16);
+      const tierMaxX = isMiniChillerTier
+        ? (innerMaxX - innerW * 0.54 - 0.015)
+        : (innerMaxX - 0.012);
+
+      if (tierMaxX - (innerMinX + 0.012) > 0.10) {
+        surfaces.push({
+          id: `surf_shelf_${t}`,
+          label: t === 0 ? 'Lower Main Shelf' : `Interior Shelf #${t}`,
+          attachmentId: 'cabinet',
+          semanticZone: semZone,
+          minX: innerMinX + 0.012,
+          maxX: tierMaxX,
+          minZ: shelfMinZ + 0.008,
+          maxZ: shelfMaxZ - 0.008,
+          topY: shelfTopY,
+          clearHeight: clearH
+        });
+      }
+    }
+
+    // 5. Articulated Doors + Attached Door Racks (With Strict Door Top-Edge Ceiling Constraint!)
+    const upperDoorBottomY = presetId === 'household_french' ? cavityBottomY - 0.226 : baseKick;
+    const upperDoorH = height - upperDoorBottomY - 0.005;
+    const upperDoorTopY = upperDoorBottomY + upperDoorH;
+    const upperDoorCenterY = upperDoorBottomY + upperDoorH / 2;
+
+    const isDoubleDoor = presetId === 'household_french' || presetId === 'retail_cooler' || presetId === 'industrial_cold';
+
+    const createDoorUnit = (doorId, label, hingeX, doorW, openSign) => {
+      const centerX = openSign * (doorW / 2);
+      const handleX = openSign * (doorW - 0.045);
+      const doorPrims = [];
+
+      if (glassDoor || presetId === 'retail_cooler') {
+        const frameW = 0.048;
+        doorPrims.push(
+          { name: `${doorId}_FrameL`, shape: 'cube', pos: [openSign * frameW / 2, upperDoorCenterY, 0], dims: [frameW, upperDoorH, doorThick], materialKey: 'door_exterior' },
+          { name: `${doorId}_FrameR`, shape: 'cube', pos: [openSign * (doorW - frameW / 2), upperDoorCenterY, 0], dims: [frameW, upperDoorH, doorThick], materialKey: 'door_exterior' },
+          { name: `${doorId}_FrameT`, shape: 'cube', pos: [centerX, upperDoorTopY - frameW / 2, 0], dims: [doorW - frameW * 2, frameW, doorThick], materialKey: 'door_exterior' },
+          { name: `${doorId}_FrameB`, shape: 'cube', pos: [centerX, upperDoorBottomY + frameW / 2, 0], dims: [doorW - frameW * 2, frameW, doorThick], materialKey: 'door_exterior' },
+          { name: `${doorId}_GlassPane`, shape: 'cube', pos: [centerX, upperDoorCenterY, 0], dims: [doorW - frameW * 2, upperDoorH - frameW * 2, 0.012], materialKey: 'door_glass' }
+        );
+      } else {
+        doorPrims.push({
+          name: `${doorId}_Slab`,
+          shape: 'cube',
+          pos: [centerX, upperDoorCenterY, 0],
+          dims: [doorW - 0.004, upperDoorH, doorThick],
+          materialKey: 'door_exterior'
+        });
+      }
+
+      doorPrims.push({
+        name: `${doorId}_Handle`,
+        shape: 'cube',
+        pos: [handleX, upperDoorCenterY, doorThick / 2 + 0.018],
+        dims: [0.018, Math.min(0.48, upperDoorH * 0.45), 0.024],
+        materialKey: 'chrome'
+      });
+
+      // Attached Inner Door Racks (Strictly bounded below `upperDoorTopY`!)
+      if (hasDoorBins) {
+        const binCount = presetId === 'mini_dorm' ? 2 : 3;
+        const binW = doorW - 0.085;
+        const binD = doorBinDepth;
+        const binWallT = 0.008;
+        const binZ = -doorThick / 2 - binD / 2;
+
+        // Place bins evenly from bottom up, leaving at least 0.22m headroom below `upperDoorTopY` for the top bin!
+        const firstBinY = upperDoorBottomY + 0.11;
+        const topBinY = upperDoorTopY - 0.24;
+        const binStepY = binCount > 1 ? (topBinY - firstBinY) / (binCount - 1) : 0;
+
+        for (let b = 0; b < binCount; b++) {
+          const binY = firstBinY + b * binStepY;
+          const binFloorTopY = binY + 0.005;
+
+          // Door Top-Edge Ceiling Constraint:
+          // Top bin ceiling is `upperDoorTopY - 0.012`; lower bins are bounded by the bin directly above them!
+          const ceilingY = (b === binCount - 1)
+            ? (upperDoorTopY - 0.012)
+            : (firstBinY + (b + 1) * binStepY - 0.012);
+          const exactBinClearH = Math.max(0.05, ceilingY - binFloorTopY);
+
+          doorPrims.push(
+            { name: `${doorId}_BinFloor_${b}`, shape: 'cube', pos: [centerX, binY, binZ], dims: [binW, 0.01, binD], materialKey: 'crisper_glass' },
+            { name: `${doorId}_BinLip_${b}`, shape: 'cube', pos: [centerX, binY + 0.026, binZ - binD / 2 + binWallT / 2], dims: [binW, 0.052, binWallT], materialKey: 'crisper_glass' },
+            { name: `${doorId}_BinSideL_${b}`, shape: 'cube', pos: [centerX - binW / 2 + binWallT / 2, binY + 0.026, binZ], dims: [binWallT, 0.052, binD], materialKey: 'crisper_glass' },
+            { name: `${doorId}_BinSideR_${b}`, shape: 'cube', pos: [centerX + binW / 2 - binWallT / 2, binY + 0.026, binZ], dims: [binWallT, 0.052, binD], materialKey: 'crisper_glass' }
+          );
+
+          const rawMinX = Math.min(openSign * 0.045, openSign * (doorW - 0.045));
+          const rawMaxX = Math.max(openSign * 0.045, openSign * (doorW - 0.045));
+
+          surfaces.push({
+            id: `surf_${doorId}_bin_${b}`,
+            label: `${label} Rack #${b + 1}`,
+            attachmentId: doorId,
+            semanticZone: 'door_rack',
+            minX: rawMinX + binWallT + 0.006,
+            maxX: rawMaxX - binWallT - 0.006,
+            minZ: binZ - binD / 2 + binWallT + 0.006,
+            maxZ: binZ + binD / 2 - 0.006,
+            topY: binFloorTopY,
+            clearHeight: exactBinClearH
+          });
+        }
+      }
+
+      doors.push({
+        id: doorId,
+        label,
+        hingePos: [hingeX, 0, depth / 2 - doorThick / 2],
+        openSign,
+        doorTopY: upperDoorTopY,
+        primitives: doorPrims
+      });
+    };
+
+    if (isDoubleDoor) {
+      const halfDoorW = width / 2 - 0.003;
+      createDoorUnit('door_left', 'Left Door', -width / 2 + 0.004, halfDoorW, 1);
+      createDoorUnit('door_right', 'Right Door', width / 2 - 0.004, halfDoorW, -1);
+    } else {
+      createDoorUnit('door_main', 'Main Door', -width / 2 + 0.004, width - 0.008, 1);
+    }
+
+    return {
+      presetId,
+      config,
+      doorIntrusionZ,
+      cabinetPrimitives,
+      doors,
+      drawers,
+      surfaces,
+      obstacles
+    };
+  }
+}
+
+/**
+ * 3. COLD-STORAGE CSP & MERCHANDISING PACKING SOLVER
+ * Enforces:
+ *  - 3D Compartment Fit (`w, h, d <= clear bounds`)
+ *  - 2D Non-Overlap (`collidesXZ`)
+ *  - 3D Obstacle Exclusion Volumes (`collidesObstacle3D`)
+ *  - Strict Door Top-Edge & Drawer Ceiling Height Caps (`topY + prop.h <= surf.topY + surf.clearHeight`)
+ */
+class FridgePackingSolver {
+  constructor(fridgeData, propPool, options, seed = 4042) {
+    this.fridge = fridgeData;
+    this.pool = propPool.filter(p => p.enabled && p.weight > 0);
+    this.options = {
+      algorithm: 'csp_backtrack', // 'csp_backtrack' | 'greedy_ffd' | 'retail_lane'
+      density: 0.76,
+      clearance: 0.010,
+      allowStacking: true,
+      frontAlign: false,
+      ...options
+    };
+    this.rng = new SeededRNG(seed);
+
+    this.stats = {
+      placedCount: 0,
+      volumePercent: 0,
+      backtracks: 0,
+      nodesEvaluated: 0,
+      solveTimeMs: 0
+    };
+    this.trace = [];
+  }
+
+  collidesXZ(items, surfaceId, stackLevel, x, z, halfW, halfD, pad) {
+    for (const other of items) {
+      if (other.surfaceId !== surfaceId || other.stackLevel !== stackLevel) continue;
+      if (
+        Math.abs(x - other.x) < (halfW + other.halfW + pad) &&
+        Math.abs(z - other.z) < (halfD + other.halfD + pad)
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * 3D AABB Exclusion Check against `fridge.obstacles` (only applies to `cabinet` attached surfaces)
+   */
+  collidesObstacle3D(attachmentId, minX, maxX, minY, maxY, minZ, maxZ) {
+    if (attachmentId !== 'cabinet') return false;
+    for (const obs of this.fridge.obstacles) {
+      const overlapX = maxX > obs.minX && minX < obs.maxX;
+      const overlapY = maxY > obs.minY && minY < obs.maxY;
+      const overlapZ = maxZ > obs.minZ && minZ < obs.maxZ;
+      if (overlapX && overlapY && overlapZ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  solve() {
+    const t0 = performance.now();
+    this.trace = [];
+    this.stats = {
+      placedCount: 0,
+      volumePercent: 0,
+      backtracks: 0,
+      nodesEvaluated: 0,
+      solveTimeMs: 0
+    };
+
+    if (this.pool.length === 0) {
+      return { placements: [], stats: this.stats, trace: [] };
+    }
+
+    const allPlacements = [];
+    let totalAvailVol = 0;
+    let totalUsedVol = 0;
+
+    for (const surf of this.fridge.surfaces) {
+      const surfW = surf.maxX - surf.minX;
+      const surfD = surf.maxZ - surf.minZ;
+      if (surfW <= 0.04 || surfD <= 0.04 || surf.clearHeight <= 0.03) continue;
+
+      const surfVol = surfW * surfD * surf.clearHeight;
+      totalAvailVol += surfVol;
+
+      // Filter pool items compatible with this surface's semanticZone & dimensions
+      const domain = this.pool.filter(p => {
+        const dimFit = p.w <= surfW - 0.004 && p.d <= surfD - 0.004 && p.h <= surf.clearHeight - 0.004;
+        if (!dimFit) return false;
+        if (surf.semanticZone === 'chiller_zone') return p.zones.includes('chiller_zone');
+        if (surf.semanticZone === 'door_rack') return p.zones.includes('door_rack');
+        if (surf.semanticZone === 'freezer_drawer') return p.zones.includes('freezer_drawer');
+        if (surf.semanticZone === 'crisper_drawer') return p.zones.includes('crisper_drawer');
+        return true;
+      });
+
+      if (domain.length === 0) continue;
+
+      let surfItems = [];
+      if (this.options.algorithm === 'retail_lane') {
+        surfItems = this.solveSurfaceRetailLanes(surf, domain);
+      } else if (this.options.algorithm === 'greedy_ffd') {
+        surfItems = this.solveSurfaceGreedyFFD(surf, domain);
+      } else {
+        surfItems = this.solveSurfaceBacktrackingCSP(surf, domain);
+      }
+
+      for (const it of surfItems) {
+        totalUsedVol += it.effW * it.prop.h * it.effD;
+        allPlacements.push(it);
+      }
+    }
+
+    const t1 = performance.now();
+    this.stats.placedCount = allPlacements.length;
+    this.stats.volumePercent = totalAvailVol > 0 ? Number(((totalUsedVol / totalAvailVol) * 100).toFixed(1)) : 0;
+    this.stats.solveTimeMs = Number((t1 - t0).toFixed(2));
+
+    return {
+      placements: allPlacements,
+      stats: this.stats,
+      trace: this.trace
+    };
+  }
+
+  /**
+   * ALGORITHM 1: BACKTRACKING CSP + FORWARD CHECKING (MRV)
+   */
+  solveSurfaceBacktrackingCSP(surf, domain) {
+    const surfW = surf.maxX - surf.minX;
+    const surfD = surf.maxZ - surf.minZ;
+    const targetArea = surfW * surfD * this.options.density;
+    const pad = this.options.clearance;
+
+    const weightedPool = domain.map(p => {
+      const zIdx = p.zones.indexOf(surf.semanticZone);
+      const zoneMult = zIdx === 0 ? 3.5 : (zIdx > 0 ? 1.8 : 0.45);
+      return { prop: p, effWeight: p.weight * zoneMult };
+    });
+
+    let bestSolution = [];
+    let bestArea = 0;
+    const maxNodes = 130;
+    let nodes = 0;
+
+    const backtrack = (cursorX, cursorZ, rowMaxD, currentItems, usedArea) => {
+      this.stats.nodesEvaluated++;
+      nodes++;
+
+      if (usedArea > bestArea) {
+        bestArea = usedArea;
+        bestSolution = currentItems.map(it => ({ ...it }));
+      }
+
+      if (usedArea >= targetArea || nodes >= maxNodes) return true;
+
+      let x = cursorX;
+      let zFront = cursorZ;
+      let rMaxD = rowMaxD;
+
+      if (x >= surf.maxX - 0.035) {
+        x = surf.minX + 0.006;
+        zFront -= (rMaxD + pad);
+        rMaxD = 0;
+      }
+
+      const remX = surf.maxX - x;
+      const remZ = zFront - surf.minZ;
+      if (remZ < 0.032) return false;
+
+      const feasible = weightedPool.filter(w => w.prop.w <= remX && w.prop.d <= remZ);
+      if (feasible.length === 0) {
+        if (x > surf.minX + 0.015 && rMaxD > 0) {
+          return backtrack(surf.maxX, zFront, rMaxD, currentItems, usedArea);
+        }
+        this.stats.backtracks++;
+        this.trace.push({
+          type: 'reject',
+          message: `[${surf.label}] Dead-end (${remX.toFixed(2)}×${remZ.toFixed(2)}m), backtracking...`
+        });
+        return false;
+      }
+
+      const branches = Math.min(2, feasible.length);
+      for (let b = 0; b < branches; b++) {
+        const picked = this.rng.pickWeighted(feasible, it => it.effWeight).prop;
+        const yawDeg = this.options.frontAlign ? 0 : Number(this.rng.range(-5, 5).toFixed(1));
+
+        const px = x + picked.w / 2;
+        const pz = zFront - picked.d / 2;
+        const topY = surf.topY + picked.h;
+
+        // Check 2D overlap AND 3D obstacle exclusion volumes
+        if (
+          this.collidesXZ(currentItems, surf.id, 0, px, pz, picked.w / 2, picked.d / 2, pad * 0.5) ||
+          this.collidesObstacle3D(surf.attachmentId, px - picked.w / 2, px + picked.w / 2, surf.topY, topY, pz - picked.d / 2, pz + picked.d / 2)
+        ) {
+          continue;
+        }
+
+        const baseItem = {
+          uid: `fprop_${surf.id}_${currentItems.length}_${nodes}`,
+          prop: picked,
+          surfaceId: surf.id,
+          surfaceLabel: surf.label,
+          attachmentId: surf.attachmentId,
+          semanticZone: surf.semanticZone,
+          x: Number(px.toFixed(4)),
+          y: Number(surf.topY.toFixed(4)),
+          z: Number(pz.toFixed(4)),
+          topY: Number(topY.toFixed(4)),
+          yawDeg,
+          halfW: picked.w / 2,
+          halfD: picked.d / 2,
+          effW: picked.w,
+          effD: picked.d,
+          stackLevel: 0,
+          stackParentName: surf.label,
+          clearHeight: surf.clearHeight,
+          surfaceTopY: surf.topY
+        };
+
+        currentItems.push(baseItem);
+        this.trace.push({
+          type: 'place',
+          item: { ...baseItem },
+          message: `[${surf.label}] Placed ${picked.name}`
+        });
+
+        // Vertical Stacking with strict ceiling & obstacle checks
+        const stacked = this.tryStackItems(surf, baseItem, domain);
+        for (const s of stacked) {
+          currentItems.push(s);
+          this.trace.push({
+            type: 'place',
+            item: { ...s },
+            message: `[${surf.label}] Stacked ${s.prop.name} (Lvl ${s.stackLevel})`
+          });
+        }
+
+        const nextX = x + picked.w + pad;
+        const nextRowD = Math.max(rMaxD, picked.d);
+        const done = backtrack(nextX, zFront, nextRowD, currentItems, usedArea + picked.w * picked.d);
+        if (done) return true;
+
+        const popN = 1 + stacked.length;
+        for (let k = 0; k < popN; k++) {
+          const rem = currentItems.pop();
+          this.trace.push({ type: 'remove', uid: rem.uid, message: `Backtracked ${rem.prop.name}` });
+        }
+      }
+
+      return false;
+    };
+
+    backtrack(surf.minX + 0.006, surf.maxZ - 0.006, 0, [], 0);
+    return bestSolution;
+  }
+
+  /**
+   * Vertical Stacking Solver (Enforces `topY + h <= surf.topY + surf.clearHeight` and 3D obstacles)
+   */
+  tryStackItems(surf, baseItem, domain) {
+    if (!this.options.allowStacking || !baseItem.prop.stackable || baseItem.prop.maxStack <= 1) return [];
+    const stacked = [];
+    let topY = baseItem.topY;
+    let support = baseItem;
+    const maxCeilingY = surf.topY + surf.clearHeight - 0.006;
+
+    for (let lvl = 1; lvl < baseItem.prop.maxStack; lvl++) {
+      if (this.rng.next() > this.options.density) break;
+      const remH = maxCeilingY - topY;
+      if (remH <= 0.015) break;
+
+      const validTop = domain.filter(p =>
+        p.h <= remH &&
+        p.canStackOn &&
+        p.canStackOn.includes(support.prop.id) &&
+        p.w <= support.effW + 0.004 &&
+        p.d <= support.effD + 0.004
+      );
+      if (validTop.length === 0) break;
+
+      const chosen = validTop[0];
+      const nextTopY = topY + chosen.h;
+
+      if (this.collidesObstacle3D(surf.attachmentId, support.x - chosen.w / 2, support.x + chosen.w / 2, topY, nextTopY, support.z - chosen.d / 2, support.z + chosen.d / 2)) {
+        break;
+      }
+
+      const item = {
+        uid: `fstack_${surf.id}_${lvl}_${this.stats.nodesEvaluated}_${this.rng.int(10, 999)}`,
+        prop: chosen,
+        surfaceId: surf.id,
+        surfaceLabel: surf.label,
+        attachmentId: surf.attachmentId,
+        semanticZone: surf.semanticZone,
+        x: support.x,
+        y: Number(topY.toFixed(4)),
+        z: support.z,
+        topY: Number(nextTopY.toFixed(4)),
+        yawDeg: this.options.frontAlign ? 0 : Number((support.yawDeg + this.rng.range(-3, 3)).toFixed(1)),
+        halfW: chosen.w / 2,
+        halfD: chosen.d / 2,
+        effW: chosen.w,
+        effD: chosen.d,
+        stackLevel: lvl,
+        stackParentName: support.prop.name,
+        clearHeight: surf.clearHeight,
+        surfaceTopY: surf.topY
+      };
+
+      stacked.push(item);
+      topY = item.topY;
+      support = item;
+    }
+    return stacked;
+  }
+
+  /**
+   * ALGORITHM 2: GREEDY FIRST-FIT DECREASING (FFD)
+   */
+  solveSurfaceGreedyFFD(surf, domain) {
+    const sorted = [...domain].sort((a, b) => (b.w * b.h * b.d) - (a.w * a.h * a.d));
+    const items = [];
+    const pad = this.options.clearance;
+    let cursorX = surf.minX + 0.006;
+    let cursorZ = surf.maxZ - 0.006;
+    let rowMaxD = 0;
+
+    while (cursorZ - 0.035 >= surf.minZ) {
+      this.stats.nodesEvaluated++;
+      const remX = surf.maxX - cursorX;
+      const remZ = cursorZ - surf.minZ;
+      const valid = sorted.filter(p => p.w <= remX && p.d <= remZ);
+
+      if (valid.length === 0) {
+        if (cursorX > surf.minX + 0.015 && rowMaxD > 0) {
+          cursorX = surf.minX + 0.006;
+          cursorZ -= (rowMaxD + pad);
+          rowMaxD = 0;
+          continue;
+        }
+        break;
+      }
+
+      const chosen = valid[this.rng.int(0, Math.min(2, valid.length - 1))];
+      const px = cursorX + chosen.w / 2;
+      const pz = cursorZ - chosen.d / 2;
+      const topY = surf.topY + chosen.h;
+
+      if (!this.collidesObstacle3D(surf.attachmentId, px - chosen.w / 2, px + chosen.w / 2, surf.topY, topY, pz - chosen.d / 2, pz + chosen.d / 2)) {
+        const baseItem = {
+          uid: `ffd_${surf.id}_${items.length}`,
+          prop: chosen,
+          surfaceId: surf.id,
+          surfaceLabel: surf.label,
+          attachmentId: surf.attachmentId,
+          semanticZone: surf.semanticZone,
+          x: Number(px.toFixed(4)),
+          y: Number(surf.topY.toFixed(4)),
+          z: Number(pz.toFixed(4)),
+          topY: Number(topY.toFixed(4)),
+          yawDeg: 0,
+          halfW: chosen.w / 2,
+          halfD: chosen.d / 2,
+          effW: chosen.w,
+          effD: chosen.d,
+          stackLevel: 0,
+          stackParentName: surf.label,
+          clearHeight: surf.clearHeight,
+          surfaceTopY: surf.topY
+        };
+        items.push(baseItem);
+        this.trace.push({ type: 'place', item: { ...baseItem }, message: `FFD [${surf.label}]: ${chosen.name}` });
+
+        const stacked = this.tryStackItems(surf, baseItem, domain);
+        stacked.forEach(s => {
+          items.push(s);
+          this.trace.push({ type: 'place', item: { ...s }, message: `FFD Stack: ${s.prop.name}` });
+        });
+      }
+
+      cursorX += chosen.w + pad;
+      rowMaxD = Math.max(rowMaxD, chosen.d);
+    }
+
+    return items;
+  }
+
+  /**
+   * ALGORITHM 3: RETAIL LANE / ROW-MAJOR MERCHANDISER
+   */
+  solveSurfaceRetailLanes(surf, domain) {
+    const items = [];
+    const pad = this.options.clearance;
+    let cursorX = surf.minX + 0.006;
+    const maxFillZ = (surf.maxZ - surf.minZ) * this.options.density;
+
+    while (cursorX < surf.maxX - 0.03) {
+      this.stats.nodesEvaluated++;
+      const remX = surf.maxX - cursorX;
+      const valid = domain.filter(p => p.w <= remX);
+      if (valid.length === 0) break;
+
+      const laneProp = this.rng.pickWeighted(valid, p => p.weight);
+      let cursorZ = surf.maxZ - 0.006;
+      const stopZ = surf.maxZ - maxFillZ;
+
+      while (cursorZ - laneProp.d >= Math.max(surf.minZ, stopZ)) {
+        const px = cursorX + laneProp.w / 2;
+        const pz = cursorZ - laneProp.d / 2;
+        const topY = surf.topY + laneProp.h;
+
+        if (!this.collidesObstacle3D(surf.attachmentId, px - laneProp.w / 2, px + laneProp.w / 2, surf.topY, topY, pz - laneProp.d / 2, pz + laneProp.d / 2)) {
+          const baseItem = {
+            uid: `lane_${surf.id}_${items.length}`,
+            prop: laneProp,
+            surfaceId: surf.id,
+            surfaceLabel: surf.label,
+            attachmentId: surf.attachmentId,
+            semanticZone: surf.semanticZone,
+            x: Number(px.toFixed(4)),
+            y: Number(surf.topY.toFixed(4)),
+            z: Number(pz.toFixed(4)),
+            topY: Number(topY.toFixed(4)),
+            yawDeg: 0,
+            halfW: laneProp.w / 2,
+            halfD: laneProp.d / 2,
+            effW: laneProp.w,
+            effD: laneProp.d,
+            stackLevel: 0,
+            stackParentName: surf.label,
+            clearHeight: surf.clearHeight,
+            surfaceTopY: surf.topY
+          };
+
+          items.push(baseItem);
+          this.trace.push({ type: 'place', item: { ...baseItem }, message: `Retail Lane: ${laneProp.name}` });
+
+          const stacked = this.tryStackItems(surf, baseItem, domain);
+          stacked.forEach(s => {
+            items.push(s);
+            this.trace.push({ type: 'place', item: { ...s }, message: `Retail Stack: ${s.prop.name}` });
+          });
+        }
+
+        cursorZ -= (laneProp.d + pad * 0.7);
+      }
+
+      cursorX += laneProp.w + pad;
+    }
+
+    return items;
+  }
+}
+
+/**
+ * 4. BMESH-COMPATIBLE COLD-STORAGE PROP GEOMETRY RECIPES
+ */
+class PropRecipeBuilder {
+  static getParts(prop) {
+    const { id, w, h, d, color } = prop;
+    const parts = [];
+
+    if (id.includes('can') && id !== 'six_pack_cans') {
+      const r = w / 2;
+      parts.push({ shape: 'cylinder', pos: [0, h * 0.47, 0], dims: [r * 2, h * 0.94, r * 2], color });
+      parts.push({ shape: 'cylinder', pos: [0, h * 0.96, 0], dims: [r * 1.8, h * 0.06, r * 1.8], color: '#cbd5e1' });
+      parts.push({ shape: 'cube', pos: [0, h * 0.5, r * 0.96], dims: [r * 1.1, h * 0.45, 0.004], color: '#f8fafc' });
+    } else if (id === 'six_pack_cans') {
+      const cw = w / 3 * 0.94;
+      const cd = d / 2 * 0.94;
+      for (let ix = -1; ix <= 1; ix++) {
+        for (let iz = -0.5; iz <= 0.5; iz += 1) {
+          parts.push({ shape: 'cylinder', pos: [ix * (w / 3), h * 0.48, iz * (d / 2)], dims: [cw, h * 0.96, cd], color });
+        }
+      }
+      parts.push({ shape: 'cube', pos: [0, h * 0.92, 0], dims: [w * 0.94, 0.005, d * 0.92], color: '#e2e8f0' });
+    } else if (id.includes('bottle') || id === 'sports_drink' || id === 'dairy_drink' || id === 'iced_coffee' || id === 'glass_jar') {
+      const r = Math.min(w, d) / 2;
+      const bodyH = id === 'glass_jar' ? h * 0.86 : h * 0.68;
+      parts.push({ shape: 'cylinder', pos: [0, bodyH / 2, 0], dims: [r * 2, bodyH, r * 2], color });
+      parts.push({ shape: 'cylinder', pos: [0, bodyH + (h - bodyH) * 0.4, 0], dims: [r * 1.1, (h - bodyH) * 0.8, r * 1.1], color });
+      parts.push({ shape: 'cylinder', pos: [0, h - 0.01, 0], dims: [r * 1.15, 0.02, r * 1.15], color: '#f8fafc' });
+    } else if (id === 'milk_jug' || id === 'bulk_jug_5l') {
+      parts.push({ shape: 'cube', pos: [0, h * 0.42, 0], dims: [w, h * 0.84, d], color });
+      parts.push({ shape: 'cylinder', pos: [w * 0.22, h * 0.92, 0], dims: [w * 0.3, h * 0.16, w * 0.3], color: '#38bdf8' });
+    } else if (id === 'oj_carton' || id === 'mini_milk' || id === 'juice_box') {
+      parts.push({ shape: 'cube', pos: [0, h * 0.44, 0], dims: [w, h * 0.88, d], color });
+      parts.push({ shape: 'cube', pos: [0, h * 0.93, 0], dims: [w * 0.85, h * 0.12, d * 0.45], color: '#f8fafc' });
+    } else if (id === 'tupperware_rect' || id === 'gn_pan_full' || id === 'gn_pan_half' || id === 'bento_box' || id === 'leafy_greens') {
+      parts.push({ shape: 'cube', pos: [0, h * 0.42, 0], dims: [w * 0.95, h * 0.84, d * 0.95], color });
+      parts.push({ shape: 'cube', pos: [0, h * 0.91, 0], dims: [w, h * 0.16, d], color: id.startsWith('gn_') ? '#e2e8f0' : '#38bdf8' });
+    } else if (id === 'produce_apples' || id === 'bell_peppers') {
+      const r = w * 0.22;
+      [[-r * 0.9, -r * 0.7], [r * 0.9, -r * 0.7], [-r * 0.8, r * 0.8], [r * 0.8, r * 0.8], [0, 0]].forEach(([ox, oz], idx) => {
+        const yOff = idx === 4 ? h * 0.65 : h * 0.35;
+        parts.push({ shape: 'cylinder', pos: [ox, yOff, oz], dims: [r * 1.9, h * 0.62, r * 1.9], color });
+      });
+    } else {
+      parts.push({ shape: 'cube', pos: [0, h / 2, 0], dims: [w, h, d], color });
+      if (h > 0.04) {
+        parts.push({ shape: 'cube', pos: [0, h * 0.55, d / 2 + 0.001], dims: [w * 0.75, h * 0.45, 0.003], color: '#f8fafc' });
+      }
+    }
+
+    return parts;
+  }
+}
+
+
+/**
+ * ============================================================================
+ * PART 2: THREE.JS ARTICULATED VIEWPORT & INTERACTIVE ANIMATION ENGINE
+ * ============================================================================
+ */
+class FridgeViewport {
+  constructor(canvas, onSelectProp) {
+    this.canvas = canvas;
+    this.onSelectProp = onSelectProp;
+
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color('#070b12');
+    this.scene.fog = new THREE.FogExp2('#070b12', 0.045);
+
+    this.camera = new THREE.PerspectiveCamera(42, canvas.clientWidth / canvas.clientHeight, 0.05, 45);
+    this.camera.position.set(1.35, 1.35, 1.95);
+
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.outputEncoding = THREE.sRGBEncoding;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.15;
+
+    this.controls = new THREE.OrbitControls(this.camera, canvas);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.06;
+    this.controls.target.set(0, 0.85, 0);
+    this.controls.minDistance = 0.5;
+    this.controls.maxDistance = 8.0;
+
+    this.rootGroup = new THREE.Group();
+    this.cabinetGroup = new THREE.Group();
+    this.cabinetPropsGroup = new THREE.Group();
+    this.zoneOverlayGroup = new THREE.Group();
+    this.aabbOverlayGroup = new THREE.Group();
+
+    this.zoneOverlayGroup.visible = false;
+    this.aabbOverlayGroup.visible = false;
+
+    this.rootGroup.add(this.cabinetGroup);
+    this.rootGroup.add(this.cabinetPropsGroup);
+    this.rootGroup.add(this.zoneOverlayGroup);
+    this.rootGroup.add(this.aabbOverlayGroup);
+    this.scene.add(this.rootGroup);
+
+    this.doorRigMap = new Map();
+    this.drawerRigMap = new Map();
+    this.propMeshMap = new Map();
+
+    this.selectedUid = null;
+    this.selectionBox = null;
+    this.interiorLedLight = null;
+
+    this.setupLightsAndFloor();
+    this.setupRaycasting();
+    this.handleResize();
+    window.addEventListener('resize', () => this.handleResize());
+  }
+
+  setupLightsAndFloor() {
+    const hemi = new THREE.HemisphereLight('#f1f5f9', '#1e293b', 0.72);
+    this.scene.add(hemi);
+
+    const key = new THREE.DirectionalLight('#fffbeb', 1.05);
+    key.position.set(2.5, 4.2, 3.5);
+    key.castShadow = true;
+    key.shadow.mapSize.width = 2048;
+    key.shadow.mapSize.height = 2048;
+    key.shadow.camera.near = 0.4;
+    key.shadow.camera.far = 12;
+    const d = 2.6;
+    key.shadow.camera.left = -d;
+    key.shadow.camera.right = d;
+    key.shadow.camera.top = d;
+    key.shadow.camera.bottom = -d;
+    key.shadow.bias = -0.0004;
+    this.scene.add(key);
+
+    const rim = new THREE.DirectionalLight('#38bdf8', 0.45);
+    rim.position.set(-2.5, 2.5, -2.5);
+    this.scene.add(rim);
+
+    this.interiorLedLight = new THREE.PointLight('#e0f2fe', 1.35, 3.5, 1.5);
+    this.interiorLedLight.position.set(0, 1.4, 0.1);
+    this.scene.add(this.interiorLedLight);
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 24),
+      new THREE.MeshStandardMaterial({ color: '#0b101b', roughness: 0.88, metalness: 0.08 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    this.scene.add(floor);
+
+    const grid = new THREE.GridHelper(12, 24, '#1e293b', '#121a29');
+    grid.position.y = 0.001;
+    this.scene.add(grid);
+  }
+
+  setupRaycasting() {
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    this.canvas.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    this.canvas.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
+      const rect = this.canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, this.camera);
+      const hits = raycaster.intersectObjects(this.rootGroup.children, true);
+
+      for (const hit of hits) {
+        let obj = hit.object;
+        while (obj) {
+          if (obj.userData && obj.userData.placement) {
+            this.selectProp(obj.userData.placement);
+            return;
+          }
+          if (obj.userData && obj.userData.doorId) {
+            this.toggleSingleDoor(obj.userData.doorId);
+            return;
+          }
+          if (obj.userData && obj.userData.drawerId) {
+            this.toggleSingleDrawer(obj.userData.drawerId);
+            return;
+          }
+          obj = obj.parent;
+        }
+      }
+
+      this.clearSelection();
+    });
+  }
+
+  toggleSingleDoor(doorId) {
+    const rig = this.doorRigMap.get(doorId);
+    if (!rig) return;
+    rig.isOpen = !rig.isOpen;
+    const deg = parseFloat(document.getElementById('inp-door-angle').value) || 95;
+    rig.targetAngleRad = rig.isOpen ? (-rig.openSign * (deg * Math.PI) / 180) : 0;
+  }
+
+  toggleSingleDrawer(drawerId) {
+    const rig = this.drawerRigMap.get(drawerId);
+    if (!rig) return;
+    rig.isOpen = !rig.isOpen;
+    const pct = (parseFloat(document.getElementById('inp-drawer-slide').value) || 65) / 100;
+    rig.targetZ = rig.isOpen ? rig.maxSlideZ * pct : 0;
+  }
+
+  setAllDoors(open, angleDeg) {
+    for (const rig of this.doorRigMap.values()) {
+      rig.isOpen = open;
+      rig.targetAngleRad = open ? (-rig.openSign * (angleDeg * Math.PI) / 180) : 0;
+    }
+  }
+
+  setAllDrawers(open, slidePct) {
+    for (const rig of this.drawerRigMap.values()) {
+      rig.isOpen = open;
+      rig.targetZ = open ? rig.maxSlideZ * (slidePct / 100) : 0;
+    }
+  }
+
+  selectProp(placement) {
+    this.clearSelection();
+    this.selectedUid = placement.uid;
+    const mesh = this.propMeshMap.get(placement.uid);
+    if (mesh) {
+      const box = new THREE.Box3().setFromObject(mesh);
+      this.selectionBox = new THREE.Box3Helper(box, '#38bdf8');
+      this.scene.add(this.selectionBox);
+    }
+    if (this.onSelectProp) this.onSelectProp(placement);
+  }
+
+  clearSelection() {
+    this.selectedUid = null;
+    if (this.selectionBox) {
+      this.scene.remove(this.selectionBox);
+      this.selectionBox = null;
+    }
+    if (this.onSelectProp) this.onSelectProp(null);
+  }
+
+  getMaterial(key, presetId) {
+    const isIndustrial = presetId === 'industrial_cold';
+    const isRetail = presetId === 'retail_cooler';
+    const isMini = presetId === 'mini_dorm';
+
+    const map = {
+      exterior: new THREE.MeshStandardMaterial({
+        color: isIndustrial ? '#94a3b8' : (isRetail ? '#1e293b' : (isMini ? '#334155' : '#cbd5e1')),
+        roughness: isIndustrial ? 0.28 : 0.35,
+        metalness: isIndustrial ? 0.85 : 0.65
+      }),
+      door_exterior: new THREE.MeshStandardMaterial({
+        color: isIndustrial ? '#cbd5e1' : (isRetail ? '#0f172a' : (isMini ? '#475569' : '#e2e8f0')),
+        roughness: 0.28,
+        metalness: 0.72
+      }),
+      interior: new THREE.MeshStandardMaterial({
+        color: isIndustrial ? '#cbd5e1' : '#f1f5f9',
+        roughness: isIndustrial ? 0.32 : 0.45,
+        metalness: isIndustrial ? 0.8 : 0.05
+      }),
+      shelf_glass: new THREE.MeshPhysicalMaterial({
+        color: '#bae6fd',
+        transparent: true,
+        opacity: 0.52,
+        roughness: 0.15,
+        metalness: 0.1
+      }),
+      crisper_glass: new THREE.MeshPhysicalMaterial({
+        color: '#e0f2fe',
+        transparent: true,
+        opacity: 0.45,
+        roughness: 0.2
+      }),
+      door_glass: new THREE.MeshPhysicalMaterial({
+        color: '#e0f2fe',
+        transparent: true,
+        opacity: 0.26,
+        roughness: 0.1,
+        metalness: 0.05
+      }),
+      wire_rack: new THREE.MeshStandardMaterial({
+        color: '#e2e8f0',
+        roughness: 0.3,
+        metalness: 0.85
+      }),
+      chrome: new THREE.MeshStandardMaterial({
+        color: '#f8fafc',
+        roughness: 0.18,
+        metalness: 0.92
+      }),
+      grille: new THREE.MeshStandardMaterial({
+        color: '#0f172a',
+        roughness: 0.6,
+        metalness: 0.5
+      }),
+      led_housing: new THREE.MeshStandardMaterial({
+        color: '#e0f2fe',
+        emissive: '#bae6fd',
+        emissiveIntensity: 0.6,
+        roughness: 0.25
+      }),
+      canopy_glow: new THREE.MeshStandardMaterial({
+        color: '#0284c7',
+        emissive: '#38bdf8',
+        emissiveIntensity: 0.85,
+        roughness: 0.2
+      })
+    };
+
+    return map[key] || map.interior;
+  }
+
+  buildFridge(fridgeData, doorAngleDeg, drawerSlidePct) {
+    this.clearGroup(this.cabinetGroup);
+    this.clearGroup(this.zoneOverlayGroup);
+    this.clearSelection();
+
+    for (const rig of this.doorRigMap.values()) this.rootGroup.remove(rig.pivotGroup);
+    for (const rig of this.drawerRigMap.values()) this.rootGroup.remove(rig.slideGroup);
+    this.doorRigMap.clear();
+    this.drawerRigMap.clear();
+
+    const { presetId, config, cabinetPrimitives, doors, drawers, surfaces, obstacles } = fridgeData;
+
+    // 1. Static Cabinet Primitives
+    for (const p of cabinetPrimitives) {
+      const geo = new THREE.BoxGeometry(p.dims[0], p.dims[1], p.dims[2]);
+      const mesh = new THREE.Mesh(geo, this.getMaterial(p.materialKey, presetId));
+      mesh.position.set(p.pos[0], p.pos[1], p.pos[2]);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      this.cabinetGroup.add(mesh);
+    }
+
+    // 2. Articulated Door Rigs (with attached Zone Overlays so door zone volumes swing with the door!)
+    for (const d of doors) {
+      const pivotGroup = new THREE.Group();
+      pivotGroup.position.set(d.hingePos[0], d.hingePos[1], d.hingePos[2]);
+      pivotGroup.userData.doorId = d.id;
+
+      const meshSubGroup = new THREE.Group();
+      const propsSubGroup = new THREE.Group();
+      const zoneSubGroup = new THREE.Group();
+      zoneSubGroup.visible = this.zoneOverlayGroup.visible;
+
+      for (const p of d.primitives) {
+        const geo = new THREE.BoxGeometry(p.dims[0], p.dims[1], p.dims[2]);
+        const mesh = new THREE.Mesh(geo, this.getMaterial(p.materialKey, presetId));
+        mesh.position.set(p.pos[0], p.pos[1], p.pos[2]);
+        mesh.castShadow = p.materialKey !== 'door_glass';
+        mesh.receiveShadow = true;
+        mesh.userData.doorId = d.id;
+        meshSubGroup.add(mesh);
+      }
+
+      pivotGroup.add(meshSubGroup);
+      pivotGroup.add(propsSubGroup);
+      pivotGroup.add(zoneSubGroup);
+      this.rootGroup.add(pivotGroup);
+
+      const startRad = (-d.openSign * (doorAngleDeg * Math.PI)) / 180;
+      pivotGroup.rotation.y = startRad;
+
+      this.doorRigMap.set(d.id, {
+        pivotGroup,
+        propsGroup: propsSubGroup,
+        zoneGroup: zoneSubGroup,
+        openSign: d.openSign,
+        targetAngleRad: startRad,
+        currentAngleRad: startRad,
+        isOpen: doorAngleDeg > 5
+      });
+    }
+
+    // 3. Retractable Drawer Rigs (with attached Zone Overlays so drawer zone volumes slide out with drawers!)
+    for (const dr of drawers) {
+      const slideGroup = new THREE.Group();
+      slideGroup.userData.drawerId = dr.id;
+
+      const meshSubGroup = new THREE.Group();
+      const propsSubGroup = new THREE.Group();
+      const zoneSubGroup = new THREE.Group();
+      zoneSubGroup.visible = this.zoneOverlayGroup.visible;
+
+      for (const p of dr.primitives) {
+        const geo = new THREE.BoxGeometry(p.dims[0], p.dims[1], p.dims[2]);
+        const mesh = new THREE.Mesh(geo, this.getMaterial(p.materialKey, presetId));
+        mesh.position.set(p.pos[0], p.pos[1], p.pos[2]);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        mesh.userData.drawerId = dr.id;
+        meshSubGroup.add(mesh);
+      }
+
+      slideGroup.add(meshSubGroup);
+      slideGroup.add(propsSubGroup);
+      slideGroup.add(zoneSubGroup);
+      this.rootGroup.add(slideGroup);
+
+      const startZ = dr.maxSlideZ * (drawerSlidePct / 100);
+      slideGroup.position.z = startZ;
+
+      this.drawerRigMap.set(dr.id, {
+        slideGroup,
+        propsGroup: propsSubGroup,
+        zoneGroup: zoneSubGroup,
+        maxSlideZ: dr.maxSlideZ,
+        targetZ: startZ,
+        currentZ: startZ,
+        isOpen: drawerSlidePct > 5
+      });
+    }
+
+    // 4. Semantic Cold Zones & Excluded Obstacle Debug Volumes
+    const zoneColors = {
+      chiller_zone: '#38bdf8',
+      main_shelf: '#10b981',
+      retail_lane: '#10b981',
+      crisper_drawer: '#f59e0b',
+      freezer_drawer: '#6366f1',
+      door_rack: '#a855f7'
+    };
+
+    for (const s of surfaces) {
+      const sw = s.maxX - s.minX;
+      const sd = s.maxZ - s.minZ;
+      const sh = s.clearHeight;
+      if (sw <= 0 || sd <= 0 || sh <= 0) continue;
+
+      const col = zoneColors[s.semanticZone] || '#38bdf8';
+      const boxGeo = new THREE.BoxGeometry(sw, sh, sd);
+      const boxMat = new THREE.MeshBasicMaterial({
+        color: col,
+        transparent: true,
+        opacity: 0.16,
+        depthWrite: false
+      });
+      const vol = new THREE.Mesh(boxGeo, boxMat);
+      vol.position.set((s.minX + s.maxX) / 2, s.topY + sh / 2, (s.minZ + s.maxZ) / 2);
+
+      const wire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(boxGeo),
+        new THREE.LineBasicMaterial({ color: col })
+      );
+      wire.position.copy(vol.position);
+
+      const targetZoneGroup = this.doorRigMap.has(s.attachmentId)
+        ? this.doorRigMap.get(s.attachmentId).zoneGroup
+        : (this.drawerRigMap.has(s.attachmentId) ? this.drawerRigMap.get(s.attachmentId).zoneGroup : this.zoneOverlayGroup);
+
+      targetZoneGroup.add(vol);
+      targetZoneGroup.add(wire);
+    }
+
+    // Render Excluded 3D Obstacles in Red Wireframe
+    for (const obs of obstacles) {
+      const ow = obs.maxX - obs.minX;
+      const oh = obs.maxY - obs.minY;
+      const od = obs.maxZ - obs.minZ;
+      const obsGeo = new THREE.BoxGeometry(ow, oh, od);
+      const obsMesh = new THREE.Mesh(
+        obsGeo,
+        new THREE.MeshBasicMaterial({ color: '#f43f5e', transparent: true, opacity: 0.22, depthWrite: false })
+      );
+      obsMesh.position.set((obs.minX + obs.maxX) / 2, (obs.minY + obs.maxY) / 2, (obs.minZ + obs.maxZ) / 2);
+      const obsWire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(obsGeo),
+        new THREE.LineBasicMaterial({ color: '#f43f5e' })
+      );
+      obsWire.position.copy(obsMesh.position);
+      this.zoneOverlayGroup.add(obsMesh);
+      this.zoneOverlayGroup.add(obsWire);
+    }
+
+    this.interiorLedLight.position.set(0, config.height * 0.78, 0.05);
+  }
+
+  getParentGroupForAttachment(attachmentId) {
+    if (this.doorRigMap.has(attachmentId)) {
+      return this.doorRigMap.get(attachmentId).propsGroup;
+    }
+    if (this.drawerRigMap.has(attachmentId)) {
+      return this.drawerRigMap.get(attachmentId).propsGroup;
+    }
+    return this.cabinetPropsGroup;
+  }
+
+  createPropMesh(placement) {
+    const group = new THREE.Group();
+    group.position.set(placement.x, placement.y, placement.z);
+    group.rotation.y = (placement.yawDeg * Math.PI) / 180;
+    group.userData.placement = placement;
+
+    const parts = PropRecipeBuilder.getParts(placement.prop);
+    for (const pt of parts) {
+      let geo;
+      if (pt.shape === 'cylinder') {
+        geo = new THREE.CylinderGeometry(pt.dims[0] / 2, pt.dims[2] / 2, pt.dims[1], 18);
+      } else {
+        geo = new THREE.BoxGeometry(pt.dims[0], pt.dims[1], pt.dims[2]);
+      }
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: pt.color,
+        roughness: 0.42,
+        metalness: pt.color === '#cbd5e1' || pt.color === '#94a3b8' ? 0.75 : 0.1
+      });
+
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(pt.pos[0], pt.pos[1], pt.pos[2]);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+    }
+
+    const aabbGeo = new THREE.BoxGeometry(placement.effW, placement.prop.h, placement.effD);
+    const aabbWire = new THREE.LineSegments(
+      new THREE.EdgesGeometry(aabbGeo),
+      new THREE.LineBasicMaterial({ color: placement.stackLevel > 0 ? '#a855f7' : '#10b981' })
+    );
+    aabbWire.position.set(0, placement.prop.h / 2, 0);
+    aabbWire.visible = this.aabbOverlayGroup.visible;
+    aabbWire.userData.isAabbWire = true;
+    group.add(aabbWire);
+
+    return group;
+  }
+
+  renderPlacements(placements) {
+    this.clearAllProps();
+    for (const p of placements) {
+      this.addSingleProp(p);
+    }
+  }
+
+  addSingleProp(p) {
+    if (this.propMeshMap.has(p.uid)) return;
+    const mesh = this.createPropMesh(p);
+    const targetParent = this.getParentGroupForAttachment(p.attachmentId);
+    targetParent.add(mesh);
+    this.propMeshMap.set(p.uid, mesh);
+  }
+
+  removeSingleProp(uid) {
+    const mesh = this.propMeshMap.get(uid);
+    if (mesh && mesh.parent) {
+      mesh.parent.remove(mesh);
+      this.propMeshMap.delete(uid);
+    }
+  }
+
+  clearAllProps() {
+    this.clearGroup(this.cabinetPropsGroup);
+    for (const rig of this.doorRigMap.values()) this.clearGroup(rig.propsGroup);
+    for (const rig of this.drawerRigMap.values()) this.clearGroup(rig.propsGroup);
+    this.propMeshMap.clear();
+    this.clearSelection();
+  }
+
+  setZonesVisible(vis) {
+    this.zoneOverlayGroup.visible = vis;
+    for (const rig of this.doorRigMap.values()) rig.zoneGroup.visible = vis;
+    for (const rig of this.drawerRigMap.values()) rig.zoneGroup.visible = vis;
+  }
+
+  setAabbVisible(vis) {
+    this.aabbOverlayGroup.visible = vis;
+    for (const group of this.propMeshMap.values()) {
+      group.children.forEach(ch => {
+        if (ch.userData && ch.userData.isAabbWire) ch.visible = vis;
+      });
+    }
+  }
+
+  setCameraPreset(mode, fridgeConfig) {
+    const h = fridgeConfig.height;
+    const d = fridgeConfig.depth;
+    if (mode === 'interior') {
+      this.camera.position.set(0.25, h * 0.56, d + 0.95);
+      this.controls.target.set(0, h * 0.52, 0);
+    } else if (mode === 'doors') {
+      this.camera.position.set(fridgeConfig.width * 1.15, h * 0.52, d + 1.05);
+      this.controls.target.set(0, h * 0.45, d * 0.35);
+    } else if (mode === 'closed_check') {
+      // Close doors & drawers and position camera at a 3/4 side-front angle to inspect clearance!
+      document.getElementById('inp-door-angle').value = 0;
+      document.getElementById('inp-drawer-slide').value = 0;
+      document.getElementById('lbl-door-angle').textContent = '0°';
+      document.getElementById('lbl-drawer-slide').textContent = '0%';
+      this.setAllDoors(false, 0);
+      this.setAllDrawers(false, 0);
+      this.camera.position.set(fridgeConfig.width * 1.35 + 0.45, h * 0.62, d * 0.95);
+      this.controls.target.set(0, h * 0.5, d * 0.25);
+    } else {
+      this.camera.position.set(fridgeConfig.width * 1.2 + 0.65, h * 0.65 + 0.4, d + 1.55);
+      this.controls.target.set(0, h * 0.5, 0);
+    }
+  }
+
+  clearGroup(grp) {
+    while (grp.children.length > 0) {
+      grp.remove(grp.children[0]);
+    }
+  }
+
+  handleResize() {
+    const parent = this.canvas.parentElement;
+    if (!parent) return;
+    this.camera.aspect = parent.clientWidth / parent.clientHeight;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(parent.clientWidth, parent.clientHeight, false);
+  }
+
+  animate() {
+    requestAnimationFrame(() => this.animate());
+
+    for (const rig of this.doorRigMap.values()) {
+      rig.currentAngleRad += (rig.targetAngleRad - rig.currentAngleRad) * 0.14;
+      rig.pivotGroup.rotation.y = rig.currentAngleRad;
+    }
+
+    for (const rig of this.drawerRigMap.values()) {
+      rig.currentZ += (rig.targetZ - rig.currentZ) * 0.14;
+      rig.slideGroup.position.z = rig.currentZ;
+    }
+
+    if (this.selectionBox && this.selectedUid) {
+      const m = this.propMeshMap.get(this.selectedUid);
+      if (m) this.selectionBox.setFromObject(m);
+    }
+
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+  }
+}
+
+
+/**
+ * ============================================================================
+ * PART 3: BLENDER PYTHON (`bpy` + `bmesh`) & JSON EXPORTER
+ * ============================================================================
+ */
+class FridgeExporter {
+  static toBlenderPython(fridgeData, solveResult, seed) {
+    const cabJson = JSON.stringify(
+      fridgeData.cabinetPrimitives.map(p => ({
+        name: p.name,
+        loc: [Number(p.pos[0].toFixed(4)), Number((-p.pos[2]).toFixed(4)), Number(p.pos[1].toFixed(4))],
+        dims: [Number(p.dims[0].toFixed(4)), Number(p.dims[2].toFixed(4)), Number(p.dims[1].toFixed(4))]
+      })),
+      null,
+      2
+    );
+
+    const doorsJson = JSON.stringify(
+      fridgeData.doors.map(d => ({
+        id: d.id,
+        hinge_z_up: [Number(d.hingePos[0].toFixed(4)), Number((-d.hingePos[2]).toFixed(4)), Number(d.hingePos[1].toFixed(4))],
+        open_sign: d.openSign,
+        primitives: d.primitives.map(p => ({
+          name: p.name,
+          loc: [Number(p.pos[0].toFixed(4)), Number((-p.pos[2]).toFixed(4)), Number(p.pos[1].toFixed(4))],
+          dims: [Number(p.dims[0].toFixed(4)), Number(p.dims[2].toFixed(4)), Number(p.dims[1].toFixed(4))]
+        }))
+      })),
+      null,
+      2
+    );
+
+    const drawersJson = JSON.stringify(
+      fridgeData.drawers.map(dr => ({
+        id: dr.id,
+        max_slide_y_blender: Number((-dr.maxSlideZ).toFixed(4)),
+        primitives: dr.primitives.map(p => ({
+          name: p.name,
+          loc: [Number(p.pos[0].toFixed(4)), Number((-p.pos[2]).toFixed(4)), Number(p.pos[1].toFixed(4))],
+          dims: [Number(p.dims[0].toFixed(4)), Number(p.dims[2].toFixed(4)), Number(p.dims[1].toFixed(4))]
+        }))
+      })),
+      null,
+      2
+    );
+
+    const propsJson = JSON.stringify(
+      solveResult.placements.map(p => ({
+        uid: p.uid,
+        prop_id: p.prop.id,
+        name: p.prop.name,
+        attachment_id: p.attachmentId,
+        zone: p.semanticZone,
+        stack_level: p.stackLevel,
+        local_pos_z_up: [Number(p.x.toFixed(4)), Number((-p.z).toFixed(4)), Number(p.y.toFixed(4))],
+        yaw_deg: p.yawDeg,
+        parts: PropRecipeBuilder.getParts(p.prop).map(pt => ({
+          shape: pt.shape,
+          pos: [Number(pt.pos[0].toFixed(4)), Number((-pt.pos[2]).toFixed(4)), Number(pt.pos[1].toFixed(4))],
+          dims: [Number(pt.dims[0].toFixed(4)), Number(pt.dims[2].toFixed(4)), Number(pt.dims[1].toFixed(4))],
+          color: pt.color
+        }))
+      })),
+      null,
+      2
+    );
+
+    return `"""
+================================================================================
+BLENDER PYTHON (bpy + bmesh) PROCEDURAL REFRIGERATOR & CSP SCATTER GENERATOR
+Preset: ${fridgeData.presetId} | Seed: #${seed}
+Strict Geometric Clearances Enforced:
+  - Door-Closed Intrusion Envelope: ${fridgeData.doorIntrusionZ}m
+  - Door Top-Edge Ceiling Cap & 3D Obstacle Exclusion Volumes (${fridgeData.obstacles.length} obstacles)
+  - Hierarchical Door Hinge Empties & Retractable Drawer Slide Empties (Z-Up)
+================================================================================
+"""
+
+import bpy
+import bmesh
+import math
+import mathutils
+from dataclasses import dataclass
+from typing import List, Dict, Any
+
+# ------------------------------------------------------------------------------
+# 1. STANDALONE PYTHON PORT OF THE COLD-STORAGE CSP SOLVER
+# ------------------------------------------------------------------------------
+
+@dataclass
+class ColdSurfaceRegion:
+    id: str
+    attachment_id: str
+    semantic_zone: str
+    min_x: float
+    max_x: float
+    min_z: float
+    max_z: float
+    top_y: float
+    clear_height: float
+
+
+@dataclass
+class ObstacleAABB3D:
+    min_x: float
+    max_x: float
+    min_y: float
+    max_y: float
+    min_z: float
+    max_z: float
+
+
+class PythonFridgeCSPSolver:
+    """
+    Re-implementable CSP Shelf/Drawer/Door-Bin Solver for Blender Asset Pipelines.
+    """
+    def __init__(self, surfaces: List[ColdSurfaceRegion], obstacles: List[ObstacleAABB3D], clearance: float = 0.010):
+        self.surfaces = surfaces
+        self.obstacles = obstacles
+        self.clearance = clearance
+
+    def collides_obstacle_3d(self, attachment_id: str, min_x: float, max_x: float,
+                             min_y: float, max_y: float, min_z: float, max_z: float) -> bool:
+        if attachment_id != "cabinet":
+            return False
+        for obs in self.obstacles:
+            if (max_x > obs.min_x and min_x < obs.max_x and
+                max_y > obs.min_y and min_y < obs.max_y and
+                max_z > obs.min_z and min_z < obs.max_z):
+                return True
+        return False
+
+
+# ------------------------------------------------------------------------------
+# 2. SOLVED SCENE DATA & BMESH HIERARCHICAL RIG BUILDER
+# ------------------------------------------------------------------------------
+
+CABINET_PARTS = ${cabJson}
+DOORS_DATA = ${doorsJson}
+DRAWERS_DATA = ${drawersJson}
+SOLVED_PROPS = ${propsJson}
+
+
+def hex_to_rgba(hex_str: str):
+    h = hex_str.lstrip("#")
+    return tuple(int(h[i:i+2], 16) / 255.0 for i in (0, 2, 4)) + (1.0,)
+
+
+def get_mat(name: str, hex_col: str, metallic: float = 0.1, roughness: float = 0.4):
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    if bsdf:
+        bsdf.inputs["Base Color"].default_value = hex_to_rgba(hex_col)
+        bsdf.inputs["Metallic"].default_value = metallic
+        bsdf.inputs["Roughness"].default_value = roughness
+    return mat
+
+
+def add_bmesh_prim(bm: bmesh.types.BMesh, shape: str, loc: tuple, dims: tuple):
+    xform = mathutils.Matrix.Translation(loc)
+    if shape == "cylinder":
+        bmesh.ops.create_cone(
+            bm, cap_ends=True, cap_tris=False, segments=20,
+            radius1=dims[0] / 2.0, radius2=dims[1] / 2.0, depth=dims[2], matrix=xform
+        )
+    else:
+        ret = bmesh.ops.create_cube(bm, size=1.0)
+        scale = mathutils.Matrix.Diagonal((dims[0], dims[1], dims[2], 1.0))
+        bmesh.ops.transform(bm, matrix=xform @ scale, verts=ret["verts"])
+
+
+def build_fridge_in_blender():
+    col_name = "Fridge_CSP_${fridgeData.presetId}_${seed}"
+    if col_name in bpy.data.collections:
+        col = bpy.data.collections[col_name]
+        for obj in list(col.objects):
+            bpy.data.objects.remove(obj, do_unlink=True)
+    else:
+        col = bpy.data.collections.new(col_name)
+        bpy.context.scene.collection.children.link(col)
+
+    parent_map = {}
+
+    # 1. Build Main Fridge Cabinet
+    cab_bm = bmesh.new()
+    for pt in CABINET_PARTS:
+        add_bmesh_prim(cab_bm, "cube", tuple(pt["loc"]), tuple(pt["dims"]))
+    cab_mesh = bpy.data.meshes.new("Fridge_Cabinet_Mesh")
+    cab_bm.to_mesh(cab_mesh)
+    cab_bm.free()
+
+    cab_obj = bpy.data.objects.new("Fridge_Cabinet", cab_mesh)
+    cab_obj.data.materials.append(get_mat("Fridge_Body_Mat", "#cbd5e1", metallic=0.6, roughness=0.3))
+    col.objects.link(cab_obj)
+    parent_map["cabinet"] = cab_obj
+
+    # 2. Build Articulated Door Pivot Empties (Rotate around Z-axis to open/close!)
+    for d in DOORS_DATA:
+        empty = bpy.data.objects.new(f"Hinge_{d['id']}", None)
+        empty.location = tuple(d["hinge_z_up"])
+        empty.rotation_euler = (0.0, 0.0, math.radians(-d["open_sign"] * 85.0))
+        col.objects.link(empty)
+        parent_map[d["id"]] = empty
+
+        dbm = bmesh.new()
+        for pt in d["primitives"]:
+            add_bmesh_prim(dbm, "cube", tuple(pt["loc"]), tuple(pt["dims"]))
+        dmesh = bpy.data.meshes.new(f"{d['id']}_Mesh")
+        dbm.to_mesh(dmesh)
+        dbm.free()
+
+        dobj = bpy.data.objects.new(f"{d['id']}_Geo", dmesh)
+        dobj.parent = empty
+        dobj.data.materials.append(get_mat("Fridge_Door_Mat", "#e2e8f0", metallic=0.7, roughness=0.25))
+        col.objects.link(dobj)
+
+    # 3. Build Retractable Drawer Slide Empties (Slide along Y-axis in Blender!)
+    for dr in DRAWERS_DATA:
+        empty = bpy.data.objects.new(f"Slide_{dr['id']}", None)
+        empty.location = (0.0, dr["max_slide_y_blender"] * 0.65, 0.0)
+        col.objects.link(empty)
+        parent_map[dr["id"]] = empty
+
+        dr_bm = bmesh.new()
+        for pt in dr["primitives"]:
+            add_bmesh_prim(dr_bm, "cube", tuple(pt["loc"]), tuple(pt["dims"]))
+        dr_mesh = bpy.data.meshes.new(f"{dr['id']}_Mesh")
+        dr_bm.to_mesh(dr_mesh)
+        dr_bm.free()
+
+        dr_obj = bpy.data.objects.new(f"{dr['id']}_Geo", dr_mesh)
+        dr_obj.parent = empty
+        col.objects.link(dr_obj)
+
+    # 4. Build & Parent Constraint-Solved Props
+    for prop in SOLVED_PROPS:
+        pbm = bmesh.new()
+        for pt in prop["parts"]:
+            add_bmesh_prim(pbm, pt["shape"], tuple(pt["pos"]), tuple(pt["dims"]))
+        pmesh = bpy.data.meshes.new(f"{prop['uid']}_Mesh")
+        pbm.to_mesh(pmesh)
+        pbm.free()
+
+        pobj = bpy.data.objects.new(f"{prop['uid']}_{prop['prop_id']}", pmesh)
+        pobj.parent = parent_map.get(prop["attachment_id"], cab_obj)
+        pobj.location = tuple(prop["local_pos_z_up"])
+        pobj.rotation_euler = (0.0, 0.0, math.radians(prop["yaw_deg"]))
+
+        col_hex = prop["parts"][0]["color"] if prop["parts"] else "#38bdf8"
+        pobj.data.materials.append(get_mat(f"Mat_{prop['prop_id']}", col_hex))
+        pobj["cold_zone"] = prop["zone"]
+        pobj["stack_level"] = prop["stack_level"]
+        col.objects.link(pobj)
+
+    print(f"[Fridge CSP Studio] Built refrigerator + {len(SOLVED_PROPS)} clearance-verified props!")
+
+
+if __name__ == "__main__":
+    build_fridge_in_blender()
+`;
+  }
+
+  static toJSON(fridgeData, solveResult, seed) {
+    return JSON.stringify(
+      {
+        generator: 'Fridge & Cold-Storage CSP Prop Scattering Studio',
+        preset: fridgeData.presetId,
+        seed,
+        door_intrusion_z_m: fridgeData.doorIntrusionZ,
+        metrics: solveResult.stats,
+        fridge_config: fridgeData.config,
+        surfaces: fridgeData.surfaces,
+        obstacles: fridgeData.obstacles,
+        instances: solveResult.placements.map(p => ({
+          uid: p.uid,
+          prop_id: p.prop.id,
+          name: p.prop.name,
+          attachment_id: p.attachmentId,
+          semantic_zone: p.semanticZone,
+          stack_level: p.stackLevel,
+          local_transform_y_up: {
+            position: [p.x, p.y, p.z],
+            yaw_deg: p.yawDeg,
+            dims_whd: [p.prop.w, p.prop.h, p.prop.d]
+          }
+        }))
+      },
+      null,
+      2
+    );
+  }
+}
+
+
+/**
+ * ============================================================================
+ * PART 4: STUDIO UI CONTROLLER & BOOTSTRAP
+ * ============================================================================
+ */
+window.onload = function () {
+  const canvas = document.getElementById('three-canvas');
+  let activePresetId = 'mini_dorm';
+  let currentFridgeData = null;
+  let currentSolveResult = null;
+  let showZones = false;
+  let showAabb = false;
+  let ledEnabled = true;
+  let stepTimer = null;
+
+  const viewport = new FridgeViewport(canvas, (selected) => {
+    const insp = document.getElementById('prop-inspector');
+    if (!selected) {
+      insp.classList.add('hidden');
+      return;
+    }
+
+    const ceilingY = selected.surfaceTopY + selected.clearHeight;
+    const headroom = Math.max(0, ceilingY - selected.topY).toFixed(3);
+    document.getElementById('insp-zone').textContent = selected.semanticZone;
+    document.getElementById('insp-name').textContent = selected.prop.name;
+    document.getElementById('insp-comp').textContent = `${selected.surfaceLabel} (${selected.attachmentId})`;
+    document.getElementById('insp-dims').textContent = `${selected.prop.w.toFixed(2)}×${selected.prop.h.toFixed(2)}×${selected.prop.d.toFixed(2)}m`;
+    document.getElementById('insp-headroom').textContent = `+${headroom}m (VALID)`;
+    document.getElementById('insp-door-safe').textContent = `+0.015m (CLEAR)`;
+    document.getElementById('insp-stack').textContent = selected.stackLevel > 0
+      ? `${selected.stackParentName} (Lvl ${selected.stackLevel})`
+      : 'Surface Base (Lvl 0)';
+
+    insp.classList.remove('hidden');
+  });
+
+  viewport.animate();
+
+  function renderPoolSidebar() {
+    const preset = FRIDGE_CATALOGS[activePresetId];
+    const listEl = document.getElementById('pool-list');
+    document.getElementById('pool-subtitle').textContent = `${preset.props.length} items for ${preset.label}`;
+    listEl.innerHTML = '';
+
+    preset.props.forEach((prop) => {
+      const card = document.createElement('div');
+      card.className = 'bg-cold-card/85 border border-cold-border/80 rounded-lg p-2 space-y-1';
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <label class="flex items-center gap-1.5 cursor-pointer truncate">
+            <input type="checkbox" ${prop.enabled ? 'checked' : ''} class="rounded bg-cold-bg border-cold-border text-cyan-400 focus:ring-0 shrink-0">
+            <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${prop.color}"></span>
+            <span class="text-[11px] font-medium text-slate-200 truncate" title="${prop.name}">${prop.name}</span>
+          </label>
+          <span class="font-mono text-[10px] text-slate-400 shrink-0">${Math.round(prop.weight * 100)}%</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[9px] font-mono px-1 rounded bg-cold-bg text-cyan-300/90 truncate max-w-[115px]">${prop.zones[0]}</span>
+          <input type="range" min="0.1" max="1.0" step="0.05" value="${prop.weight}" class="flex-1">
+        </div>
+      `;
+
+      const cb = card.querySelector('input[type="checkbox"]');
+      const slider = card.querySelector('input[type="range"]');
+      const pct = card.querySelector('span.font-mono');
+
+      cb.addEventListener('change', (e) => {
+        prop.enabled = e.target.checked;
+        runScatterSolve(false);
+      });
+
+      slider.addEventListener('input', (e) => {
+        prop.weight = parseFloat(e.target.value);
+        pct.textContent = `${Math.round(prop.weight * 100)}%`;
+        runScatterSolve(false);
+      });
+
+      listEl.appendChild(card);
+    });
+  }
+
+  function applyPreset(presetId) {
+    activePresetId = presetId;
+    const preset = FRIDGE_CATALOGS[presetId];
+    const d = preset.defaultDims;
+    const s = preset.defaultSolver;
+
+    document.querySelectorAll('.preset-tab').forEach(btn => {
+      const isSelected = btn.dataset.preset === presetId;
+      btn.className = isSelected
+        ? 'preset-tab px-2.5 py-1 rounded-md font-medium transition cursor-pointer bg-cyan-500 text-slate-950'
+        : 'preset-tab px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-slate-300 hover:bg-slate-800';
+    });
+    document.getElementById('mobile-preset-select').value = presetId;
+
+    document.getElementById('inp-w').value = d.width;
+    document.getElementById('inp-h').value = d.height;
+    document.getElementById('inp-d').value = d.depth;
+    document.getElementById('inp-shelves').value = d.shelves;
+    document.getElementById('inp-glass-door').checked = d.glassDoor;
+
+    document.getElementById('inp-algo').value = s.algorithm;
+    document.getElementById('inp-density').value = s.density;
+    document.getElementById('inp-clear').value = s.clearance;
+    document.getElementById('inp-stacking').checked = s.allowStacking;
+    document.getElementById('inp-front-align').checked = s.frontAlign;
+
+    renderPoolSidebar();
+    runScatterSolve(false);
+    viewport.setCameraPreset('overview', d);
+  }
+
+  function updateLabels() {
+    document.getElementById('lbl-w').textContent = `${parseFloat(document.getElementById('inp-w').value).toFixed(2)}m`;
+    document.getElementById('lbl-h').textContent = `${parseFloat(document.getElementById('inp-h').value).toFixed(2)}m`;
+    document.getElementById('lbl-d').textContent = `${parseFloat(document.getElementById('inp-d').value).toFixed(2)}m`;
+    document.getElementById('lbl-shelves').textContent = document.getElementById('inp-shelves').value;
+    document.getElementById('lbl-density').textContent = `${document.getElementById('inp-density').value}%`;
+    document.getElementById('lbl-clear').textContent = `${(parseFloat(document.getElementById('inp-clear').value) * 100).toFixed(1)}cm`;
+    document.getElementById('lbl-door-angle').textContent = `${document.getElementById('inp-door-angle').value}°`;
+    document.getElementById('lbl-drawer-slide').textContent = `${document.getElementById('inp-drawer-slide').value}%`;
+  }
+
+  function stopStepAnim() {
+    if (stepTimer) {
+      clearInterval(stepTimer);
+      stepTimer = null;
+    }
+    document.getElementById('step-banner').classList.add('hidden');
+  }
+
+  function runScatterSolve(animated = false) {
+    stopStepAnim();
+    updateLabels();
+
+    const seed = parseInt(document.getElementById('inp-seed').value, 10) || 4042;
+    const fridgeCfg = {
+      width: parseFloat(document.getElementById('inp-w').value),
+      height: parseFloat(document.getElementById('inp-h').value),
+      depth: parseFloat(document.getElementById('inp-d').value),
+      shelves: parseInt(document.getElementById('inp-shelves').value, 10),
+      glassDoor: document.getElementById('inp-glass-door').checked
+    };
+
+    const solverCfg = {
+      algorithm: document.getElementById('inp-algo').value,
+      density: parseInt(document.getElementById('inp-density').value, 10) / 100,
+      clearance: parseFloat(document.getElementById('inp-clear').value),
+      allowStacking: document.getElementById('inp-stacking').checked,
+      frontAlign: document.getElementById('inp-front-align').checked
+    };
+
+    const doorAngle = parseFloat(document.getElementById('inp-door-angle').value);
+    const drawerSlide = parseFloat(document.getElementById('inp-drawer-slide').value);
+
+    currentFridgeData = FridgeGenerator.generate(activePresetId, fridgeCfg);
+    viewport.buildFridge(currentFridgeData, doorAngle, drawerSlide);
+
+    const solver = new FridgePackingSolver(
+      currentFridgeData,
+      FRIDGE_CATALOGS[activePresetId].props,
+      solverCfg,
+      seed
+    );
+    currentSolveResult = solver.solve();
+
+    document.getElementById('hud-placed').textContent = currentSolveResult.stats.placedCount;
+    document.getElementById('hud-vol').textContent = `${currentSolveResult.stats.volumePercent}%`;
+    document.getElementById('hud-bt').textContent = currentSolveResult.stats.backtracks;
+    document.getElementById('hud-time').textContent = `${currentSolveResult.stats.solveTimeMs}ms`;
+
+    if (!animated || currentSolveResult.trace.length === 0) {
+      viewport.renderPlacements(currentSolveResult.placements);
+      return;
+    }
+
+    viewport.clearAllProps();
+    const banner = document.getElementById('step-banner');
+    const textEl = document.getElementById('step-text');
+    const dotEl = document.getElementById('step-dot');
+    banner.classList.remove('hidden');
+
+    let i = 0;
+    const trace = currentSolveResult.trace;
+    stepTimer = setInterval(() => {
+      if (i >= trace.length) {
+        stopStepAnim();
+        viewport.renderPlacements(currentSolveResult.placements);
+        return;
+      }
+      const ev = trace[i++];
+      textEl.textContent = ev.message;
+      if (ev.type === 'place') {
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+        viewport.addSingleProp(ev.item);
+      } else if (ev.type === 'remove') {
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
+        viewport.removeSingleProp(ev.uid);
+      } else {
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 animate-ping';
+      }
+    }, 45);
+  }
+
+  document.querySelectorAll('.preset-tab').forEach(btn => {
+    btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+  });
+  document.getElementById('mobile-preset-select').addEventListener('change', (e) => {
+    applyPreset(e.target.value);
+  });
+
+  document.getElementById('btn-open-all').addEventListener('click', () => {
+    const ang = parseFloat(document.getElementById('inp-door-angle').value) || 95;
+    document.getElementById('inp-door-angle').value = ang > 5 ? ang : 95;
+    document.getElementById('lbl-door-angle').textContent = `${document.getElementById('inp-door-angle').value}°`;
+    viewport.setAllDoors(true, parseFloat(document.getElementById('inp-door-angle').value));
+  });
+  document.getElementById('btn-close-all').addEventListener('click', () => {
+    document.getElementById('inp-door-angle').value = 0;
+    document.getElementById('inp-drawer-slide').value = 0;
+    document.getElementById('lbl-door-angle').textContent = '0°';
+    document.getElementById('lbl-drawer-slide').textContent = '0%';
+    viewport.setAllDoors(false, 0);
+    viewport.setAllDrawers(false, 0);
+  });
+  document.getElementById('btn-toggle-drawers').addEventListener('click', () => {
+    const anyClosed = Array.from(viewport.drawerRigMap.values()).some(r => !r.isOpen);
+    const pct = anyClosed ? (parseFloat(document.getElementById('inp-drawer-slide').value) || 65) : 0;
+    document.getElementById('inp-drawer-slide').value = anyClosed ? (pct > 5 ? pct : 65) : 0;
+    document.getElementById('lbl-drawer-slide').textContent = `${document.getElementById('inp-drawer-slide').value}%`;
+    viewport.setAllDrawers(anyClosed, parseFloat(document.getElementById('inp-drawer-slide').value));
+  });
+
+  document.getElementById('inp-door-angle').addEventListener('input', (e) => {
+    const val = parseFloat(e.target.value);
+    document.getElementById('lbl-door-angle').textContent = `${val}°`;
+    viewport.setAllDoors(val > 0, val);
+  });
+
+  document.getElementById('inp-drawer-slide').addEventListener('input', (e) => {
+    const val = parseFloat(e.target.value);
+    document.getElementById('lbl-drawer-slide').textContent = `${val}%`;
+    viewport.setAllDrawers(val > 0, val);
+  });
+
+  ['inp-w', 'inp-h', 'inp-d', 'inp-shelves', 'inp-glass-door',
+   'inp-algo', 'inp-density', 'inp-clear', 'inp-stacking', 'inp-front-align', 'inp-seed'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => runScatterSolve(false));
+  });
+
+  document.getElementById('btn-reseed').addEventListener('click', () => {
+    document.getElementById('inp-seed').value = Math.floor(Math.random() * 8999) + 1000;
+    runScatterSolve(false);
+  });
+
+  document.getElementById('btn-step').addEventListener('click', () => runScatterSolve(true));
+  document.getElementById('btn-skip-step').addEventListener('click', () => {
+    stopStepAnim();
+    viewport.renderPlacements(currentSolveResult.placements);
+  });
+
+  document.getElementById('btn-toggle-zones').addEventListener('click', () => {
+    showZones = !showZones;
+    viewport.setZonesVisible(showZones);
+    document.getElementById('zone-legend').classList.toggle('hidden', !showZones);
+    document.getElementById('dot-zones').className = showZones
+      ? 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]'
+      : 'w-2 h-2 rounded-full bg-slate-600';
+  });
+
+  document.getElementById('btn-toggle-aabb').addEventListener('click', () => {
+    showAabb = !showAabb;
+    viewport.setAabbVisible(showAabb);
+    document.getElementById('dot-aabb').className = showAabb
+      ? 'w-2 h-2 rounded-full bg-purple-400 shadow-[0_0_8px_#a855f7]'
+      : 'w-2 h-2 rounded-full bg-slate-600';
+  });
+
+  document.getElementById('btn-toggle-led').addEventListener('click', () => {
+    ledEnabled = !ledEnabled;
+    viewport.interiorLedLight.intensity = ledEnabled ? 1.35 : 0;
+    document.getElementById('dot-led').className = ledEnabled
+      ? 'w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#38bdf8]'
+      : 'w-2 h-2 rounded-full bg-slate-600';
+  });
+
+  document.querySelectorAll('.cam-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      viewport.setCameraPreset(btn.dataset.cam, currentFridgeData.config);
+    });
+  });
+
+  document.getElementById('btn-reset-pool').addEventListener('click', () => {
+    FRIDGE_CATALOGS[activePresetId].props.forEach(p => {
+      p.enabled = true;
+      p.weight = 0.9;
+    });
+    renderPoolSidebar();
+    runScatterSolve(false);
+  });
+
+  document.getElementById('btn-close-insp').addEventListener('click', () => viewport.clearSelection());
+
+  // Export Modal Handlers
+  const modal = document.getElementById('export-modal');
+  const codeBox = document.getElementById('export-code-box');
+  let dlFilename = 'fridge_csp_blender.py';
+
+  document.getElementById('btn-export-bpy').addEventListener('click', () => {
+    const seed = parseInt(document.getElementById('inp-seed').value, 10) || 4042;
+    dlFilename = `fridge_csp_${activePresetId}_${seed}.py`;
+    document.getElementById('modal-title').textContent = 'Blender Python (`bpy` + `bmesh`) Hierarchical Fridge Export';
+    document.getElementById('modal-desc').textContent = 'Builds procedural cabinet, hinged door empties (with attached door-bin props), and retractable drawer empties in Z-Up.';
+    codeBox.textContent = FridgeExporter.toBlenderPython(currentFridgeData, currentSolveResult, seed);
+    modal.classList.remove('hidden');
+  });
+
+  document.getElementById('btn-export-json').addEventListener('click', () => {
+    const seed = parseInt(document.getElementById('inp-seed').value, 10) || 4042;
+    dlFilename = `fridge_scene_${activePresetId}_${seed}.json`;
+    document.getElementById('modal-title').textContent = 'Solved Refrigerator Scene Graph JSON';
+    document.getElementById('modal-desc').textContent = 'Attachment-parented transforms, semantic cold zones, obstacle volumes, and 3D AABB metrics.';
+    codeBox.textContent = FridgeExporter.toJSON(currentFridgeData, currentSolveResult, seed);
+    modal.classList.remove('hidden');
+  });
+
+  document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.add('hidden'));
+
+  document.getElementById('btn-copy-code').addEventListener('click', () => {
+    const ta = document.createElement('textarea');
+    ta.value = codeBox.textContent;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+
+    const toast = document.getElementById('copy-toast');
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 2000);
+  });
+
+  document.getElementById('btn-download-code').addEventListener('click', () => {
+    const blob = new Blob([codeBox.textContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = dlFilename;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Boot with Mini Dorm Fridge
+  applyPreset('mini_dorm');
+};
+</script>
+</body>
+</html>

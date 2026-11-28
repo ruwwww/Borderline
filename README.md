@@ -44,6 +44,10 @@ Civic Plaza has two walk-in proxies, **Records Office** and **Civic Grocer**, on
 
 [World Visibility](../modules/world_visibility/README.md) applies camera-distance culling to regional facade details and trunks, with simpler meshes for distant canopies.
 
+## Weather in Gulf Port
+
+Use **Shift+1** for local weather, **Shift+2** for clear weather, **Shift+3** for a storm, and **Shift+4** to toggle volumetric clouds. **1–4** select the time of day. Press **H** to compare the view with distance haze on or off. Roads dry gradually after rain stops, and traffic reacts to rain where each car is driving. [Weather implementation and verification](docs/gulf-port-weather.md)
+
 ## Canal Road countryside
 
 Follow Market Road east into the hills. The Canal shelter and wetland are on the world map. The moving storm is sampled by world position. Stand at the crossing and look toward the shelter to compare exposed pavement with the area beneath the roof.

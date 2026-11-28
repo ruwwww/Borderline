@@ -257,7 +257,7 @@ func _load_content() -> void:
 			_spawn_interactive_doors()
 			add_child(_content)
 			if interior_lighting:
-				interior_lighting.attach_fitout(_content)
+				interior_lighting.attach_fitout(_content, _doors)
 				_apply_gi_exposure_recursive(_content, lerpf(0.04, 1.0, _daylight_factor))
 			return
 	var body := StaticBody3D.new()

@@ -72,6 +72,11 @@ func setup(
 	ground_height_fn = ground_fn
 
 
+func set_npcs_enabled(enabled: bool) -> void:
+	visible = enabled
+	set_physics_process(enabled)
+
+
 func _physics_process(delta: float) -> void:
 	step_pedestrians(delta)
 

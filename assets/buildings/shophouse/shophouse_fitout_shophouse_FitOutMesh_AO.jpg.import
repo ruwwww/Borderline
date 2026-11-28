@@ -3,18 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://mx7j8xfn3mhf"
-path="res://.godot/imported/shophouse_fitout_shophouse_FitOutMesh_AO.jpg-c25e17b47a70f9e161af50a444c5a6ed.ctex"
+path.s3tc="res://.godot/imported/shophouse_fitout_shophouse_FitOutMesh_AO.jpg-c25e17b47a70f9e161af50a444c5a6ed.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "087dcfc6ee9f391c8b93d60d1602d162"
+"md5": "da0a3dad8a53bb17406e36ba437da3ca"
 }
 
 [deps]
 
 source_file="res://assets/buildings/shophouse/shophouse_fitout_shophouse_FitOutMesh_AO.jpg"
-dest_files=["res://.godot/imported/shophouse_fitout_shophouse_FitOutMesh_AO.jpg-c25e17b47a70f9e161af50a444c5a6ed.ctex"]
+dest_files=["res://.godot/imported/shophouse_fitout_shophouse_FitOutMesh_AO.jpg-c25e17b47a70f9e161af50a444c5a6ed.s3tc.ctex"]
 
 [params]
 

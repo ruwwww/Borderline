@@ -12,6 +12,8 @@ const VehicleBoardingScript = preload("res://control/vehicle_boarding.gd")
 const GulfPortMapScript = preload("res://world/gulf_port/gulf_port_map.gd")
 const InteractionPrompt = preload("res://ui/world_interaction_prompt.gd")
 const InteriorLighting = preload("res://addons/enterable_buildings/interior_lighting.gd")
+const Weather = preload("res://world/weather/weather.gd")
+const WeatherField = preload("res://world/weather/weather_field.gd")
 
 const GULF_PORT_ORIGIN := Vector2(-56000.0, 28000.0)
 const ORIGIN_STEP_M := 6000.0
@@ -24,60 +26,9 @@ const ROADS_SCRIPT_PATH := "res://world/gulf_port/gulf_port_roads.gd"
 const BUILDINGS_SCRIPT_PATH := "res://world/gulf_port/gulf_port_buildings.gd"
 const RUNNER_SCRIPT_PATH := "res://addons/city_layout/gulf_port_runner.gd"
 
-const LIGHTING_PRESETS := {
-	1: {
-		"name": "Morning",
-		"sun_rot": Vector3(-24.0, -48.0, 0.0),
-		"sun_color": Color("#ffe8c8"),
-		"sun_energy": 1.0,
-		"sky_top": Color("#4a86b4"),
-		"sky_horizon": Color("#c9dce3"),
-		"ambient_color": Color("#cbdce6"),
-		"ambient_energy": 0.56,
-		"fog_color": Color("#b7ced8"),
-		"gi_exposure": 0.80,
-		"night": false,
-	},
-	2: {
-		"name": "Noon",
-		"sun_rot": Vector3(-54.0, -34.0, 0.0),
-		"sun_color": Color("#fff3dd"),
-		"sun_energy": 0.96,
-		"sky_top": Color("#3c7eb5"),
-		"sky_horizon": Color("#bfd9e6"),
-		"ambient_color": Color("#d0e0ec"),
-		"ambient_energy": 0.48,
-		"fog_color": Color("#b4cedb"),
-		"gi_exposure": 0.95,
-		"night": false,
-	},
-	3: {
-		"name": "Golden Hour",
-		"sun_rot": Vector3(-11.0, -72.0, 0.0),
-		"sun_color": Color("#ffb677"),
-		"sun_energy": 0.92,
-		"sky_top": Color("#385d87"),
-		"sky_horizon": Color("#e5a57a"),
-		"ambient_color": Color("#c9b0a6"),
-		"ambient_energy": 0.46,
-		"fog_color": Color("#cf9f82"),
-		"gi_exposure": 0.55,
-		"night": false,
-	},
-	4: {
-		"name": "Night",
-		"sun_rot": Vector3(-35.0, 120.0, 0.0),
-		"sun_color": Color("#6d89b8"),
-		"sun_energy": 0.22,
-		"sky_top": Color("#0b1524"),
-		"sky_horizon": Color("#1a2b3d"),
-		"ambient_color": Color("#283952"),
-		"ambient_energy": 0.24,
-		"fog_color": Color("#162333"),
-		"gi_exposure": 0.0,
-		"night": true,
-	},
-}
+const LIGHTING_PRESETS := [
+	[8.0, "Morning"], [12.0, "Noon"], [17.3, "Golden hour"], [0.0, "Night"],
+]
 
 @onready var _surface: Surface = $Region
 @onready var _district: Node3D = $GulfPortDistrict
@@ -94,10 +45,8 @@ var _vehicle_boarding: VehicleBoardingScript = null
 var _map_layer: GulfPortMapScript = null
 
 var _world_env: WorldEnvironment
-var _sky_mat: ProceduralSkyMaterial
 var _sun: DirectionalLight3D
-var _time_preset := 2
-var _current_gi_exposure := 0.48
+var _weather: Weather
 
 var _origin := GULF_PORT_ORIGIN
 var _speed_index := 1
@@ -141,10 +90,14 @@ func _ready() -> void:
 	_district.position = Vector3.ZERO
 	_build_district_roads_and_buildings()
 	_spawn_player_on_ground(is_capture)
+	_setup_weather()
 	_setup_traffic_and_boarding()
 	_build_hud()
 	_setup_map_layer(is_capture)
-	_apply_lighting_preset(2, false)
+	if OS.is_debug_build() and not is_capture:
+		var developer := preload("res://developer/tools.gd").new()
+		developer.name = "DeveloperTools"
+		add_child(developer)
 
 	_ready_to_play = true
 
@@ -312,9 +265,7 @@ func _setup_traffic_and_boarding() -> void:
 				return _district.to_local(_player.global_position)
 			return Vector3.ZERO
 		var district_gh_fn := Callable(self, "ground_height_local")
-		var weather_fn := func(_xz: Vector2) -> Dictionary:
-			return {"wetness": 0.0, "rain": 0.0}
-		_traffic_manager.setup(district_obs_fn, district_gh_fn, weather_fn, Callable(self, "_is_night_lights"))
+		_traffic_manager.setup(district_obs_fn, district_gh_fn, _traffic_weather, _traffic_lights_needed)
 
 		if _traffic_manager.has_method("spawn_parked_vehicle"):
 			var spawn_xz: Vector2 = _spawn_anchor.get("player_xz", Vector2(0.0, 10.0))
@@ -393,9 +344,13 @@ func _is_in_gulf_port_bounds(world_xz: Vector2) -> bool:
 	return world_xz.x >= -64600.0 and world_xz.x <= -52400.0 and world_xz.y >= 23900.0 and world_xz.y <= 36600.0
 
 
-func _is_night_lights(_xz: Vector2 = Vector2.ZERO) -> bool:
-	var preset: Dictionary = LIGHTING_PRESETS.get(_time_preset, LIGHTING_PRESETS[2])
-	return bool(preset.get("night", false))
+func _traffic_weather(district_xz: Vector2) -> Dictionary:
+	var at := GULF_PORT_ORIGIN + district_xz
+	return {"wetness": _weather.field.wetness_at(at), "rain": _weather.field.rain_at(at)}
+
+
+func _traffic_lights_needed(district_xz: Vector2) -> bool:
+	return _weather.vehicle_lights_needed(GULF_PORT_ORIGIN + district_xz)
 
 
 func _physics_process(delta: float) -> void:
@@ -486,14 +441,16 @@ func _input(event: InputEvent) -> void:
 			_guides = not _guides
 			_surface.set_guides_visible(_guides and _player.developer_flying)
 			_show_message("Aerial backbone guides enabled" if _guides else "Aerial backbone guides hidden")
-		KEY_1:
-			_apply_lighting_preset(1, true)
-		KEY_2:
-			_apply_lighting_preset(2, true)
-		KEY_3:
-			_apply_lighting_preset(3, true)
-		KEY_4:
-			_apply_lighting_preset(4, true)
+		KEY_H:
+			var env := _world_env.environment
+			env.fog_enabled = not env.fog_enabled
+			_show_message("Distance haze %s" % ("on" if env.fog_enabled else "off"))
+		KEY_1, KEY_2, KEY_3, KEY_4:
+			var preset: int = event.physical_keycode - KEY_1
+			if event.shift_pressed:
+				_apply_weather_preset(preset)
+			else:
+				_apply_lighting_preset(preset + 1, true)
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -554,6 +511,9 @@ func _rebase(target: Vector2) -> void:
 	_origin = (target / ORIGIN_STEP_M).round() * ORIGIN_STEP_M
 	_surface.set_origin(_origin)
 	_district.position = Vector3(GULF_PORT_ORIGIN.x - _origin.x, 0.0, GULF_PORT_ORIGIN.y - _origin.y)
+	_weather.set_scene_origin(_origin)
+	if _roads != null:
+		_roads.set_weather_origin(_origin)
 	if not driving:
 		_place_world(current, height)
 	else:
@@ -590,12 +550,9 @@ func _build_environment() -> void:
 	env.ambient_light_color = Color("#d4e4f0")
 	env.ambient_light_energy = 0.64
 	env.fog_enabled = true
-	env.fog_light_color = Color("#b4cedb")
-	env.fog_density = 0.000016
-	var sky := Sky.new()
-	_sky_mat = ProceduralSkyMaterial.new()
-	sky.sky_material = _sky_mat
-	env.sky = sky
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_density = 0.79
+	env.sky = Sky.new()
 	_world_env.environment = env
 	add_child(_world_env)
 
@@ -605,28 +562,41 @@ func _build_environment() -> void:
 	add_child(_sun)
 
 
-func _apply_lighting_preset(preset_id: int, announce: bool) -> void:
-	if not LIGHTING_PRESETS.has(preset_id):
-		return
-	_time_preset = preset_id
-	var p: Dictionary = LIGHTING_PRESETS[preset_id]
-	if _sun != null:
-		_sun.rotation_degrees = p["sun_rot"]
-		_sun.light_color = p["sun_color"]
-		_sun.light_energy = float(p["sun_energy"])
-	if _sky_mat != null:
-		_sky_mat.sky_top_color = p["sky_top"]
-		_sky_mat.sky_horizon_color = p["sky_horizon"]
-		_sky_mat.ground_horizon_color = p["sky_horizon"]
-	if _world_env != null and _world_env.environment != null:
-		_world_env.environment.ambient_light_color = p["ambient_color"]
-		_world_env.environment.ambient_light_energy = float(p["ambient_energy"])
-		_world_env.environment.fog_light_color = p["fog_color"]
-	_current_gi_exposure = float(p["gi_exposure"])
+func _setup_weather() -> void:
+	_weather = Weather.new()
+	_weather.name = "Weather"
+	_weather.process_physics_priority = process_physics_priority + 2
+	_weather.start_hour = 12.0
+	_weather.day_night.paused = true
+	var cell := WeatherField.new(_snapshot.bounds, Vector2i(144, 128),
+		GULF_PORT_ORIGIN + Vector2(11000.0, -7800.0), Vector2(14500.0, 12000.0), Vector2(1800.0, 1150.0))
+	_weather.configure(_world_env, _sun, cell, 9.0)
+	_weather.set_scene_origin(_origin)
 	if _buildings != null:
-		_buildings.call("set_gi_exposure", _current_gi_exposure)
+		_weather.building_daylight_changed.connect(_buildings.set_gi_exposure)
+	if _roads != null:
+		_roads.set_weather_surface(cell)
+		_roads.set_weather_origin(_origin)
+	add_child(_weather)
+
+
+func _apply_lighting_preset(preset_id: int, announce: bool) -> void:
+	if preset_id < 1 or preset_id > LIGHTING_PRESETS.size():
+		return
+	var preset: Array = LIGHTING_PRESETS[preset_id - 1]
+	_weather.set_time_of_day(preset[0])
 	if announce:
-		_show_message("Time of day: %s" % str(p["name"]))
+		_show_message("Time of day: %s" % preset[1])
+
+
+func _apply_weather_preset(preset: int) -> void:
+	if preset == 3:
+		var show_clouds := not _weather.clouds_enabled
+		_weather.set_clouds_enabled(show_clouds)
+		_show_message("Volumetric clouds %s" % ("on" if show_clouds else "off"))
+	else:
+		_weather.field.mode = preset as WeatherField.Mode
+		_show_message(["Local weather", "Clear weather", "Storm"][preset])
 
 
 func _build_hud() -> void:

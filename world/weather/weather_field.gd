@@ -11,15 +11,22 @@ var mode := Mode.LOCAL
 var elapsed := 0.0
 var surface_texture: ImageTexture
 var bounds: Rect2
+var storm_radius: Vector2
+var _storm_anchor: Vector2
+var _storm_travel: Vector2
 var _size: Vector2i
 var _state := PackedFloat32Array()
 var _image: Image
 var _remaining := 0.0
 
 
-func _init(region_bounds := BOUNDS, resolution := SIZE) -> void:
+func _init(region_bounds := BOUNDS, resolution := SIZE, storm_anchor := Vector2(120.0, 16.0),
+		radius := Vector2(54.0, 39.0), travel := Vector2(16.0, 6.0)) -> void:
 	bounds = region_bounds
 	_size = resolution
+	_storm_anchor = storm_anchor
+	storm_radius = radius
+	_storm_travel = travel
 	_image = Image.create_empty(_size.x, _size.y, false, Image.FORMAT_RGBA8)
 	_state.resize(_size.x * _size.y)
 	surface_texture = ImageTexture.create_from_image(_image)
@@ -27,7 +34,7 @@ func _init(region_bounds := BOUNDS, resolution := SIZE) -> void:
 
 
 func storm_center() -> Vector2:
-	return Vector2(120.0 + 16.0 * sin(elapsed * 0.023), 16.0 + 6.0 * sin(elapsed * 0.017))
+	return _storm_anchor + _storm_travel * Vector2(sin(elapsed * 0.023), sin(elapsed * 0.017))
 
 
 func rain_at(xz: Vector2) -> float:
@@ -35,7 +42,7 @@ func rain_at(xz: Vector2) -> float:
 		return 0.0
 	if mode == Mode.STORM:
 		return 0.91
-	var delta := (xz - storm_center()) / Vector2(54.0, 39.0)
+	var delta := (xz - storm_center()) / storm_radius
 	return (1.0 - smoothstep(0.15, 1.0, delta.length())) * 0.96
 
 
@@ -63,12 +70,13 @@ func _cell(at: Vector2i) -> float:
 
 
 func _update_surface(delta: float) -> void:
+	var wetting := 1.0 - exp(-0.28 * delta)
+	var drying := 1.0 - exp(-0.027 * delta)
 	for y in _size.y:
 		for x in _size.x:
 			var uv := Vector2(x + 0.5, y + 0.5) / Vector2(_size)
 			var rain := rain_at(bounds.position + bounds.size * uv)
 			var index := y * _size.x + x
-			var rate := 0.28 if rain > _state[index] else 0.027
-			_state[index] = lerpf(_state[index], rain, 1.0 - exp(-rate * delta))
+			_state[index] = lerpf(_state[index], rain, wetting if rain > _state[index] else drying)
 			_image.set_pixel(x, y, Color(_state[index], rain, 0, 1))
 	surface_texture.update(_image)

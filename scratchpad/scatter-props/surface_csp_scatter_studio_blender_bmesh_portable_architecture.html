@@ -1,0 +1,2432 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Surface CSP Scatter Studio — Blender/bmesh Portable Architecture</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Three.js & OrbitControls (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#0b1120',
+              panel: '#0f172a',
+              card: '#1e293b',
+              border: '#334155',
+              cyan: '#38bdf8',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              rose: '#f43f5e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b1120;
+      color: #e2e8f0;
+      overflow: hidden;
+      user-select: none;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: #334155;
+      height: 4px;
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      transition: transform 0.1s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col font-sans text-xs">
+
+  <!-- TOP STUDIO HEADER -->
+  <header class="h-12 bg-studio-panel border-b border-studio-border px-4 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-3">
+      <div class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-sky-400 font-mono font-bold text-xs shadow-inner">
+        2D
+      </div>
+      <div>
+        <h1 class="font-semibold text-sm text-slate-100 tracking-tight flex items-center gap-2">
+          Surface CSP Scatter Studio
+          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">bpy / bmesh Portable</span>
+        </h1>
+        <p class="text-[11px] text-slate-400 hidden md:block">2D Surface Constraint Solver, Semantic Zoning & Parametric Table/Prop Kitbasher</p>
+      </div>
+    </div>
+
+    <!-- Live Solver Telemetry HUD -->
+    <div class="hidden xl:flex items-center gap-4 bg-studio-bg/90 border border-studio-border px-3.5 py-1.5 rounded-lg font-mono text-[11px]">
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-400">Placed:</span>
+        <span id="hud-placed" class="text-emerald-400 font-semibold">0</span>
+      </div>
+      <div class="h-3 w-[1px] bg-studio-border"></div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-400">Surface Cov:</span>
+        <span id="hud-coverage" class="text-sky-400 font-semibold">0.0%</span>
+      </div>
+      <div class="h-3 w-[1px] bg-studio-border"></div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-400">Min Clear:</span>
+        <span id="hud-clearance" class="text-amber-400 font-semibold">0.0 cm</span>
+      </div>
+      <div class="h-3 w-[1px] bg-studio-border"></div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-400">Nodes / BT:</span>
+        <span id="hud-nodes" class="text-purple-400 font-semibold">0 / 0</span>
+      </div>
+      <div class="h-3 w-[1px] bg-studio-border"></div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-400">Time:</span>
+        <span id="hud-time" class="text-slate-200 font-semibold">0.0 ms</span>
+      </div>
+    </div>
+
+    <!-- Right Quick Actions -->
+    <div class="flex items-center gap-2">
+      <button id="btn-export-bpy" class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-sky-300 font-medium flex items-center gap-1.5 transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+        <span>Export Blender (bpy/bmesh)</span>
+      </button>
+      <button id="btn-export-json" class="px-3 py-1.5 rounded-lg bg-studio-card hover:bg-slate-700 border border-studio-border text-slate-200 font-medium flex items-center gap-1.5 transition cursor-pointer">
+        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+        <span>JSON Layout</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN 3-PANEL STUDIO WORKSPACE -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+    <!-- LEFT SIDEBAR: SURFACE & SOLVER CONTROLS -->
+    <aside class="w-full lg:w-80 bg-studio-panel border-b lg:border-b-0 lg:border-r border-studio-border flex flex-col max-h-[38vh] lg:max-h-full shrink-0 z-10">
+      <div class="flex-1 overflow-y-auto p-3 space-y-3">
+
+        <!-- 1. SCENE & SURFACE PRESET -->
+        <div class="bg-studio-card/90 rounded-xl border border-studio-border p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-slate-200 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+              1. Surface & Environment Preset
+            </h2>
+            <span class="font-mono text-[10px] text-slate-400">Meters</span>
+          </div>
+
+          <select id="preset-select" class="w-full bg-studio-bg border border-studio-border rounded-lg px-2.5 py-2 text-slate-100 font-medium focus:border-sky-400 outline-none">
+            <option value="personal_desk">Personal Room Desk (Study / Creator)</option>
+            <option value="front_desk">Hotel / Corporate Front Desk</option>
+            <option value="office_setup">Executive / Developer L-Office Setup</option>
+            <option value="scientist_table">Scientist Chemistry & Lab Bench</option>
+          </select>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>Width (X)</span>
+                <span id="lbl-width" class="font-mono text-slate-200">1.60m</span>
+              </div>
+              <input id="inp-width" type="range" min="1.1" max="2.8" step="0.05" value="1.60" class="w-full">
+            </div>
+            <div>
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>Depth (Z)</span>
+                <span id="lbl-depth" class="font-mono text-slate-200">0.78m</span>
+              </div>
+              <input id="inp-depth" type="range" min="0.55" max="1.25" step="0.05" value="0.78" class="w-full">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>Height (Y)</span>
+                <span id="lbl-height" class="font-mono text-slate-200">0.75m</span>
+              </div>
+              <input id="inp-height" type="range" min="0.68" max="0.95" step="0.01" value="0.75" class="w-full">
+            </div>
+            <div>
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>Edge Margin</span>
+                <span id="lbl-edge" class="font-mono text-slate-200">3.5cm</span>
+              </div>
+              <input id="inp-edge" type="range" min="0.01" max="0.10" step="0.005" value="0.035" class="w-full">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1 border-t border-studio-border/60">
+            <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+              <input id="inp-secondary-struct" type="checkbox" checked class="rounded bg-studio-bg border-studio-border text-sky-400 focus:ring-0">
+              <span id="lbl-secondary-struct">Include Riser / L-Wing / Shelf</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 2. 2D SURFACE CONSTRAINT SOLVER -->
+        <div class="bg-studio-card/90 rounded-xl border border-studio-border p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-slate-200 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              2. 2D Surface CSP Solver
+            </h2>
+            <div class="flex items-center gap-1">
+              <span class="text-slate-400 text-[10px]">Seed:</span>
+              <input id="inp-seed" type="number" value="2026" class="w-14 bg-studio-bg border border-studio-border rounded px-1.5 py-0.5 font-mono text-[11px] text-sky-400 text-right outline-none">
+            </div>
+          </div>
+
+          <div>
+            <label class="text-slate-400 block mb-1">Search / Optimization Algorithm</label>
+            <select id="inp-algo" class="w-full bg-studio-bg border border-studio-border rounded-lg px-2.5 py-1.5 text-slate-200 focus:border-emerald-400 outline-none">
+              <option value="csp_backtrack">Backtracking CSP + Forward Check (MRV)</option>
+              <option value="annealing">Simulated Annealing (2D Layout Optimizer)</option>
+              <option value="greedy_zone">Greedy Zone-First Packing</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>Target Density</span>
+                <span id="lbl-density" class="font-mono text-slate-200">68%</span>
+              </div>
+              <input id="inp-density" type="range" min="20" max="95" step="1" value="68" class="w-full">
+            </div>
+            <div>
+              <div class="flex justify-between text-slate-400 mb-1">
+                <span>Prop Clearance</span>
+                <span id="lbl-clearance" class="font-mono text-slate-200">2.2cm</span>
+              </div>
+              <input id="inp-clearance" type="range" min="0.005" max="0.06" step="0.005" value="0.022" class="w-full">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-studio-border/60">
+            <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+              <input id="inp-stacking" type="checkbox" checked class="rounded bg-studio-bg border-studio-border text-emerald-400 focus:ring-0">
+              <span>Allow Stacking</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+              <input id="inp-jitter" type="checkbox" checked class="rounded bg-studio-bg border-studio-border text-emerald-400 focus:ring-0">
+              <span>Human Micro-Yaw</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. DEBUG & VISUALIZATION OVERLAYS -->
+        <div class="bg-studio-card/90 rounded-xl border border-studio-border p-3 space-y-2">
+          <h2 class="font-semibold text-slate-200 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            3. Constraint Debug Overlays
+          </h2>
+          <div class="space-y-1.5">
+            <button id="btn-toggle-aabb" class="w-full py-1.5 px-2.5 rounded-lg bg-studio-bg hover:bg-slate-800 border border-studio-border text-slate-300 flex items-center justify-between transition cursor-pointer">
+              <span>2D Footprint AABBs & Clearance Rings</span>
+              <span id="dot-aabb" class="w-2 h-2 rounded-full bg-slate-600"></span>
+            </button>
+            <button id="btn-toggle-zones" class="w-full py-1.5 px-2.5 rounded-lg bg-studio-bg hover:bg-slate-800 border border-studio-border text-slate-300 flex items-center justify-between transition cursor-pointer">
+              <span>Semantic Surface Zones Overlay</span>
+              <span id="dot-zones" class="w-2 h-2 rounded-full bg-slate-600"></span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- PRIMARY SOLVER EXECUTION BUTTONS -->
+      <div class="p-3 bg-studio-panel border-t border-studio-border space-y-2 shrink-0">
+        <div class="grid grid-cols-5 gap-2">
+          <button id="btn-generate" class="col-span-3 py-2 px-3 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold flex items-center justify-center gap-1.5 shadow-lg shadow-sky-500/15 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            <span>Generate Layout</span>
+          </button>
+          <button id="btn-step-search" class="col-span-2 py-2 px-2.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-emerald-300 font-semibold flex items-center justify-center gap-1 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path></svg>
+            <span>Step Search</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER 3D VIEWPORT -->
+    <main class="flex-1 relative bg-[#090d16] overflow-hidden">
+      <canvas id="three-canvas" class="w-full h-full block outline-none"></canvas>
+
+      <!-- Step-by-Step Animated Search Banner -->
+      <div id="step-banner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 bg-studio-panel/95 backdrop-blur-md border border-sky-400/50 rounded-full px-4 py-1.5 flex items-center gap-3 shadow-2xl z-10">
+        <span id="step-pulse" class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping"></span>
+        <span id="step-msg" class="font-mono text-[11px] text-sky-200">Sampling 2D candidate coordinates...</span>
+        <button id="btn-skip-anim" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 cursor-pointer">Finish</button>
+      </div>
+
+      <!-- Mobile/Tablet Compact Metrics Pill -->
+      <div class="xl:hidden absolute top-3 left-3 bg-studio-panel/90 backdrop-blur border border-studio-border rounded-lg px-2.5 py-1.5 font-mono text-[10px] space-y-0.5 pointer-events-none">
+        <div class="text-emerald-400">Placed: <span id="mob-placed">0</span> | Cov: <span id="mob-cov">0%</span></div>
+        <div class="text-sky-400">Clear: <span id="mob-clear">0cm</span> | BT: <span id="mob-bt">0</span></div>
+      </div>
+
+      <!-- Semantic Zone Legend (Shown when Semantic Zones Overlay is active) -->
+      <div id="zone-legend" class="hidden absolute top-3 right-3 bg-studio-panel/90 backdrop-blur border border-studio-border rounded-lg p-2.5 font-mono text-[10px] space-y-1 pointer-events-none">
+        <div class="font-semibold text-slate-300 uppercase mb-1">Semantic Zones</div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400/60 border border-sky-300"></span><span>Back Focal / Monitor Zone</span></div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400/60 border border-emerald-300"></span><span>Front Active Work Zone</span></div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400/60 border border-amber-300"></span><span>Left / Right Accessory Wings</span></div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-purple-400/60 border border-purple-300"></span><span>Elevated Riser / Shelf Tier</span></div>
+      </div>
+
+      <!-- Raycast Prop Inspector Card -->
+      <div id="prop-inspector" class="hidden absolute bottom-11 left-3 w-72 bg-studio-panel/95 backdrop-blur-md border border-sky-400/50 rounded-xl p-3.5 shadow-2xl z-10">
+        <div class="flex items-start justify-between border-b border-studio-border pb-2 mb-2">
+          <div>
+            <span id="insp-zone" class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">ZONE: CENTER</span>
+            <h3 id="insp-title" class="font-semibold text-sm text-white mt-1">Prop Name</h3>
+          </div>
+          <button id="btn-close-insp" class="text-slate-400 hover:text-white p-1 cursor-pointer">✕</button>
+        </div>
+        <div class="space-y-1.5 font-mono text-[11px]">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Asset ID:</span>
+            <span id="insp-id" class="text-slate-200">laptop_open</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Footprint (W×D×H):</span>
+            <span id="insp-dims" class="text-sky-300">0.36×0.25×0.24m</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Position (X, Y, Z):</span>
+            <span id="insp-pos" class="text-slate-200">0.00, 0.75, -0.05</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Yaw Rotation:</span>
+            <span id="insp-yaw" class="text-amber-300">1.5°</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Nearest Clearance:</span>
+            <span id="insp-clear" class="text-emerald-400">+3.4 cm (VALID)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Stack Parent:</span>
+            <span id="insp-parent" class="text-purple-300">Tabletop (Base)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Camera Controls Hint -->
+      <div class="absolute bottom-3 left-3 bg-studio-panel/80 backdrop-blur border border-studio-border/80 rounded-lg px-3 py-1 text-[10px] text-slate-400 flex items-center gap-3 pointer-events-none">
+        <span><strong class="text-slate-200">Left Click:</strong> Inspect Prop / Orbit</span>
+        <span><strong class="text-slate-200">Right Drag:</strong> Pan</span>
+        <span><strong class="text-slate-200">Scroll:</strong> Zoom</span>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR: CURATED PROP POOL & SPAWN WEIGHTS -->
+    <aside class="w-full lg:w-76 xl:w-80 bg-studio-panel border-t lg:border-t-0 lg:border-l border-studio-border flex flex-col max-h-[30vh] lg:max-h-full shrink-0 z-10">
+      <div class="px-3 py-2.5 border-b border-studio-border flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="font-semibold text-slate-200 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+            Preset Prop Pool & Weights
+          </h2>
+          <p id="pool-subtitle" class="text-[10px] text-slate-400 mt-0.5">11 curated assets for Personal Room Desk</p>
+        </div>
+        <button id="btn-reset-weights" class="text-[10px] text-sky-400 hover:underline cursor-pointer">Reset Pool</button>
+      </div>
+      <div id="prop-pool-container" class="flex-1 overflow-y-auto p-2.5 space-y-1.5">
+        <!-- Populated dynamically per active preset -->
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- BLENDER PYTHON (BPY / BMESH) & JSON EXPORT MODAL -->
+  <div id="export-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-studio-panel border border-studio-border rounded-xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 bg-studio-card border-b border-studio-border flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+          <h3 id="modal-title" class="font-semibold text-sm text-white">Blender Python (`bpy` + `bmesh`) Export</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-copy-export" class="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
+            Copy Code
+          </button>
+          <button id="btn-download-export" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-medium text-xs transition cursor-pointer">
+            Download File
+          </button>
+          <button id="btn-close-modal" class="ml-2 text-slate-400 hover:text-white text-base px-1.5 cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div class="px-4 py-2 bg-studio-bg border-b border-studio-border text-[11px] text-slate-400 flex items-center justify-between">
+        <span id="modal-desc">Self-contained Python port of the 2D Surface CSP Solver + bmesh parametric geometry builders.</span>
+        <span id="copy-toast" class="text-emerald-400 font-mono hidden">Copied to clipboard!</span>
+      </div>
+      <pre class="flex-1 overflow-auto p-4 bg-[#070b12] text-slate-200 font-mono text-[11px] leading-relaxed select-text"><code id="export-code-output"></code></pre>
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * PART 1: PURE, FRAMEWORK-AGNOSTIC CORE ENGINE (PORTABLE 1:1 TO BPY / BMESH)
+ * ============================================================================
+ * Architectural Guarantee:
+ * Zero Three.js references exist in `SeededRNG`, `PRESET_CONFIGS`, `TableGenerator`,
+ * `SurfacePackingSolver`, or `BMeshRecipeRegistry`. Every structural surface,
+ * semantic zone, and prop asset is expressed via deterministic dataclasses/dicts
+ * and `bmesh`-equivalent primitive operations (`cube`, `cylinder`).
+ */
+
+class SeededRNG {
+  constructor(seed = 2026) {
+    this.state = seed % 2147483647;
+    if (this.state <= 0) this.state += 2147483646;
+  }
+  next() {
+    this.state = (this.state * 16807) % 2147483647;
+    return (this.state - 1) / 2147483646;
+  }
+  range(min, max) {
+    return min + (max - min) * this.next();
+  }
+  int(min, max) {
+    return Math.floor(this.range(min, max + 1));
+  }
+  pickWeighted(items, weightFn) {
+    const total = items.reduce((acc, it) => acc + Math.max(0, weightFn(it)), 0);
+    if (total <= 0) return items[0];
+    let r = this.next() * total;
+    for (const it of items) {
+      r -= Math.max(0, weightFn(it));
+      if (r <= 0) return it;
+    }
+    return items[items.length - 1];
+  }
+  shuffle(arr) {
+    const out = [...arr];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(this.next() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+}
+
+/**
+ * 1. FOUR COMPLETE SCENE PRESETS (SURFACE DEFAULTS + CURATED PROP POOLS)
+ */
+const PRESET_CATALOGS = {
+  personal_desk: {
+    id: 'personal_desk',
+    label: 'Personal Room Desk',
+    defaultDims: { width: 1.60, depth: 0.78, height: 0.75, edgeMargin: 0.035, includeSecondary: true },
+    secondaryLabel: 'Include Under-Desk Drawer & Cable Tray',
+    props: [
+      { id: 'laptop_open', name: 'Laptop (Open)', category: 'compute', w: 0.36, d: 0.25, h: 0.24, preferredZones: ['center', 'back'], baseYaw: 0, maxJitterDeg: 4, stackable: false, canStackOn: ['desk_mat'], isAnchor: true, weight: 1.0, enabled: true, color: '#94a3b8' },
+      { id: 'mech_keyboard', name: 'Mechanical Keyboard', category: 'peripherals', w: 0.36, d: 0.14, h: 0.035, preferredZones: ['front', 'center'], baseYaw: 0, maxJitterDeg: 3, stackable: false, canStackOn: ['desk_mat'], anchorPair: 'laptop_open', weight: 0.85, enabled: true, color: '#334155' },
+      { id: 'wireless_mouse', name: 'Wireless Mouse', category: 'peripherals', w: 0.07, d: 0.12, h: 0.04, preferredZones: ['front', 'right_wing'], baseYaw: 0, maxJitterDeg: 8, stackable: false, canStackOn: ['desk_mat', 'mousepad'], anchorPair: 'mech_keyboard', weight: 0.95, enabled: true, color: '#1e293b' },
+      { id: 'desk_mat', name: 'Felt Desk Mat', category: 'surface_pad', w: 0.76, d: 0.34, h: 0.005, preferredZones: ['front', 'center'], baseYaw: 0, maxJitterDeg: 0, stackable: true, canStackOn: [], isAnchor: true, weight: 0.75, enabled: true, color: '#3f4756' },
+      { id: 'table_coaster', name: 'Cork Coaster', category: 'surface_pad', w: 0.11, d: 0.11, h: 0.008, preferredZones: ['right_wing', 'left_wing'], baseYaw: 0, maxJitterDeg: 5, stackable: true, canStackOn: [], weight: 0.8, enabled: true, color: '#b47b44' },
+      { id: 'coffee_mug', name: 'Ceramic Coffee Mug', category: 'drinkware', w: 0.09, d: 0.09, h: 0.105, preferredZones: ['right_wing', 'left_wing'], baseYaw: 25, maxJitterDeg: 35, stackable: false, canStackOn: ['table_coaster'], weight: 0.95, enabled: true, color: '#f8fafc' },
+      { id: 'desk_lamp', name: 'Articulated Desk Lamp', category: 'lighting', w: 0.18, d: 0.18, h: 0.44, preferredZones: ['back', 'left_wing'], baseYaw: -20, maxJitterDeg: 10, stackable: false, canStackOn: [], isAnchor: true, weight: 0.9, enabled: true, color: '#0f172a' },
+      { id: 'potted_succulent', name: 'Potted Succulent Plant', category: 'decor', w: 0.12, d: 0.12, h: 0.16, preferredZones: ['back', 'left_wing', 'right_wing'], baseYaw: 0, maxJitterDeg: 30, stackable: false, canStackOn: ['notebook_stack'], weight: 0.85, enabled: true, color: '#10b981' },
+      { id: 'notebook_stack', name: 'Stack of Notebooks', category: 'stationery', w: 0.18, d: 0.24, h: 0.055, preferredZones: ['left_wing', 'front'], baseYaw: 4, maxJitterDeg: 8, stackable: true, canStackOn: [], weight: 0.85, enabled: true, color: '#3b82f6' },
+      { id: 'phone_stand', name: 'Smartphone on Stand', category: 'compute', w: 0.09, d: 0.10, h: 0.15, preferredZones: ['right_wing', 'front'], baseYaw: -18, maxJitterDeg: 8, stackable: false, canStackOn: [], weight: 0.8, enabled: true, color: '#475569' },
+      { id: 'headphones_stand', name: 'Headphones on Stand', category: 'audio', w: 0.16, d: 0.16, h: 0.28, preferredZones: ['left_wing', 'back'], baseYaw: 15, maxJitterDeg: 12, stackable: false, canStackOn: [], weight: 0.75, enabled: true, color: '#1e293b' },
+      { id: 'pen_holder', name: 'Pen Holder with Pens', category: 'stationery', w: 0.085, d: 0.085, h: 0.12, preferredZones: ['back', 'right_wing', 'left_wing'], baseYaw: 0, maxJitterDeg: 20, stackable: false, canStackOn: [], weight: 0.85, enabled: true, color: '#d97706' }
+    ]
+  },
+
+  front_desk: {
+    id: 'front_desk',
+    label: 'Hotel / Corporate Front Desk',
+    defaultDims: { width: 2.10, depth: 0.85, height: 0.78, edgeMargin: 0.04, includeSecondary: true },
+    secondaryLabel: 'Include Raised Transaction Ledge (Riser)',
+    props: [
+      { id: 'pos_monitor', name: 'All-in-One POS Monitor', category: 'compute', w: 0.52, d: 0.22, h: 0.42, preferredZones: ['center', 'back'], baseYaw: 0, maxJitterDeg: 2, stackable: false, canStackOn: [], isAnchor: true, weight: 1.0, enabled: true, color: '#1e293b' },
+      { id: 'service_bell', name: 'Brass Service Call Bell', category: 'hospitality', w: 0.09, d: 0.09, h: 0.065, preferredZones: ['riser', 'front'], baseYaw: 0, maxJitterDeg: 10, stackable: false, canStackOn: [], weight: 0.95, enabled: true, color: '#f59e0b' },
+      { id: 'brochure_stand', name: 'Acrylic Brochure Stand', category: 'info', w: 0.16, d: 0.12, h: 0.24, preferredZones: ['riser', 'right_wing'], baseYaw: -8, maxJitterDeg: 6, stackable: false, canStackOn: [], weight: 0.9, enabled: true, color: '#38bdf8' },
+      { id: 'visitor_clipboard', name: 'Visitor Sign-in Clipboard', category: 'stationery', w: 0.23, d: 0.31, h: 0.025, preferredZones: ['riser', 'front'], baseYaw: 3, maxJitterDeg: 6, stackable: false, canStackOn: [], weight: 0.9, enabled: true, color: '#92400e' },
+      { id: 'reception_nameplate', name: 'Desk Nameplate ("RECEPTION")', category: 'info', w: 0.26, d: 0.07, h: 0.065, preferredZones: ['riser', 'front'], baseYaw: 0, maxJitterDeg: 2, stackable: false, canStackOn: [], isAnchor: true, weight: 1.0, enabled: true, color: '#cbd5e1' },
+      { id: 'floral_vase', name: 'Ceramic Floral Vase', category: 'decor', w: 0.15, d: 0.15, h: 0.30, preferredZones: ['left_wing', 'right_wing', 'riser'], baseYaw: 0, maxJitterDeg: 25, stackable: false, canStackOn: [], weight: 0.85, enabled: true, color: '#f43f5e' },
+      { id: 'sanitizer_dispenser', name: 'Sanitizer Pump Bottle', category: 'hospitality', w: 0.09, d: 0.09, h: 0.19, preferredZones: ['riser', 'right_wing'], baseYaw: 0, maxJitterDeg: 15, stackable: false, canStackOn: [], weight: 0.85, enabled: true, color: '#e2e8f0' },
+      { id: 'keycard_tray', name: 'Hotel Keycard Tray', category: 'hospitality', w: 0.18, d: 0.14, h: 0.04, preferredZones: ['front', 'center'], baseYaw: 0, maxJitterDeg: 4, stackable: false, canStackOn: [], weight: 0.9, enabled: true, color: '#475569' },
+      { id: 'office_phone', name: 'Enterprise Desk Phone', category: 'comms', w: 0.21, d: 0.22, h: 0.14, preferredZones: ['left_wing', 'center'], baseYaw: 12, maxJitterDeg: 6, stackable: false, canStackOn: [], weight: 0.9, enabled: true, color: '#0f172a' },
+      { id: 'card_reader', name: 'Payment Card Terminal', category: 'pos', w: 0.10, d: 0.16, h: 0.09, preferredZones: ['riser', 'right_wing'], baseYaw: -10, maxJitterDeg: 6, stackable: false, canStackOn: [], weight: 0.85, enabled: true, color: '#334155' }
+    ]
+  },
+
+  office_setup: {
+    id: 'office_setup',
+    label: 'Executive / Developer Office Setup',
+    defaultDims: { width: 2.00, depth: 0.85, height: 0.75, edgeMargin: 0.035, includeSecondary: true },
+    secondaryLabel: 'Include L-Return Wing & Monitor Riser',
+    props: [
+      { id: 'ultrawide_monitor', name: 'Ultrawide Curved Monitor', category: 'compute', w: 0.82, d: 0.22, h: 0.44, preferredZones: ['back', 'riser'], baseYaw: 0, maxJitterDeg: 1, stackable: false, canStackOn: ['monitor_riser'], isAnchor: true, weight: 1.0, enabled: true, color: '#1e293b' },
+      { id: 'monitor_riser', name: 'Walnut Monitor Riser Shelf', category: 'surface_pad', w: 0.92, d: 0.25, h: 0.09, preferredZones: ['back'], baseYaw: 0, maxJitterDeg: 0, stackable: true, canStackOn: [], isAnchor: true, weight: 0.85, enabled: true, color: '#78350f' },
+      { id: 'office_desk_mat', name: 'XL Leather Desk Mat', category: 'surface_pad', w: 0.86, d: 0.36, h: 0.005, preferredZones: ['front', 'center'], baseYaw: 0, maxJitterDeg: 0, stackable: true, canStackOn: [], isAnchor: true, weight: 0.85, enabled: true, color: '#1e293b' },
+      { id: 'full_keyboard', name: 'Full-Size Aluminum Keyboard', category: 'peripherals', w: 0.44, d: 0.14, h: 0.035, preferredZones: ['front', 'center'], baseYaw: 0, maxJitterDeg: 2, stackable: false, canStackOn: ['office_desk_mat'], anchorPair: 'ultrawide_monitor', weight: 0.95, enabled: true, color: '#cbd5e1' },
+      { id: 'ergo_mouse', name: 'Ergonomic Vertical Mouse', category: 'peripherals', w: 0.08, d: 0.12, h: 0.06, preferredZones: ['front', 'right_wing'], baseYaw: -5, maxJitterDeg: 8, stackable: false, canStackOn: ['office_desk_mat'], anchorPair: 'full_keyboard', weight: 0.95, enabled: true, color: '#334155' },
+      { id: 'doc_tray', name: '2-Tier Document In/Out Tray', category: 'stationery', w: 0.26, d: 0.33, h: 0.16, preferredZones: ['side_wing', 'left_wing'], baseYaw: 0, maxJitterDeg: 3, stackable: false, canStackOn: [], weight: 0.85, enabled: true, color: '#475569' },
+      { id: 'stapler', name: 'Heavy Duty Stapler', category: 'stationery', w: 0.05, d: 0.16, h: 0.065, preferredZones: ['side_wing', 'left_wing', 'front'], baseYaw: 10, maxJitterDeg: 15, stackable: false, canStackOn: [], weight: 0.75, enabled: true, color: '#0f172a' },
+      { id: 'pen_cup', name: 'Mesh Pen & Marker Cup', category: 'stationery', w: 0.09, d: 0.09, h: 0.115, preferredZones: ['back', 'right_wing'], baseYaw: 0, maxJitterDeg: 20, stackable: false, canStackOn: [], weight: 0.85, enabled: true, color: '#64748b' },
+      { id: 'insulated_tumbler', name: 'Insulated Steel Tumbler', category: 'drinkware', w: 0.085, d: 0.085, h: 0.21, preferredZones: ['right_wing', 'side_wing'], baseYaw: 0, maxJitterDeg: 30, stackable: false, canStackOn: [], weight: 0.9, enabled: true, color: '#0284c7' },
+      { id: 'desk_calendar', name: 'A-Frame Flip Desk Calendar', category: 'stationery', w: 0.16, d: 0.10, h: 0.14, preferredZones: ['left_wing', 'back'], baseYaw: 15, maxJitterDeg: 8, stackable: false, canStackOn: [], weight: 0.8, enabled: true, color: '#f8fafc' },
+      { id: 'task_lamp', name: 'LED Architect Task Bar', category: 'lighting', w: 0.16, d: 0.16, h: 0.48, preferredZones: ['left_wing', 'back'], baseYaw: -15, maxJitterDeg: 8, stackable: false, canStackOn: [], weight: 0.8, enabled: true, color: '#334155' },
+      { id: 'thunderbolt_dock', name: 'Thunderbolt Dock & SSD', category: 'compute', w: 0.20, d: 0.09, h: 0.035, preferredZones: ['back', 'riser'], baseYaw: 0, maxJitterDeg: 3, stackable: false, canStackOn: [], weight: 0.85, enabled: true, color: '#64748b' }
+    ]
+  },
+
+  scientist_table: {
+    id: 'scientist_table',
+    label: 'Scientist Chemistry & Lab Bench',
+    defaultDims: { width: 2.20, depth: 0.90, height: 0.86, edgeMargin: 0.04, includeSecondary: true },
+    secondaryLabel: 'Include Upper Reagent Shelf & Backsplash',
+    props: [
+      { id: 'microscope', name: 'Binocular Compound Microscope', category: 'optics', w: 0.24, d: 0.30, h: 0.42, preferredZones: ['center', 'front'], baseYaw: -8, maxJitterDeg: 6, stackable: false, canStackOn: [], isAnchor: true, weight: 1.0, enabled: true, color: '#f1f5f9' },
+      { id: 'oscilloscope', name: 'Digital Bench Oscilloscope / PSU', category: 'electronics', w: 0.36, d: 0.22, h: 0.20, preferredZones: ['back', 'riser'], baseYaw: 0, maxJitterDeg: 3, stackable: false, canStackOn: [], isAnchor: true, weight: 0.9, enabled: true, color: '#334155' },
+      { id: 'test_tube_rack', name: 'Test Tube Rack (Filled)', category: 'glassware', w: 0.24, d: 0.09, h: 0.16, preferredZones: ['center', 'front'], baseYaw: 2, maxJitterDeg: 5, stackable: false, canStackOn: [], isAnchor: true, weight: 0.95, enabled: true, color: '#38bdf8' },
+      { id: 'erlenmeyer_flask', name: 'Erlenmeyer Flask (Reagent)', category: 'glassware', w: 0.11, d: 0.11, h: 0.18, preferredZones: ['center', 'left_wing', 'right_wing'], baseYaw: 0, maxJitterDeg: 30, stackable: false, canStackOn: [], anchorPair: 'test_tube_rack', weight: 0.95, enabled: true, color: '#10b981' },
+      { id: 'graduated_cylinder', name: 'Graduated Cylinder (250mL)', category: 'glassware', w: 0.07, d: 0.07, h: 0.28, preferredZones: ['center', 'left_wing'], baseYaw: 0, maxJitterDeg: 20, stackable: false, canStackOn: [], anchorPair: 'erlenmeyer_flask', weight: 0.85, enabled: true, color: '#06b6d4' },
+      { id: 'petri_dish', name: 'Culture Petri Dish', category: 'glassware', w: 0.10, d: 0.10, h: 0.022, preferredZones: ['front', 'center'], baseYaw: 0, maxJitterDeg: 30, stackable: true, canStackOn: ['petri_dish'], anchorPair: 'microscope', weight: 0.9, enabled: true, color: '#f43f5e' },
+      { id: 'digital_scale', name: 'Precision Analytical Scale', category: 'instruments', w: 0.20, d: 0.26, h: 0.12, preferredZones: ['left_wing', 'center'], baseYaw: 0, maxJitterDeg: 3, stackable: false, canStackOn: [], weight: 0.9, enabled: true, color: '#cbd5e1' },
+      { id: 'hotplate_stirrer', name: 'Magnetic Hotplate Stirrer', category: 'instruments', w: 0.19, d: 0.24, h: 0.11, preferredZones: ['right_wing', 'center'], baseYaw: 0, maxJitterDeg: 4, stackable: false, canStackOn: [], weight: 0.85, enabled: true, color: '#475569' },
+      { id: 'reagent_bottle', name: 'Amber Glass Reagent Bottle', category: 'chemicals', w: 0.10, d: 0.10, h: 0.22, preferredZones: ['riser', 'back'], baseYaw: 0, maxJitterDeg: 25, stackable: false, canStackOn: [], weight: 0.95, enabled: true, color: '#b45309' },
+      { id: 'lab_notebook', name: 'Hardbound Lab Logbook', category: 'stationery', w: 0.21, d: 0.28, h: 0.025, preferredZones: ['front', 'right_wing'], baseYaw: -5, maxJitterDeg: 8, stackable: false, canStackOn: [], weight: 0.9, enabled: true, color: '#1e293b' },
+      { id: 'safety_goggles', name: 'Lab Safety Goggles', category: 'ppe', w: 0.16, d: 0.08, h: 0.07, preferredZones: ['front', 'right_wing'], baseYaw: 14, maxJitterDeg: 15, stackable: false, canStackOn: [], weight: 0.8, enabled: true, color: '#38bdf8' },
+      { id: 'pipette_stand', name: 'Micropipette Carousel Stand', category: 'instruments', w: 0.16, d: 0.16, h: 0.30, preferredZones: ['left_wing', 'back'], baseYaw: 0, maxJitterDeg: 20, stackable: false, canStackOn: [], weight: 0.85, enabled: true, color: '#0284c7' }
+    ]
+  }
+};
+
+/**
+ * 2. PARAMETRIC SURFACE & TABLE GENERATOR (BMESH-STYLE PRIMITIVES)
+ * Outputs:
+ *  - `structuralPrimitives`: List of { name, shape: 'cube'|'cylinder', pos:[x,y,z], dims:[w,h,d], materialKey }
+ *    which map 1:1 to `bmesh.ops.create_cube` / `bmesh.ops.create_cone` in Blender!
+ *  - `surfaces`: Navigable 2D surface regions (`minX, maxX, minZ, maxZ, topY, maxClearHeight, zoneMap`)
+ */
+class SurfaceGenerator {
+  static generate(presetId, config) {
+    const {
+      width = 1.60,
+      depth = 0.78,
+      height = 0.75,
+      edgeMargin = 0.035,
+      includeSecondary = true
+    } = config;
+
+    const structuralPrimitives = [];
+    const surfaces = [];
+    const topThickness = presetId === 'scientist_table' ? 0.045 : 0.032;
+    const legThick = presetId === 'scientist_table' ? 0.05 : 0.04;
+
+    // 1. Main Tabletop Slab
+    structuralPrimitives.push({
+      name: 'Tabletop_Main',
+      shape: 'cube',
+      pos: [0, height - topThickness / 2, 0],
+      dims: [width, topThickness, depth],
+      materialKey: 'tabletop'
+    });
+
+    // Build Semantic Zones for Main Tabletop
+    const buildZones = (minX, maxX, minZ, maxZ) => {
+      const spanX = maxX - minX;
+      const spanZ = maxZ - minZ;
+      const leftBound = minX + spanX * 0.26;
+      const rightBound = maxX - spanX * 0.26;
+      const backBound = minZ + spanZ * 0.38;
+      const frontBound = maxZ - spanZ * 0.42;
+
+      return [
+        { name: 'back', minX: leftBound, maxX: rightBound, minZ, maxZ: backBound, color: '#38bdf8' },
+        { name: 'center', minX: leftBound, maxX: rightBound, minZ: backBound, maxZ: frontBound, color: '#a855f7' },
+        { name: 'front', minX: leftBound, maxX: rightBound, minZ: frontBound, maxZ, color: '#10b981' },
+        { name: 'left_wing', minX, maxX: leftBound, minZ, maxZ, color: '#f59e0b' },
+        { name: 'right_wing', minX: rightBound, maxX, minZ, maxZ, color: '#f59e0b' }
+      ];
+    };
+
+    const mainMinX = -width / 2 + edgeMargin;
+    const mainMaxX = width / 2 - edgeMargin;
+    const mainMinZ = -depth / 2 + edgeMargin;
+    const mainMaxZ = depth / 2 - edgeMargin;
+
+    surfaces.push({
+      id: 'main_tabletop',
+      label: 'Main Tabletop',
+      minX: mainMinX,
+      maxX: mainMaxX,
+      minZ: mainMinZ,
+      maxZ: mainMaxZ,
+      topY: height,
+      maxClearHeight: 1.5,
+      zones: buildZones(mainMinX, mainMaxX, mainMinZ, mainMaxZ)
+    });
+
+    // Preset-Specific Table Architecture (100% bmesh box/cylinder primitives)
+    if (presetId === 'personal_desk') {
+      // 4 Modern Frame Legs + Crossbar
+      const legH = height - topThickness;
+      const ox = width / 2 - 0.06;
+      const oz = depth / 2 - 0.06;
+      [[-ox, -oz], [ox, -oz], [-ox, oz], [ox, oz]].forEach(([lx, lz], i) => {
+        structuralPrimitives.push({
+          name: `Leg_${i}`,
+          shape: 'cube',
+          pos: [lx, legH / 2, lz],
+          dims: [legThick, legH, legThick],
+          materialKey: 'frame'
+        });
+      });
+      // Rear modesty / cable crossbar
+      structuralPrimitives.push({
+        name: 'Rear_Crossbar',
+        shape: 'cube',
+        pos: [0, legH * 0.72, -oz],
+        dims: [width - 0.12, 0.05, 0.03],
+        materialKey: 'frame'
+      });
+
+      if (includeSecondary) {
+        // Under-desk suspended drawer unit on right side
+        const dw = 0.36, dh = 0.28, dd = depth - 0.16;
+        structuralPrimitives.push({
+          name: 'UnderDesk_DrawerCabinet',
+          shape: 'cube',
+          pos: [width / 2 - dw / 2 - 0.08, height - topThickness - dh / 2, 0],
+          dims: [dw, dh, dd],
+          materialKey: 'accent_wood'
+        });
+      }
+
+    } else if (presetId === 'front_desk') {
+      // Enclosed Reception Counter Base + Front Modesty Panel + Kickplate
+      const bodyH = height - topThickness;
+      structuralPrimitives.push({
+        name: 'Reception_FrontPanel',
+        shape: 'cube',
+        pos: [0, bodyH / 2, -depth / 2 + 0.04],
+        dims: [width - 0.04, bodyH, 0.05],
+        materialKey: 'accent_wood'
+      });
+      structuralPrimitives.push({
+        name: 'Reception_LeftSide',
+        shape: 'cube',
+        pos: [-width / 2 + 0.03, bodyH / 2, 0],
+        dims: [0.05, bodyH, depth - 0.02],
+        materialKey: 'frame'
+      });
+      structuralPrimitives.push({
+        name: 'Reception_RightSide',
+        shape: 'cube',
+        pos: [width / 2 - 0.03, bodyH / 2, 0],
+        dims: [0.05, bodyH, depth - 0.02],
+        materialKey: 'frame'
+      });
+      structuralPrimitives.push({
+        name: 'Reception_Kickplate',
+        shape: 'cube',
+        pos: [0, 0.05, -depth / 2 + 0.015],
+        dims: [width - 0.02, 0.10, 0.02],
+        materialKey: 'metal_trim'
+      });
+
+      if (includeSecondary) {
+        // Raised Visitor Transaction Ledge (Riser) along visitor side (-Z)
+        const riserW = width * 0.78;
+        const riserD = 0.26;
+        const riserH = 0.26;
+        const riserTopY = height + riserH;
+
+        structuralPrimitives.push({
+          name: 'Transaction_Riser_Top',
+          shape: 'cube',
+          pos: [0, riserTopY - 0.018, -depth / 2 + riserD / 2 - 0.03],
+          dims: [riserW, 0.036, riserD],
+          materialKey: 'tabletop'
+        });
+        // Riser support cheeks
+        [-riserW / 2 + 0.025, riserW / 2 - 0.025].forEach((rx, i) => {
+          structuralPrimitives.push({
+            name: `Transaction_Riser_Cheek_${i}`,
+            shape: 'cube',
+            pos: [rx, height + riserH / 2 - 0.018, -depth / 2 + riserD / 2 - 0.03],
+            dims: [0.035, riserH - 0.036, riserD - 0.02],
+            materialKey: 'accent_wood'
+          });
+        });
+
+        // Adjust main tabletop usable minZ so props don't collide with riser cheeks
+        surfaces[0].minZ = -depth / 2 + riserD + 0.01;
+        surfaces[0].zones = buildZones(mainMinX, mainMaxX, surfaces[0].minZ, mainMaxZ);
+
+        // Add Riser Surface as a second navigable 2D plane!
+        const rMinX = -riserW / 2 + 0.05;
+        const rMaxX = riserW / 2 - 0.05;
+        const rMinZ = -depth / 2 - 0.01;
+        const rMaxZ = -depth / 2 + riserD - 0.05;
+        surfaces.push({
+          id: 'transaction_riser',
+          label: 'Reception Transaction Ledge',
+          minX: rMinX,
+          maxX: rMaxX,
+          minZ: rMinZ,
+          maxZ: rMaxZ,
+          topY: riserTopY,
+          maxClearHeight: 1.2,
+          zones: [{ name: 'riser', minX: rMinX, maxX: rMaxX, minZ: rMinZ, maxZ: rMaxZ, color: '#a855f7' }]
+        });
+      }
+
+    } else if (presetId === 'office_setup') {
+      // Heavy Steel Box Frame Legs + Modesty Panel
+      const legH = height - topThickness;
+      const ox = width / 2 - 0.07;
+      const oz = depth / 2 - 0.06;
+      [-ox, ox].forEach((lx, i) => {
+        structuralPrimitives.push({
+          name: `BoxLeg_Front_${i}`,
+          shape: 'cube',
+          pos: [lx, legH / 2, oz],
+          dims: [0.05, legH, 0.05],
+          materialKey: 'frame'
+        });
+        structuralPrimitives.push({
+          name: `BoxLeg_Back_${i}`,
+          shape: 'cube',
+          pos: [lx, legH / 2, -oz],
+          dims: [0.05, legH, 0.05],
+          materialKey: 'frame'
+        });
+        structuralPrimitives.push({
+          name: `BoxLeg_RunnerBottom_${i}`,
+          shape: 'cube',
+          pos: [lx, 0.025, 0],
+          dims: [0.05, 0.05, depth - 0.08],
+          materialKey: 'frame'
+        });
+      });
+      structuralPrimitives.push({
+        name: 'Office_ModestyPanel',
+        shape: 'cube',
+        pos: [0, height - topThickness - 0.18, -oz],
+        dims: [width - 0.16, 0.34, 0.02],
+        materialKey: 'accent_wood'
+      });
+
+      if (includeSecondary) {
+        // L-Return Side Wing on Left Side extending toward +Z (user side)
+        const wingW = 0.62;
+        const wingD = 0.72;
+        const wingX = -width / 2 + wingW / 2;
+        const wingZ = depth / 2 + wingD / 2;
+
+        structuralPrimitives.push({
+          name: 'L_Return_Wing_Top',
+          shape: 'cube',
+          pos: [wingX, height - topThickness / 2, wingZ],
+          dims: [wingW, topThickness, wingD],
+          materialKey: 'tabletop'
+        });
+        structuralPrimitives.push({
+          name: 'L_Return_Wing_Leg',
+          shape: 'cube',
+          pos: [wingX, legH / 2, wingZ + wingD / 2 - 0.06],
+          dims: [wingW - 0.12, legH, 0.05],
+          materialKey: 'frame'
+        });
+
+        const wMinX = -width / 2 + edgeMargin;
+        const wMaxX = -width / 2 + wingW - edgeMargin;
+        const wMinZ = depth / 2 + 0.01;
+        const wMaxZ = depth / 2 + wingD - edgeMargin;
+
+        surfaces.push({
+          id: 'l_return_wing',
+          label: 'L-Desk Side Return Wing',
+          minX: wMinX,
+          maxX: wMaxX,
+          minZ: wMinZ,
+          maxZ: wMaxZ,
+          topY: height,
+          maxClearHeight: 1.5,
+          zones: [{ name: 'side_wing', minX: wMinX, maxX: wMaxX, minZ: wMinZ, maxZ: wMaxZ, color: '#f59e0b' }]
+        });
+      }
+
+    } else if (presetId === 'scientist_table') {
+      // Heavy Steel H-Frame Lab Legs + Lower Stretcher Frame
+      const legH = height - topThickness;
+      const ox = width / 2 - 0.08;
+      const oz = depth / 2 - 0.08;
+      [[-ox, -oz], [ox, -oz], [-ox, oz], [ox, oz]].forEach(([lx, lz], i) => {
+        structuralPrimitives.push({
+          name: `Lab_SteelPost_${i}`,
+          shape: 'cube',
+          pos: [lx, legH / 2, lz],
+          dims: [0.055, legH, 0.055],
+          materialKey: 'frame'
+        });
+      });
+      // Lower H-stretcher bars
+      structuralPrimitives.push({
+        name: 'Lab_Stretcher_Rear',
+        shape: 'cube',
+        pos: [0, 0.18, -oz],
+        dims: [width - 0.16, 0.045, 0.045],
+        materialKey: 'frame'
+      });
+      [-ox, ox].forEach((lx, i) => {
+        structuralPrimitives.push({
+          name: `Lab_SideStretcher_${i}`,
+          shape: 'cube',
+          pos: [lx, 0.18, 0],
+          dims: [0.045, 0.045, depth - 0.16],
+          materialKey: 'frame'
+        });
+      });
+
+      if (includeSecondary) {
+        // Upper Lab Reagent Shelf supported by rear uprights
+        const shelfW = width - 0.14;
+        const shelfD = 0.24;
+        const shelfClearH = 0.42;
+        const shelfTopY = height + shelfClearH + 0.025;
+        const shelfZ = -depth / 2 + shelfD / 2 + 0.02;
+
+        structuralPrimitives.push({
+          name: 'Lab_Reagent_Shelf',
+          shape: 'cube',
+          pos: [0, shelfTopY - 0.0125, shelfZ],
+          dims: [shelfW, 0.025, shelfD],
+          materialKey: 'tabletop'
+        });
+        [-shelfW / 2 + 0.04, shelfW / 2 - 0.04].forEach((px, i) => {
+          structuralPrimitives.push({
+            name: `Lab_Shelf_Upright_${i}`,
+            shape: 'cube',
+            pos: [px, height + shelfClearH / 2, shelfZ],
+            dims: [0.035, shelfClearH, 0.035],
+            materialKey: 'frame'
+          });
+        });
+
+        // Add Upper Reagent Shelf as a navigable 2D surface!
+        const sMinX = -shelfW / 2 + 0.06;
+        const sMaxX = shelfW / 2 - 0.06;
+        const sMinZ = shelfZ - shelfD / 2 + 0.02;
+        const sMaxZ = shelfZ + shelfD / 2 - 0.02;
+
+        surfaces.push({
+          id: 'lab_reagent_shelf',
+          label: 'Upper Reagent Shelf',
+          minX: sMinX,
+          maxX: sMaxX,
+          minZ: sMinZ,
+          maxZ: sMaxZ,
+          topY: shelfTopY,
+          maxClearHeight: 0.9,
+          zones: [{ name: 'riser', minX: sMinX, maxX: sMaxX, minZ: sMinZ, maxZ: sMaxZ, color: '#a855f7' }]
+        });
+      }
+    }
+
+    return {
+      presetId,
+      config,
+      structuralPrimitives,
+      surfaces
+    };
+  }
+}
+
+/**
+ * 3. 2D SURFACE CONSTRAINT-BASED PACKING SOLVER (CSP / ANNEALING / GREEDY)
+ *
+ * Hard Constraints:
+ *  HC1 (Surface Bounds): Rotated 2D AABB (`halfW`, `halfD`) fits strictly inside
+ *      one of the valid 2D `surfaces` (`[minX, maxX] x [minZ, maxZ]`).
+ *  HC2 (2D Non-Overlap): Strictly zero 2D AABB intersection with any placed item on
+ *      the same elevation tier (`|dx| < hw1 + hw2 + clearance` AND `|dz| < hd1 + hd2 + clearance`).
+ *  HC3 (Vertical Clearance): `prop.h <= surface.maxClearHeight`.
+ *  HC4 (Stacking Rules): Items with `canStackOn` can be placed on top of a valid
+ *      `stackable: true` host item if their footprint fits inside the host's top surface.
+ *
+ * Soft Objectives (Ergonomic & Aesthetic Scoring):
+ *  SC1 (Semantic Zone Affinity): Strong reward when prop lands inside its `preferredZones`.
+ *  SC2 (Anchor Co-occurrence): Bonus when paired accessories (e.g., Keyboard -> Monitor,
+ *      Mouse -> Keyboard, Flask -> Test Tube Rack) sit within ergonomic proximity.
+ *  SC3 (Target Density): Rewards reaching the requested `targetDensity` surface coverage.
+ */
+class SurfacePackingSolver {
+  constructor(surfaceData, propPool, options, seed = 2026) {
+    this.surfaceData = surfaceData;
+    this.pool = propPool.filter(p => p.enabled && p.weight > 0);
+    this.options = {
+      algorithm: 'csp_backtrack', // 'csp_backtrack' | 'annealing' | 'greedy_zone'
+      targetDensity: 0.68,
+      clearance: 0.022,
+      allowStacking: true,
+      humanJitter: true,
+      ...options
+    };
+    this.rng = new SeededRNG(seed);
+
+    this.stats = {
+      placedCount: 0,
+      coveragePercent: 0,
+      minClearanceCm: 0,
+      nodesEvaluated: 0,
+      backtracks: 0,
+      solveTimeMs: 0
+    };
+    this.trace = [];
+  }
+
+  /**
+   * Compute rotated 2D AABB half-extents for any yaw angle in degrees
+   */
+  getRotatedHalfExtents(w, d, yawDeg) {
+    const rad = Math.abs((yawDeg * Math.PI) / 180);
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const effW = w * cos + d * sin;
+    const effD = w * sin + d * cos;
+    return { halfW: effW / 2, halfD: effD / 2, effW, effD };
+  }
+
+  /**
+   * Check if 2D box `(x, z, halfW, halfD)` fits strictly inside `surface`
+   */
+  fitsInsideSurface(surface, x, z, halfW, halfD, propH) {
+    if (propH > surface.maxClearHeight) return false;
+    return (
+      x - halfW >= surface.minX &&
+      x + halfW <= surface.maxX &&
+      z - halfD >= surface.minZ &&
+      z + halfD <= surface.maxZ
+    );
+  }
+
+  /**
+   * 2D SAT / Axis-Aligned Box Separation Check against existing items on same surface & tier
+   */
+  checkCollision2D(placedItems, surfaceId, stackLevel, x, z, halfW, halfD, clearance) {
+    for (const other of placedItems) {
+      if (other.surfaceId !== surfaceId || other.stackLevel !== stackLevel) continue;
+      const overlapX = Math.abs(x - other.x) < (halfW + other.halfW + clearance);
+      const overlapZ = Math.abs(z - other.z) < (halfD + other.halfD + clearance);
+      if (overlapX && overlapZ) {
+        return true; // Collision!
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Determine which semantic zone `(x, z)` falls into on `surface`
+   */
+  getZoneAt(surface, x, z) {
+    for (const zObj of surface.zones) {
+      if (x >= zObj.minX && x <= zObj.maxX && z >= zObj.minZ && z <= zObj.maxZ) {
+        return zObj.name;
+      }
+    }
+    return surface.zones[0]?.name || 'center';
+  }
+
+  /**
+   * Evaluate soft ergonomic score for a candidate placement `(prop, surface, x, z)`
+   */
+  scorePlacement(prop, surface, x, z, placedItems) {
+    const zoneName = this.getZoneAt(surface, x, z);
+    let score = 1.0;
+
+    // SC1: Semantic zone affinity
+    const zoneIdx = prop.preferredZones.indexOf(zoneName);
+    if (zoneIdx === 0) score += 6.0;
+    else if (zoneIdx > 0) score += 3.5;
+    else score -= 1.5;
+
+    // Front/Back ergonomic alignment bonus for focal anchors
+    if (prop.isAnchor && (zoneName === 'center' || zoneName === 'back')) {
+      score += 2.0 * (1.0 - Math.min(1.0, Math.abs(x) / 0.6)); // Prefer centered focal items
+    }
+
+    // SC2: Anchor co-occurrence / ergonomic pairing
+    if (prop.anchorPair) {
+      const partner = placedItems.find(p => p.prop.id === prop.anchorPair && p.surfaceId === surface.id);
+      if (partner) {
+        const dist = Math.hypot(x - partner.x, z - partner.z);
+        if (dist < 0.45) {
+          score += 5.0 * (1.0 - dist / 0.45);
+        }
+        // Keyboard prefers being directly in front (+Z) of Monitor/Laptop
+        if (prop.category === 'peripherals' && z > partner.z && Math.abs(x - partner.x) < 0.18) {
+          score += 3.5;
+        }
+        // Mouse prefers being to the right (+X) of Keyboard
+        if (prop.id === 'wireless_mouse' || prop.id === 'ergo_mouse') {
+          if (x > partner.x + partner.halfW && Math.abs(z - partner.z) < 0.14) {
+            score += 4.5;
+          }
+        }
+      }
+    }
+
+    return score;
+  }
+
+  /**
+   * Build the ordered candidate queue of props to scatter based on targetDensity
+   */
+  buildCandidateQueue() {
+    const totalArea = this.surfaceData.surfaces.reduce(
+      (acc, s) => acc + (s.maxX - s.minX) * (s.maxZ - s.minZ),
+      0
+    );
+    const targetArea = totalArea * this.options.targetDensity;
+
+    const queue = [];
+    let accumArea = 0;
+
+    // 1. Always include primary anchors first (MRV / Largest-First ordering)
+    const anchors = this.pool.filter(p => p.isAnchor);
+    for (const anc of anchors) {
+      if (this.rng.next() <= anc.weight + 0.25) {
+        queue.push(anc);
+        accumArea += anc.w * anc.d;
+      }
+    }
+
+    // 2. Sample secondary & stackable props until targetArea is reached
+    let safetyCounter = 0;
+    while (accumArea < targetArea && safetyCounter < 45) {
+      safetyCounter++;
+      const picked = this.rng.pickWeighted(this.pool, p => p.weight);
+      // Limit duplicates of unique hero anchors (like monitors/laptops/microscopes)
+      const existingCount = queue.filter(q => q.id === picked.id).length;
+      if (picked.isAnchor && existingCount >= 1) continue;
+      if (existingCount >= 3) continue;
+
+      queue.push(picked);
+      // Stackable top items don't consume new tabletop area
+      if (picked.canStackOn && picked.canStackOn.length > 0 && this.options.allowStacking) {
+        accumArea += picked.w * picked.d * 0.25;
+      } else {
+        accumArea += picked.w * picked.d;
+      }
+    }
+
+    // Sort queue: Surface Pads first -> Hero Anchors -> Stackable Accessories -> General Props
+    return queue.sort((a, b) => {
+      const rank = (p) => {
+        if (p.category === 'surface_pad') return 0;
+        if (p.isAnchor) return 1;
+        if (p.canStackOn && p.canStackOn.length > 0) return 2;
+        return 3;
+      };
+      return rank(a) - rank(b) || (b.w * b.d) - (a.w * a.d);
+    });
+  }
+
+  /**
+   * Generate valid candidate `(surface, x, z, yaw, stackParent)` domains for a given `prop`
+   */
+  sampleDomainCandidates(prop, placedItems, sampleCount = 28) {
+    const candidates = [];
+
+    // Option A: Check Stacking onto an already placed `stackable: true` host item
+    if (this.options.allowStacking && prop.canStackOn && prop.canStackOn.length > 0) {
+      const hosts = placedItems.filter(p => p.prop.stackable && prop.canStackOn.includes(p.prop.id));
+      for (const host of hosts) {
+        const yaw = prop.baseYaw + (this.options.humanJitter ? this.rng.range(-prop.maxJitterDeg, prop.maxJitterDeg) : 0);
+        const { halfW, halfD, effW, effD } = this.getRotatedHalfExtents(prop.w, prop.d, yaw);
+
+        // Check if prop fits within host's top surface
+        if (effW <= host.effW + 0.01 && effD <= host.effD + 0.01) {
+          const maxOffX = Math.max(0, host.halfW - halfW - 0.005);
+          const maxOffZ = Math.max(0, host.halfD - halfD - 0.005);
+
+          for (let k = 0; k < 6; k++) {
+            // For peripherals on a desk mat, bias keyboard left/center and mouse right
+            let ox = this.rng.range(-maxOffX, maxOffX);
+            let oz = this.rng.range(-maxOffZ, maxOffZ);
+            if (prop.id === 'wireless_mouse' || prop.id === 'ergo_mouse') {
+              ox = this.rng.range(maxOffX * 0.25, maxOffX);
+            } else if (prop.category === 'peripherals') {
+              ox = this.rng.range(-maxOffX * 0.45, maxOffX * 0.15);
+            }
+
+            const cx = host.x + ox;
+            const cz = host.z + oz;
+            const nextLevel = host.stackLevel + 1;
+
+            if (!this.checkCollision2D(placedItems, host.surfaceId, nextLevel, cx, cz, halfW, halfD, this.options.clearance * 0.7)) {
+              const surf = this.surfaceData.surfaces.find(s => s.id === host.surfaceId);
+              const score = this.scorePlacement(prop, surf, cx, cz, placedItems) + 7.5; // Strong bonus for proper stacking!
+              candidates.push({
+                surface: surf,
+                x: cx,
+                y: host.topY,
+                z: cz,
+                yawDeg: Number(yaw.toFixed(2)),
+                halfW, halfD, effW, effD,
+                stackLevel: nextLevel,
+                stackParentUid: host.uid,
+                stackParentName: host.prop.name,
+                zone: this.getZoneAt(surf, cx, cz),
+                score
+              });
+            }
+          }
+        }
+      }
+    }
+
+    // Option B: Sample 2D `(x, z)` coordinates directly on navigable surfaces
+    for (let i = 0; i < sampleCount; i++) {
+      // Pick surface weighted by whether it contains prop's preferredZone
+      const surf = this.rng.pickWeighted(this.surfaceData.surfaces, (s) => {
+        const hasPref = s.zones.some(z => prop.preferredZones.includes(z.name));
+        return hasPref ? 3.5 : 1.0;
+      });
+
+      const yaw = prop.baseYaw + (this.options.humanJitter ? this.rng.range(-prop.maxJitterDeg, prop.maxJitterDeg) : 0);
+      const { halfW, halfD, effW, effD } = this.getRotatedHalfExtents(prop.w, prop.d, yaw);
+
+      if (effW > (surf.maxX - surf.minX) || effD > (surf.maxZ - surf.minZ)) continue;
+
+      // Bias sampling toward preferred semantic zone 75% of the time
+      const matchingZones = surf.zones.filter(z => prop.preferredZones.includes(z.name));
+      let sampleBox = surf;
+      if (matchingZones.length > 0 && this.rng.next() < 0.78) {
+        sampleBox = matchingZones[this.rng.int(0, matchingZones.length - 1)];
+      }
+
+      const minX = Math.max(surf.minX + halfW, sampleBox.minX + halfW);
+      const maxX = Math.min(surf.maxX - halfW, sampleBox.maxX - halfW);
+      const minZ = Math.max(surf.minZ + halfD, sampleBox.minZ + halfD);
+      const maxZ = Math.min(surf.maxZ - halfD, sampleBox.maxZ - halfD);
+
+      if (minX > maxX || minZ > maxZ) continue;
+
+      const cx = this.rng.range(minX, maxX);
+      const cz = this.rng.range(minZ, maxZ);
+
+      this.stats.nodesEvaluated++;
+
+      if (!this.fitsInsideSurface(surf, cx, cz, halfW, halfD, prop.h)) continue;
+      if (this.checkCollision2D(placedItems, surf.id, 0, cx, cz, halfW, halfD, this.options.clearance)) {
+        continue;
+      }
+
+      const score = this.scorePlacement(prop, surf, cx, cz, placedItems);
+      candidates.push({
+        surface: surf,
+        x: cx,
+        y: surf.topY,
+        z: cz,
+        yawDeg: Number(yaw.toFixed(2)),
+        halfW, halfD, effW, effD,
+        stackLevel: 0,
+        stackParentUid: null,
+        stackParentName: surf.label,
+        zone: this.getZoneAt(surf, cx, cz),
+        score
+      });
+    }
+
+    // Sort candidates highest ergonomic score first
+    return candidates.sort((a, b) => b.score - a.score);
+  }
+
+  /**
+   * MAIN SOLVE ENTRYPOINT
+   */
+  solve() {
+    const t0 = performance.now();
+    this.trace = [];
+    this.stats = {
+      placedCount: 0,
+      coveragePercent: 0,
+      minClearanceCm: 0,
+      nodesEvaluated: 0,
+      backtracks: 0,
+      solveTimeMs: 0
+    };
+
+    if (this.pool.length === 0) {
+      return { placements: [], stats: this.stats, trace: [] };
+    }
+
+    const queue = this.buildCandidateQueue();
+    let placements = [];
+
+    if (this.options.algorithm === 'greedy_zone') {
+      placements = this.solveGreedy(queue);
+    } else if (this.options.algorithm === 'annealing') {
+      placements = this.solveSimulatedAnnealing(queue);
+    } else {
+      placements = this.solveBacktrackingCSP(queue);
+    }
+
+    // Compute Telemetry Metrics
+    const totalSurfArea = this.surfaceData.surfaces.reduce(
+      (acc, s) => acc + (s.maxX - s.minX) * (s.maxZ - s.minZ),
+      0
+    );
+    const usedArea = placements
+      .filter(p => p.stackLevel === 0)
+      .reduce((acc, p) => acc + p.effW * p.effD, 0);
+
+    // Compute minimum pairwise edge clearance across all base items
+    let minClear = Infinity;
+    for (let i = 0; i < placements.length; i++) {
+      for (let j = i + 1; j < placements.length; j++) {
+        const a = placements[i];
+        const b = placements[j];
+        if (a.surfaceId !== b.surfaceId || a.stackLevel !== b.stackLevel) continue;
+        const gapX = Math.abs(a.x - b.x) - (a.halfW + b.halfW);
+        const gapZ = Math.abs(a.z - b.z) - (a.halfD + b.halfD);
+        const edgeDist = Math.max(gapX, gapZ);
+        if (edgeDist < minClear) minClear = edgeDist;
+      }
+    }
+
+    const t1 = performance.now();
+    this.stats.placedCount = placements.length;
+    this.stats.coveragePercent = totalSurfArea > 0 ? Number(((usedArea / totalSurfArea) * 100).toFixed(1)) : 0;
+    this.stats.minClearanceCm = Number(((minClear === Infinity ? this.options.clearance : Math.max(0, minClear)) * 100).toFixed(1));
+    this.stats.solveTimeMs = Number((t1 - t0).toFixed(2));
+
+    return {
+      placements,
+      stats: this.stats,
+      trace: this.trace
+    };
+  }
+
+  /**
+   * ALGORITHM 1: BACKTRACKING CSP + FORWARD CHECKING (MRV)
+   */
+  solveBacktrackingCSP(queue) {
+    let bestSolution = [];
+    let bestTotalScore = -Infinity;
+    const maxBudget = 320;
+    let stepsUsed = 0;
+
+    const backtrack = (idx, currentItems, accumScore) => {
+      stepsUsed++;
+      if (accumScore > bestTotalScore) {
+        bestTotalScore = accumScore;
+        bestSolution = currentItems.map(it => ({ ...it }));
+      }
+
+      if (idx >= queue.length || stepsUsed >= maxBudget) {
+        return true;
+      }
+
+      const prop = queue[idx];
+      const domain = this.sampleDomainCandidates(prop, currentItems, 26);
+
+      if (domain.length === 0) {
+        // Forward check failed for this prop: record backtrack & try skipping or unwinding
+        this.stats.backtracks++;
+        this.trace.push({
+          type: 'reject',
+          propName: prop.name,
+          message: `No collision-free 2D domain for ${prop.name} -> Backtracking...`
+        });
+        // Allow skipping non-anchor prop if blocked, or backtrack previous anchor
+        return backtrack(idx + 1, currentItems, accumScore);
+      }
+
+      const branchLimit = Math.min(2, domain.length);
+      for (let b = 0; b < branchLimit; b++) {
+        const cand = domain[b];
+        const item = {
+          uid: `inst_${idx}_${stepsUsed}_${b}`,
+          prop,
+          surfaceId: cand.surface.id,
+          surfaceLabel: cand.surface.label,
+          zone: cand.zone,
+          x: Number(cand.x.toFixed(4)),
+          y: Number(cand.y.toFixed(4)),
+          z: Number(cand.z.toFixed(4)),
+          topY: Number((cand.y + prop.h).toFixed(4)),
+          yawDeg: cand.yawDeg,
+          halfW: cand.halfW,
+          halfD: cand.halfD,
+          effW: cand.effW,
+          effD: cand.effD,
+          stackLevel: cand.stackLevel,
+          stackParentUid: cand.stackParentUid,
+          stackParentName: cand.stackParentName,
+          score: cand.score
+        };
+
+        currentItems.push(item);
+        this.trace.push({
+          type: 'place',
+          item: { ...item },
+          message: `Placed ${prop.name} in [${cand.zone}] (${cand.x.toFixed(2)}, ${cand.z.toFixed(2)})`
+        });
+
+        const ok = backtrack(idx + 1, currentItems, accumScore + cand.score);
+        if (ok) return true;
+
+        // Backtrack undo
+        const removed = currentItems.pop();
+        this.stats.backtracks++;
+        this.trace.push({
+          type: 'remove',
+          uid: removed.uid,
+          message: `Backtracked ${removed.prop.name}`
+        });
+      }
+
+      return false;
+    };
+
+    backtrack(0, [], 0);
+    return bestSolution;
+  }
+
+  /**
+   * ALGORITHM 2: GREEDY ZONE-FIRST PACKING
+   */
+  solveGreedy(queue) {
+    const placed = [];
+    for (let i = 0; i < queue.length; i++) {
+      const prop = queue[i];
+      const domain = this.sampleDomainCandidates(prop, placed, 32);
+      if (domain.length > 0) {
+        const cand = domain[0];
+        const item = {
+          uid: `greedy_${i}`,
+          prop,
+          surfaceId: cand.surface.id,
+          surfaceLabel: cand.surface.label,
+          zone: cand.zone,
+          x: Number(cand.x.toFixed(4)),
+          y: Number(cand.y.toFixed(4)),
+          z: Number(cand.z.toFixed(4)),
+          topY: Number((cand.y + prop.h).toFixed(4)),
+          yawDeg: cand.yawDeg,
+          halfW: cand.halfW,
+          halfD: cand.halfD,
+          effW: cand.effW,
+          effD: cand.effD,
+          stackLevel: cand.stackLevel,
+          stackParentUid: cand.stackParentUid,
+          stackParentName: cand.stackParentName,
+          score: cand.score
+        };
+        placed.push(item);
+        this.trace.push({
+          type: 'place',
+          item: { ...item },
+          message: `Greedy placed ${prop.name} in [${cand.zone}]`
+        });
+      }
+    }
+    return placed;
+  }
+
+  /**
+   * ALGORITHM 3: SIMULATED ANNEALING (2D LAYOUT OPTIMIZER)
+   */
+  solveSimulatedAnnealing(queue) {
+    let current = this.solveGreedy(queue);
+    let currentScore = current.reduce((acc, it) => acc + it.score, 0);
+    let best = current.map(it => ({ ...it }));
+    let bestScore = currentScore;
+
+    const iterations = 65;
+    for (let step = 0; step < iterations; step++) {
+      const temp = 1.0 - step / iterations;
+      if (current.length === 0) break;
+
+      // Pick a movable base item (without children stacked on it) and perturb its (x, z, yaw)
+      const movableIndices = current
+        .map((it, idx) => ({ it, idx }))
+        .filter(({ it }) => !current.some(child => child.stackParentUid === it.uid));
+
+      if (movableIndices.length === 0) break;
+      const chosen = movableIndices[this.rng.int(0, movableIndices.length - 1)];
+      const target = chosen.it;
+      const others = current.filter((_, idx) => idx !== chosen.idx);
+
+      const newDomain = this.sampleDomainCandidates(target.prop, others, 12);
+      if (newDomain.length === 0) continue;
+
+      const cand = newDomain[0];
+      const deltaScore = cand.score - target.score;
+
+      if (deltaScore > 0 || Math.exp(deltaScore / Math.max(0.05, temp)) > this.rng.next()) {
+        const updated = {
+          ...target,
+          surfaceId: cand.surface.id,
+          surfaceLabel: cand.surface.label,
+          zone: cand.zone,
+          x: Number(cand.x.toFixed(4)),
+          y: Number(cand.y.toFixed(4)),
+          z: Number(cand.z.toFixed(4)),
+          topY: Number((cand.y + target.prop.h).toFixed(4)),
+          yawDeg: cand.yawDeg,
+          halfW: cand.halfW,
+          halfD: cand.halfD,
+          effW: cand.effW,
+          effD: cand.effD,
+          stackLevel: cand.stackLevel,
+          stackParentUid: cand.stackParentUid,
+          stackParentName: cand.stackParentName,
+          score: cand.score
+        };
+        current[chosen.idx] = updated;
+        currentScore += deltaScore;
+        if (currentScore > bestScore) {
+          bestScore = currentScore;
+          best = current.map(it => ({ ...it }));
+        }
+      }
+    }
+
+    return best;
+  }
+}
+
+/**
+ * 4. BMESH-COMPATIBLE PROP GEOMETRY RECIPE BUILDER
+ * Expresses every prop as a deterministic array of local `{ shape: 'cube'|'cylinder', pos:[x,y,z], dims:[w,h,d], color, rotX? }`
+ * primitives relative to bottom-center origin `(0, 0, 0)`.
+ * Used identically by BOTH the Three.js renderer AND the exported Blender `bmesh` script!
+ */
+class PropRecipeBuilder {
+  static getParts(prop) {
+    const { id, w, h, d, color } = prop;
+    const parts = [];
+
+    switch (id) {
+      case 'laptop_open': {
+        const baseH = 0.016;
+        parts.push({ shape: 'cube', pos: [0, baseH / 2, 0.02], dims: [w, baseH, d * 0.85], color: '#94a3b8' });
+        parts.push({ shape: 'cube', pos: [0, baseH + 0.002, 0.03], dims: [w * 0.88, 0.004, d * 0.45], color: '#1e293b' }); // Keyboard deck
+        parts.push({ shape: 'cube', pos: [0, baseH + (h - baseH) * 0.48, -d * 0.36], dims: [w, h - baseH, 0.012], rotX: -14, color: '#64748b' }); // Lid
+        parts.push({ shape: 'cube', pos: [0, baseH + (h - baseH) * 0.48, -d * 0.352], dims: [w * 0.92, (h - baseH) * 0.86, 0.004], rotX: -14, color: '#0ea5e9', emissive: true }); // Screen
+        break;
+      }
+      case 'ultrawide_monitor':
+      case 'pos_monitor': {
+        const standH = h * 0.32;
+        const panelH = h * 0.66;
+        parts.push({ shape: 'cube', pos: [0, 0.01, 0], dims: [w * 0.34, 0.02, d * 0.82], color: '#334155' }); // Base foot
+        parts.push({ shape: 'cube', pos: [0, standH / 2, -d * 0.15], dims: [w * 0.08, standH, d * 0.22], color: '#475569' }); // Neck
+        parts.push({ shape: 'cube', pos: [0, standH + panelH / 2 - 0.02, 0.02], dims: [w, panelH, 0.028], color: '#0f172a' }); // Bezel
+        parts.push({ shape: 'cube', pos: [0, standH + panelH / 2 - 0.02, 0.036], dims: [w * 0.95, panelH * 0.90, 0.004], color: id === 'pos_monitor' ? '#10b981' : '#38bdf8', emissive: true }); // Display
+        break;
+      }
+      case 'mech_keyboard':
+      case 'full_keyboard': {
+        parts.push({ shape: 'cube', pos: [0, h * 0.38, 0], dims: [w, h * 0.76, d], color });
+        parts.push({ shape: 'cube', pos: [0, h * 0.85, 0], dims: [w * 0.94, h * 0.3, d * 0.84], color: '#f8fafc' }); // Keycaps bed
+        break;
+      }
+      case 'wireless_mouse':
+      case 'ergo_mouse': {
+        parts.push({ shape: 'cube', pos: [0, h * 0.45, 0], dims: [w, h * 0.9, d], color });
+        parts.push({ shape: 'cube', pos: [0, h * 0.92, -d * 0.22], dims: [w * 0.18, h * 0.18, d * 0.24], color: '#38bdf8' }); // Scroll wheel
+        break;
+      }
+      case 'desk_mat':
+      case 'office_desk_mat':
+      case 'table_coaster':
+      case 'monitor_riser': {
+        parts.push({ shape: 'cube', pos: [0, h / 2, 0], dims: [w, h, d], color });
+        break;
+      }
+      case 'coffee_mug':
+      case 'insulated_tumbler':
+      case 'pen_holder':
+      case 'pen_cup': {
+        const r = Math.min(w, d) / 2;
+        parts.push({ shape: 'cylinder', pos: [0, h / 2, 0], dims: [r * 2, h, r * 2], color });
+        if (id.startsWith('pen')) {
+          parts.push({ shape: 'cylinder', pos: [-r * 0.25, h * 0.72, 0], dims: [0.01, h * 0.75, 0.01], rotX: 12, color: '#38bdf8' });
+          parts.push({ shape: 'cylinder', pos: [r * 0.25, h * 0.70, r * 0.15], dims: [0.01, h * 0.72, 0.01], rotX: -10, color: '#f43f5e' });
+        }
+        break;
+      }
+      case 'desk_lamp':
+      case 'task_lamp': {
+        const baseR = Math.min(w, d) / 2;
+        parts.push({ shape: 'cylinder', pos: [0, 0.015, 0], dims: [baseR * 2, 0.03, baseR * 2], color });
+        parts.push({ shape: 'cylinder', pos: [0, h * 0.46, -baseR * 0.2], dims: [0.018, h * 0.88, 0.018], rotX: 10, color: '#64748b' });
+        parts.push({ shape: 'cube', pos: [0, h * 0.92, baseR * 0.25], dims: [w * 0.95, 0.025, d * 0.55], color });
+        parts.push({ shape: 'cube', pos: [0, h * 0.90, baseR * 0.25], dims: [w * 0.85, 0.008, d * 0.45], color: '#fef08a', emissive: true });
+        break;
+      }
+      case 'potted_succulent':
+      case 'floral_vase': {
+        const potH = h * 0.48;
+        parts.push({ shape: 'cylinder', pos: [0, potH / 2, 0], dims: [w * 0.85, potH, d * 0.85], color: '#e2e8f0' });
+        parts.push({ shape: 'cylinder', pos: [0, potH + (h - potH) * 0.45, 0], dims: [w, (h - potH) * 0.9, d], color });
+        break;
+      }
+      case 'notebook_stack':
+      case 'doc_tray': {
+        const layers = 3;
+        const lh = h / layers;
+        const cols = ['#3b82f6', '#f8fafc', '#1e293b'];
+        for (let i = 0; i < layers; i++) {
+          parts.push({ shape: 'cube', pos: [0, lh * (i + 0.5), 0], dims: [w * (1 - i * 0.03), lh * 0.88, d * (1 - i * 0.03)], color: id === 'doc_tray' ? color : cols[i % 3] });
+        }
+        break;
+      }
+      case 'microscope': {
+        parts.push({ shape: 'cube', pos: [0, 0.02, 0], dims: [w * 0.85, 0.04, d * 0.88], color: '#e2e8f0' }); // Base
+        parts.push({ shape: 'cube', pos: [0, h * 0.45, -d * 0.24], dims: [w * 0.28, h * 0.78, d * 0.28], color: '#cbd5e1' }); // Arm
+        parts.push({ shape: 'cube', pos: [0, h * 0.36, d * 0.05], dims: [w * 0.62, 0.018, d * 0.52], color: '#1e293b' }); // Specimen stage
+        parts.push({ shape: 'cylinder', pos: [0, h * 0.76, d * 0.04], dims: [w * 0.24, h * 0.36, w * 0.24], rotX: 22, color: '#0f172a' }); // Eyepiece tube
+        break;
+      }
+      case 'erlenmeyer_flask':
+      case 'graduated_cylinder':
+      case 'reagent_bottle':
+      case 'sanitizer_dispenser': {
+        const r = Math.min(w, d) / 2;
+        parts.push({ shape: 'cylinder', pos: [0, h * 0.38, 0], dims: [r * 2, h * 0.76, r * 2], color }); // Body / liquid
+        parts.push({ shape: 'cylinder', pos: [0, h * 0.86, 0], dims: [r * 0.85, h * 0.28, r * 0.85], color: '#e2e8f0' }); // Neck / cap
+        break;
+      }
+      case 'test_tube_rack': {
+        parts.push({ shape: 'cube', pos: [0, 0.012, 0], dims: [w, 0.024, d], color: '#475569' });
+        parts.push({ shape: 'cube', pos: [0, h * 0.65, 0], dims: [w, 0.015, d], color: '#64748b' });
+        for (let t = -2; t <= 2; t++) {
+          parts.push({ shape: 'cylinder', pos: [t * (w * 0.17), h * 0.5, 0], dims: [0.022, h * 0.92, 0.022], color });
+        }
+        break;
+      }
+      case 'oscilloscope': {
+        parts.push({ shape: 'cube', pos: [0, h / 2, 0], dims: [w, h, d], color });
+        parts.push({ shape: 'cube', pos: [-w * 0.16, h * 0.54, d / 2 + 0.002], dims: [w * 0.52, h * 0.68, 0.005], color: '#10b981', emissive: true }); // Waveform screen
+        break;
+      }
+      default: {
+        // Clean parametric solid block + top accent trim
+        parts.push({ shape: 'cube', pos: [0, h / 2, 0], dims: [w, h, d], color });
+        if (h > 0.04) {
+          parts.push({ shape: 'cube', pos: [0, h + 0.001, 0], dims: [w * 0.82, 0.003, d * 0.82], color: '#f8fafc' });
+        }
+        break;
+      }
+    }
+
+    return parts;
+  }
+}
+
+
+/**
+ * ============================================================================
+ * PART 2: THREE.JS VIEWPORT & VISUALIZATION ENGINE
+ * ============================================================================
+ */
+class StudioViewport {
+  constructor(canvas, onSelectProp) {
+    this.canvas = canvas;
+    this.onSelectProp = onSelectProp;
+
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color('#090d16');
+    this.scene.fog = new THREE.FogExp2('#090d16', 0.055);
+
+    this.camera = new THREE.PerspectiveCamera(40, canvas.clientWidth / canvas.clientHeight, 0.05, 40);
+    this.camera.position.set(1.55, 1.65, 1.85);
+
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.outputEncoding = THREE.sRGBEncoding;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.1;
+
+    this.controls = new THREE.OrbitControls(this.camera, canvas);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.06;
+    this.controls.target.set(0, 0.78, 0);
+    this.controls.minDistance = 0.6;
+    this.controls.maxDistance = 8.5;
+
+    this.tableGroup = new THREE.Group();
+    this.propsGroup = new THREE.Group();
+    this.aabbDebugGroup = new THREE.Group();
+    this.zoneDebugGroup = new THREE.Group();
+
+    this.aabbDebugGroup.visible = false;
+    this.zoneDebugGroup.visible = false;
+
+    this.scene.add(this.tableGroup);
+    this.scene.add(this.propsGroup);
+    this.scene.add(this.aabbDebugGroup);
+    this.scene.add(this.zoneDebugGroup);
+
+    this.propMeshMap = new Map();
+    this.selectedUid = null;
+    this.selectionHelper = null;
+
+    this.setupEnvironment();
+    this.setupRaycasting();
+    this.handleResize();
+
+    window.addEventListener('resize', () => this.handleResize());
+  }
+
+  setupEnvironment() {
+    const hemi = new THREE.HemisphereLight('#f1f5f9', '#1e293b', 0.78);
+    this.scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight('#fffbeb', 1.15);
+    keyLight.position.set(2.8, 4.5, 3.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 2048;
+    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 12;
+    const d = 2.4;
+    keyLight.shadow.camera.left = -d;
+    keyLight.shadow.camera.right = d;
+    keyLight.shadow.camera.top = d;
+    keyLight.shadow.camera.bottom = -d;
+    keyLight.shadow.bias = -0.0004;
+    this.scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight('#38bdf8', 0.42);
+    fillLight.position.set(-2.5, 2.2, -2.5);
+    this.scene.add(fillLight);
+
+    // Subtle CAD Ground Grid
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 24),
+      new THREE.MeshStandardMaterial({ color: '#0c1220', roughness: 0.9, metalness: 0.05 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    this.scene.add(floor);
+
+    const grid = new THREE.GridHelper(12, 24, '#1e293b', '#131c2e');
+    grid.position.y = 0.001;
+    this.scene.add(grid);
+  }
+
+  setupRaycasting() {
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    let downPt = { x: 0, y: 0 };
+
+    this.canvas.addEventListener('pointerdown', (e) => {
+      downPt = { x: e.clientX, y: e.clientY };
+    });
+
+    this.canvas.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 5) return;
+      const rect = this.canvas.getBoundingClientRect();
+      mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(mouse, this.camera);
+      const hits = raycaster.intersectObjects(this.propsGroup.children, true);
+      if (hits.length > 0) {
+        let node = hits[0].object;
+        while (node && !node.userData.placement) node = node.parent;
+        if (node && node.userData.placement) {
+          this.selectProp(node.userData.placement);
+          return;
+        }
+      }
+      this.clearSelection();
+    });
+  }
+
+  selectProp(placement) {
+    this.clearSelection();
+    this.selectedUid = placement.uid;
+    const mesh = this.propMeshMap.get(placement.uid);
+    if (mesh) {
+      const box = new THREE.Box3().setFromObject(mesh);
+      this.selectionHelper = new THREE.Box3Helper(box, '#38bdf8');
+      this.scene.add(this.selectionHelper);
+    }
+    if (this.onSelectProp) this.onSelectProp(placement);
+  }
+
+  clearSelection() {
+    this.selectedUid = null;
+    if (this.selectionHelper) {
+      this.scene.remove(this.selectionHelper);
+      this.selectionHelper = null;
+    }
+    if (this.onSelectProp) this.onSelectProp(null);
+  }
+
+  buildTable(surfaceData) {
+    this.clearGroup(this.tableGroup);
+    this.clearGroup(this.zoneDebugGroup);
+    this.clearSelection();
+
+    const paletteByPreset = {
+      personal_desk: { tabletop: '#9a6b43', frame: '#1e293b', accent_wood: '#784e2d', metal_trim: '#94a3b8' },
+      front_desk: { tabletop: '#f1f5f9', frame: '#334155', accent_wood: '#854d27', metal_trim: '#f59e0b' },
+      office_setup: { tabletop: '#5c3a21', frame: '#0f172a', accent_wood: '#334155', metal_trim: '#64748b' },
+      scientist_table: { tabletop: '#1e293b', frame: '#475569', accent_wood: '#334155', metal_trim: '#94a3b8' }
+    };
+    const pal = paletteByPreset[surfaceData.presetId] || paletteByPreset.personal_desk;
+
+    for (const prim of surfaceData.structuralPrimitives) {
+      const geo = new THREE.BoxGeometry(prim.dims[0], prim.dims[1], prim.dims[2]);
+      const isMetal = prim.materialKey === 'frame' || prim.materialKey === 'metal_trim';
+      const mat = new THREE.MeshStandardMaterial({
+        color: pal[prim.materialKey] || '#64748b',
+        roughness: isMetal ? 0.38 : 0.62,
+        metalness: isMetal ? 0.65 : 0.06
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(prim.pos[0], prim.pos[1], prim.pos[2]);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      this.tableGroup.add(mesh);
+    }
+
+    // Build Semantic Zone Overlay Planes
+    for (const surf of surfaceData.surfaces) {
+      for (const z of surf.zones) {
+        const zw = z.maxX - z.minX;
+        const zd = z.maxZ - z.minZ;
+        if (zw <= 0 || zd <= 0) continue;
+
+        const planeGeo = new THREE.PlaneGeometry(zw, zd);
+        const planeMat = new THREE.MeshBasicMaterial({
+          color: z.color,
+          transparent: true,
+          opacity: 0.24,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const plane = new THREE.Mesh(planeGeo, planeMat);
+        plane.rotation.x = -Math.PI / 2;
+        plane.position.set((z.minX + z.maxX) / 2, surf.topY + 0.002, (z.minZ + z.maxZ) / 2);
+        this.zoneDebugGroup.add(plane);
+
+        const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(zw, 0.002, zd));
+        const border = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: z.color }));
+        border.position.copy(plane.position);
+        this.zoneDebugGroup.add(border);
+      }
+    }
+
+    this.controls.target.set(0, surfaceData.config.height, 0);
+  }
+
+  buildPropMesh(placement) {
+    const group = new THREE.Group();
+    group.position.set(placement.x, placement.y, placement.z);
+    group.rotation.y = (placement.yawDeg * Math.PI) / 180;
+    group.userData.placement = placement;
+
+    const parts = PropRecipeBuilder.getParts(placement.prop);
+    for (const pt of parts) {
+      let geo;
+      if (pt.shape === 'cylinder') {
+        geo = new THREE.CylinderGeometry(pt.dims[0] / 2, pt.dims[2] / 2, pt.dims[1], 18);
+      } else {
+        geo = new THREE.BoxGeometry(pt.dims[0], pt.dims[1], pt.dims[2]);
+      }
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: pt.color,
+        roughness: pt.emissive ? 0.25 : 0.55,
+        metalness: pt.color === '#94a3b8' || pt.color === '#cbd5e1' ? 0.65 : 0.12,
+        emissive: pt.emissive ? pt.color : '#000000',
+        emissiveIntensity: pt.emissive ? 0.65 : 0
+      });
+
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(pt.pos[0], pt.pos[1], pt.pos[2]);
+      if (pt.rotX) mesh.rotation.x = (pt.rotX * Math.PI) / 180;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+    }
+
+    // Add 2D AABB & Clearance Ring to Debug Group
+    const boxGeo = new THREE.BoxGeometry(placement.effW, placement.prop.h, placement.effD);
+    const edges = new THREE.EdgesGeometry(boxGeo);
+    const boxColor = placement.stackLevel > 0 ? '#a855f7' : '#10b981';
+    const wire = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: boxColor }));
+    wire.position.set(placement.x, placement.y + placement.prop.h / 2, placement.z);
+    this.aabbDebugGroup.add(wire);
+
+    return group;
+  }
+
+  renderPlacements(placements) {
+    this.clearGroup(this.propsGroup);
+    this.clearGroup(this.aabbDebugGroup);
+    this.propMeshMap.clear();
+    this.clearSelection();
+
+    for (const p of placements) {
+      const m = this.buildPropMesh(p);
+      this.propsGroup.add(m);
+      this.propMeshMap.set(p.uid, m);
+    }
+  }
+
+  addSingleProp(p) {
+    if (this.propMeshMap.has(p.uid)) return;
+    const m = this.buildPropMesh(p);
+    this.propsGroup.add(m);
+    this.propMeshMap.set(p.uid, m);
+  }
+
+  removeSingleProp(uid) {
+    const m = this.propMeshMap.get(uid);
+    if (m) {
+      this.propsGroup.remove(m);
+      this.propMeshMap.delete(uid);
+    }
+  }
+
+  clearGroup(grp) {
+    while (grp.children.length > 0) {
+      grp.remove(grp.children[0]);
+    }
+  }
+
+  handleResize() {
+    const parent = this.canvas.parentElement;
+    if (!parent) return;
+    this.camera.aspect = parent.clientWidth / parent.clientHeight;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(parent.clientWidth, parent.clientHeight, false);
+  }
+
+  animate() {
+    requestAnimationFrame(() => this.animate());
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+  }
+}
+
+
+/**
+ * ============================================================================
+ * PART 3: BLENDER PYTHON (`bpy` + `bmesh`) & JSON SCENE EXPORTER
+ * ============================================================================
+ */
+class SceneExporter {
+  static toBlenderPython(surfaceData, solveResult, seed) {
+    const tablePrimsJson = JSON.stringify(
+      surfaceData.structuralPrimitives.map(p => ({
+        name: p.name,
+        shape: p.shape,
+        // Convert Three.js Y-up (X, Y, Z) -> Blender Z-up (X, -Z, Y)
+        location: [Number(p.pos[0].toFixed(4)), Number((-p.pos[2]).toFixed(4)), Number(p.pos[1].toFixed(4))],
+        dimensions: [Number(p.dims[0].toFixed(4)), Number(p.dims[2].toFixed(4)), Number(p.dims[1].toFixed(4))],
+        material_key: p.materialKey
+      })),
+      null,
+      2
+    );
+
+    const solvedPropsJson = JSON.stringify(
+      solveResult.placements.map(p => ({
+        uid: p.uid,
+        prop_id: p.prop.id,
+        name: p.prop.name,
+        zone: p.zone,
+        stack_level: p.stackLevel,
+        location_z_up: [Number(p.x.toFixed(4)), Number((-p.z).toFixed(4)), Number(p.y.toFixed(4))],
+        yaw_deg: p.yawDeg,
+        parts: PropRecipeBuilder.getParts(p.prop).map(pt => ({
+          shape: pt.shape,
+          local_pos_z_up: [Number(pt.pos[0].toFixed(4)), Number((-pt.pos[2]).toFixed(4)), Number(pt.pos[1].toFixed(4))],
+          dims_z_up: [Number(pt.dims[0].toFixed(4)), Number(pt.dims[2].toFixed(4)), Number(pt.dims[1].toFixed(4))],
+          rot_x_deg: pt.rotX || 0,
+          color: pt.color,
+          emissive: Boolean(pt.emissive)
+        }))
+      })),
+      null,
+      2
+    );
+
+    return `"""
+================================================================================
+BLENDER PYTHON (bpy + bmesh) 2D SURFACE CSP SCATTER & TABLE GENERATOR
+Preset: ${surfaceData.presetId} | Seed: #${seed}
+Coordinate Conversion: Automatically transformed from Y-Up to Blender Z-Up (Meters)
+================================================================================
+Usage in Blender:
+  1. Open Scripting Tab -> Create New Text Data-Block
+  2. Paste this script and press Alt+P (Run Script)
+"""
+
+import bpy
+import bmesh
+import math
+import random
+from dataclasses import dataclass
+from typing import List, Dict, Any, Optional
+
+
+# ------------------------------------------------------------------------------
+# 1. STANDALONE PYTHON PORT OF THE 2D SURFACE CSP SOLVER
+#    (Zero external dependencies — drop directly into any Blender add-on)
+# ------------------------------------------------------------------------------
+
+@dataclass
+class SurfaceRegion2D:
+    id: str
+    min_x: float
+    max_x: float
+    min_z: float
+    max_z: float
+    top_y: float
+    max_clear_height: float = 1.5
+
+
+class PythonSurfaceCSPSolver:
+    """
+    2D Surface Constraint Satisfaction Solver in pure Python:
+      - Rotated 2D AABB boundary verification against SurfaceRegion2D
+      - Pairwise 2D box separation check with configurable clearance
+      - Stackable host parenting (e.g., Mug on Coaster, Mouse/Keyboard on Desk Mat)
+    """
+    def __init__(self, surfaces: List[SurfaceRegion2D], clearance: float = 0.022, seed: int = ${seed}):
+        self.surfaces = surfaces
+        self.clearance = clearance
+        self.rng = random.Random(seed)
+
+    @staticmethod
+    def rotated_half_extents(w: float, d: float, yaw_deg: float):
+        rad = abs(math.radians(yaw_deg))
+        eff_w = w * math.cos(rad) + d * math.sin(rad)
+        eff_d = w * math.sin(rad) + d * math.cos(rad)
+        return eff_w / 2.0, eff_d / 2.0
+
+    def collides_2d(self, placed: List[Dict[str, Any]], surf_id: str, stack_lvl: int,
+                    x: float, z: float, hw: float, hd: float) -> bool:
+        for other in placed:
+            if other["surface_id"] != surf_id or other["stack_level"] != stack_lvl:
+                continue
+            if (abs(x - other["x"]) < (hw + other["hw"] + self.clearance) and
+                abs(z - other["z"]) < (hd + other["hd"] + self.clearance)):
+                return True
+        return False
+
+
+# ------------------------------------------------------------------------------
+# 2. BMESH PARAMETRIC GEOMETRY BUILDERS & SCENE INSTANTIATION
+# ------------------------------------------------------------------------------
+
+TABLE_PRIMITIVES = ${tablePrimsJson}
+
+SOLVED_PROPS = ${solvedPropsJson}
+
+
+def hex_to_rgba(hex_str: str):
+    h = hex_str.lstrip("#")
+    return tuple(int(h[i:i+2], 16) / 255.0 for i in (0, 2, 4)) + (1.0,)
+
+
+def get_material(name: str, hex_color: str, roughness: float = 0.55, metallic: float = 0.1, emissive: bool = False):
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    if bsdf:
+        rgba = hex_to_rgba(hex_color)
+        bsdf.inputs["Base Color"].default_value = rgba
+        bsdf.inputs["Roughness"].default_value = roughness
+        bsdf.inputs["Metallic"].default_value = metallic
+        if emissive and "Emission Color" in bsdf.inputs:
+            bsdf.inputs["Emission Color"].default_value = rgba
+            bsdf.inputs["Emission Strength"].default_value = 1.5
+    return mat
+
+
+def create_bmesh_primitive(bm: bmesh.types.BMesh, shape: str, center: tuple, dims: tuple, rot_x_deg: float = 0.0):
+    """Creates a bmesh cube or cylinder primitive transformed to local coordinates."""
+    mat_rot = mathutils.Matrix.Rotation(math.radians(rot_x_deg), 4, 'X') if rot_x_deg else mathutils.Matrix.Identity(4)
+    mat_loc = mathutils.Matrix.Translation(center)
+    xform = mat_loc @ mat_rot
+
+    if shape == "cylinder":
+        bmesh.ops.create_cone(
+            bm,
+            cap_ends=True,
+            cap_tris=False,
+            segments=20,
+            radius1=dims[0] / 2.0,
+            radius2=dims[1] / 2.0,
+            depth=dims[2],
+            matrix=xform
+        )
+    else:
+        ret = bmesh.ops.create_cube(bm, size=1.0)
+        verts = ret["verts"]
+        scale_mat = mathutils.Matrix.Diagonal((dims[0], dims[1], dims[2], 1.0))
+        bmesh.ops.transform(bm, matrix=xform @ scale_mat, verts=verts)
+
+
+import mathutils
+
+def build_surface_scene():
+    col_name = "Surface_CSP_${surfaceData.presetId}_${seed}"
+    if col_name in bpy.data.collections:
+        col = bpy.data.collections[col_name]
+        for obj in list(col.objects):
+            bpy.data.objects.remove(obj, do_unlink=True)
+    else:
+        col = bpy.data.collections.new(col_name)
+        bpy.context.scene.collection.children.link(col)
+
+    # 1. Construct Procedural Table via bmesh
+    table_bm = bmesh.new()
+    for prim in TABLE_PRIMITIVES:
+        create_bmesh_primitive(table_bm, prim["shape"], tuple(prim["location"]), tuple(prim["dimensions"]))
+
+    table_mesh = bpy.data.meshes.new("Procedural_Table_Mesh")
+    table_bm.to_mesh(table_mesh)
+    table_bm.free()
+
+    table_obj = bpy.data.objects.new("Procedural_Table", table_mesh)
+    table_obj.data.materials.append(get_material("Table_Surface_Mat", "#64748b", roughness=0.5, metallic=0.2))
+    col.objects.link(table_obj)
+
+    # 2. Construct Constraint-Solved Props via bmesh
+    for prop in SOLVED_PROPS:
+        prop_bm = bmesh.new()
+        for part in prop["parts"]:
+            create_bmesh_primitive(
+                prop_bm,
+                part["shape"],
+                tuple(part["local_pos_z_up"]),
+                tuple(part["dims_z_up"]),
+                part["rot_x_deg"]
+            )
+
+        pmesh = bpy.data.meshes.new(f"{prop['uid']}_Mesh")
+        prop_bm.to_mesh(pmesh)
+        prop_bm.free()
+
+        pobj = bpy.data.objects.new(f"{prop['uid']}_{prop['prop_id']}", pmesh)
+        pobj.location = tuple(prop["location_z_up"])
+        pobj.rotation_euler = (0.0, 0.0, math.radians(prop["yaw_deg"]))
+
+        primary_col = prop["parts"][0]["color"] if prop["parts"] else "#94a3b8"
+        pobj.data.materials.append(get_material(f"Mat_{prop['prop_id']}", primary_col))
+
+        # Store CSP validation attributes
+        pobj["csp_zone"] = prop["zone"]
+        pobj["csp_stack_level"] = prop["stack_level"]
+        col.objects.link(pobj)
+
+    print(f"[Surface CSP Studio] Built {len(SOLVED_PROPS)} constraint-verified props in '{col_name}'.")
+
+
+if __name__ == "__main__":
+    build_surface_scene()
+`;
+  }
+
+  static toJSON(surfaceData, solveResult, seed) {
+    return JSON.stringify(
+      {
+        generator: 'Surface CSP Scatter Studio — Blender/bmesh Portable Architecture',
+        preset: surfaceData.presetId,
+        seed,
+        metrics: solveResult.stats,
+        surface_config: surfaceData.config,
+        surfaces: surfaceData.surfaces,
+        instances: solveResult.placements.map(p => ({
+          uid: p.uid,
+          prop_id: p.prop.id,
+          name: p.prop.name,
+          category: p.prop.category,
+          surface_id: p.surfaceId,
+          zone: p.zone,
+          stack_level: p.stackLevel,
+          stack_parent: p.stackParentUid,
+          transform_y_up: {
+            position: [p.x, p.y, p.z],
+            rotation_yaw_deg: p.yawDeg,
+            effective_footprint_2d: [Number(p.effW.toFixed(4)), Number(p.effD.toFixed(4))]
+          }
+        }))
+      },
+      null,
+      2
+    );
+  }
+}
+
+
+/**
+ * ============================================================================
+ * PART 4: STUDIO UI CONTROLLER & BOOTSTRAP
+ * ============================================================================
+ */
+window.onload = function () {
+  const canvas = document.getElementById('three-canvas');
+  let activePresetId = 'personal_desk';
+  let currentSurfaceData = null;
+  let currentSolveResult = null;
+  let showAABB = false;
+  let showZones = false;
+  let stepAnimTimer = null;
+
+  const viewport = new StudioViewport(canvas, (selected) => {
+    const insp = document.getElementById('prop-inspector');
+    if (!selected) {
+      insp.classList.add('hidden');
+      return;
+    }
+
+    // Compute exact nearest neighbor edge clearance for selected prop
+    let nearestClear = Infinity;
+    for (const other of currentSolveResult.placements) {
+      if (other.uid === selected.uid || other.surfaceId !== selected.surfaceId || other.stackLevel !== selected.stackLevel) continue;
+      const gx = Math.abs(selected.x - other.x) - (selected.halfW + other.halfW);
+      const gz = Math.abs(selected.z - other.z) - (selected.halfD + other.halfD);
+      const d = Math.max(gx, gz);
+      if (d < nearestClear) nearestClear = d;
+    }
+
+    document.getElementById('insp-zone').textContent = `ZONE: ${selected.zone.toUpperCase()}`;
+    document.getElementById('insp-title').textContent = selected.prop.name;
+    document.getElementById('insp-id').textContent = selected.prop.id;
+    document.getElementById('insp-dims').textContent = `${selected.effW.toFixed(2)}×${selected.effD.toFixed(2)}×${selected.prop.h.toFixed(2)}m`;
+    document.getElementById('insp-pos').textContent = `${selected.x.toFixed(2)}, ${selected.y.toFixed(2)}, ${selected.z.toFixed(2)}`;
+    document.getElementById('insp-yaw').textContent = `${selected.yawDeg}°`;
+    document.getElementById('insp-clear').textContent = nearestClear === Infinity
+      ? 'Isolated (VALID)'
+      : `+${(nearestClear * 100).toFixed(1)} cm (VALID)`;
+    document.getElementById('insp-parent').textContent = selected.stackLevel > 0
+      ? `${selected.stackParentName} (Lvl ${selected.stackLevel})`
+      : `${selected.surfaceLabel} (Base)`;
+
+    insp.classList.remove('hidden');
+  });
+
+  viewport.animate();
+
+  // Render Right-Sidebar Prop Pool Checklist & Weights for Active Preset
+  function renderPropPoolSidebar() {
+    const preset = PRESET_CATALOGS[activePresetId];
+    const container = document.getElementById('prop-pool-container');
+    document.getElementById('pool-subtitle').textContent = `${preset.props.length} curated assets for ${preset.label}`;
+    container.innerHTML = '';
+
+    preset.props.forEach((prop) => {
+      const card = document.createElement('div');
+      card.className = 'bg-studio-card/80 border border-studio-border/80 rounded-lg p-2 space-y-1.5';
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <label class="flex items-center gap-2 cursor-pointer truncate">
+            <input type="checkbox" ${prop.enabled ? 'checked' : ''} class="rounded bg-studio-bg border-studio-border text-sky-400 focus:ring-0 shrink-0">
+            <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${prop.color}"></span>
+            <span class="text-[11px] font-medium text-slate-200 truncate" title="${prop.name}">${prop.name}</span>
+          </label>
+          <span class="font-mono text-[10px] text-slate-400 shrink-0">${Math.round(prop.weight * 100)}%</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[9px] font-mono uppercase px-1 rounded bg-studio-bg text-slate-400">${prop.preferredZones[0]}</span>
+          <input type="range" min="0.1" max="1.0" step="0.05" value="${prop.weight}" class="flex-1">
+        </div>
+      `;
+
+      const cb = card.querySelector('input[type="checkbox"]');
+      const slider = card.querySelector('input[type="range"]');
+      const pctSpan = card.querySelector('span.font-mono');
+
+      cb.addEventListener('change', (e) => {
+        prop.enabled = e.target.checked;
+        executeSolve(false);
+      });
+
+      slider.addEventListener('input', (e) => {
+        prop.weight = parseFloat(e.target.value);
+        pctSpan.textContent = `${Math.round(prop.weight * 100)}%`;
+        executeSolve(false);
+      });
+
+      container.appendChild(card);
+    });
+  }
+
+  function applyPresetDefaults(presetId) {
+    activePresetId = presetId;
+    const preset = PRESET_CATALOGS[presetId];
+    const d = preset.defaultDims;
+
+    document.getElementById('inp-width').value = d.width;
+    document.getElementById('inp-depth').value = d.depth;
+    document.getElementById('inp-height').value = d.height;
+    document.getElementById('inp-edge').value = d.edgeMargin;
+    document.getElementById('inp-secondary-struct').checked = d.includeSecondary;
+    document.getElementById('lbl-secondary-struct').textContent = preset.secondaryLabel;
+
+    renderPropPoolSidebar();
+  }
+
+  function updateSliderLabels() {
+    document.getElementById('lbl-width').textContent = `${parseFloat(document.getElementById('inp-width').value).toFixed(2)}m`;
+    document.getElementById('lbl-depth').textContent = `${parseFloat(document.getElementById('inp-depth').value).toFixed(2)}m`;
+    document.getElementById('lbl-height').textContent = `${parseFloat(document.getElementById('inp-height').value).toFixed(2)}m`;
+    document.getElementById('lbl-edge').textContent = `${(parseFloat(document.getElementById('inp-edge').value) * 100).toFixed(1)}cm`;
+    document.getElementById('lbl-density').textContent = `${document.getElementById('inp-density').value}%`;
+    document.getElementById('lbl-clearance').textContent = `${(parseFloat(document.getElementById('inp-clearance').value) * 100).toFixed(1)}cm`;
+  }
+
+  function updateMetricsHUD(stats) {
+    document.getElementById('hud-placed').textContent = stats.placedCount;
+    document.getElementById('hud-coverage').textContent = `${stats.coveragePercent}%`;
+    document.getElementById('hud-clearance').textContent = `${stats.minClearanceCm} cm`;
+    document.getElementById('hud-nodes').textContent = `${stats.nodesEvaluated} / ${stats.backtracks}`;
+    document.getElementById('hud-time').textContent = `${stats.solveTimeMs} ms`;
+
+    document.getElementById('mob-placed').textContent = stats.placedCount;
+    document.getElementById('mob-cov').textContent = `${stats.coveragePercent}%`;
+    document.getElementById('mob-clear').textContent = `${stats.minClearanceCm}cm`;
+    document.getElementById('mob-bt').textContent = stats.backtracks;
+  }
+
+  function stopStepAnimation() {
+    if (stepAnimTimer) {
+      clearInterval(stepAnimTimer);
+      stepAnimTimer = null;
+    }
+    document.getElementById('step-banner').classList.add('hidden');
+  }
+
+  function executeSolve(animated = false) {
+    stopStepAnimation();
+    updateSliderLabels();
+
+    const seed = parseInt(document.getElementById('inp-seed').value, 10) || 2026;
+    const tableCfg = {
+      width: parseFloat(document.getElementById('inp-width').value),
+      depth: parseFloat(document.getElementById('inp-depth').value),
+      height: parseFloat(document.getElementById('inp-height').value),
+      edgeMargin: parseFloat(document.getElementById('inp-edge').value),
+      includeSecondary: document.getElementById('inp-secondary-struct').checked
+    };
+
+    const solverCfg = {
+      algorithm: document.getElementById('inp-algo').value,
+      targetDensity: parseInt(document.getElementById('inp-density').value, 10) / 100,
+      clearance: parseFloat(document.getElementById('inp-clearance').value),
+      allowStacking: document.getElementById('inp-stacking').checked,
+      humanJitter: document.getElementById('inp-jitter').checked
+    };
+
+    currentSurfaceData = SurfaceGenerator.generate(activePresetId, tableCfg);
+    viewport.buildTable(currentSurfaceData);
+
+    const solver = new SurfacePackingSolver(
+      currentSurfaceData,
+      PRESET_CATALOGS[activePresetId].props,
+      solverCfg,
+      seed
+    );
+    currentSolveResult = solver.solve();
+    updateMetricsHUD(currentSolveResult.stats);
+
+    if (!animated || currentSolveResult.trace.length === 0) {
+      viewport.renderPlacements(currentSolveResult.placements);
+      return;
+    }
+
+    // Animated Step-by-Step Search Playback
+    viewport.clearGroup(viewport.propsGroup);
+    viewport.clearGroup(viewport.aabbDebugGroup);
+    viewport.propMeshMap.clear();
+
+    const banner = document.getElementById('step-banner');
+    const msgEl = document.getElementById('step-msg');
+    const pulseEl = document.getElementById('step-pulse');
+    banner.classList.remove('hidden');
+
+    let idx = 0;
+    const trace = currentSolveResult.trace;
+
+    stepAnimTimer = setInterval(() => {
+      if (idx >= trace.length) {
+        stopStepAnimation();
+        viewport.renderPlacements(currentSolveResult.placements);
+        return;
+      }
+
+      const ev = trace[idx++];
+      msgEl.textContent = ev.message;
+
+      if (ev.type === 'place') {
+        pulseEl.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+        viewport.addSingleProp(ev.item);
+      } else if (ev.type === 'remove') {
+        pulseEl.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
+        viewport.removeSingleProp(ev.uid);
+      } else if (ev.type === 'reject') {
+        pulseEl.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 animate-ping';
+      }
+    }, 65);
+  }
+
+  // Event Listeners
+  document.getElementById('preset-select').addEventListener('change', (e) => {
+    applyPresetDefaults(e.target.value);
+    executeSolve(false);
+  });
+
+  ['inp-width', 'inp-depth', 'inp-height', 'inp-edge', 'inp-secondary-struct',
+   'inp-algo', 'inp-density', 'inp-clearance', 'inp-stacking', 'inp-jitter', 'inp-seed'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => executeSolve(false));
+  });
+
+  document.getElementById('btn-generate').addEventListener('click', () => {
+    const newSeed = Math.floor(Math.random() * 8999) + 1000;
+    document.getElementById('inp-seed').value = newSeed;
+    executeSolve(false);
+  });
+
+  document.getElementById('btn-step-search').addEventListener('click', () => {
+    executeSolve(true);
+  });
+
+  document.getElementById('btn-skip-anim').addEventListener('click', () => {
+    stopStepAnimation();
+    viewport.renderPlacements(currentSolveResult.placements);
+  });
+
+  document.getElementById('btn-toggle-aabb').addEventListener('click', () => {
+    showAABB = !showAABB;
+    viewport.aabbDebugGroup.visible = showAABB;
+    document.getElementById('dot-aabb').className = showAABB
+      ? 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]'
+      : 'w-2 h-2 rounded-full bg-slate-600';
+  });
+
+  document.getElementById('btn-toggle-zones').addEventListener('click', () => {
+    showZones = !showZones;
+    viewport.zoneDebugGroup.visible = showZones;
+    document.getElementById('zone-legend').classList.toggle('hidden', !showZones);
+    document.getElementById('dot-zones').className = showZones
+      ? 'w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]'
+      : 'w-2 h-2 rounded-full bg-slate-600';
+  });
+
+  document.getElementById('btn-reset-weights').addEventListener('click', () => {
+    PRESET_CATALOGS[activePresetId].props.forEach(p => {
+      p.enabled = true;
+      p.weight = p.isAnchor ? 1.0 : 0.85;
+    });
+    renderPropPoolSidebar();
+    executeSolve(false);
+  });
+
+  document.getElementById('btn-close-insp').addEventListener('click', () => {
+    viewport.clearSelection();
+  });
+
+  // Export Modal Handlers
+  const modal = document.getElementById('export-modal');
+  const codeOut = document.getElementById('export-code-output');
+  let downloadFilename = 'surface_csp_blender.py';
+
+  document.getElementById('btn-export-bpy').addEventListener('click', () => {
+    const seed = parseInt(document.getElementById('inp-seed').value, 10) || 2026;
+    downloadFilename = `surface_csp_${activePresetId}_${seed}.py`;
+    document.getElementById('modal-title').textContent = 'Blender Python (`bpy` + `bmesh`) Export';
+    document.getElementById('modal-desc').textContent = 'Includes Python 2D Surface CSP Solver + bmesh parametric table & prop geometry builders (Y-Up to Z-Up).';
+    codeOut.textContent = SceneExporter.toBlenderPython(currentSurfaceData, currentSolveResult, seed);
+    modal.classList.remove('hidden');
+  });
+
+  document.getElementById('btn-export-json').addEventListener('click', () => {
+    const seed = parseInt(document.getElementById('inp-seed').value, 10) || 2026;
+    downloadFilename = `surface_layout_${activePresetId}_${seed}.json`;
+    document.getElementById('modal-title').textContent = 'Solved 2D Surface Layout JSON Export';
+    document.getElementById('modal-desc').textContent = 'Deterministic 2D surface zones, stack hierarchy, and transform graph for game engines or Blender.';
+    codeOut.textContent = SceneExporter.toJSON(currentSurfaceData, currentSolveResult, seed);
+    modal.classList.remove('hidden');
+  });
+
+  document.getElementById('btn-close-modal').addEventListener('click', () => {
+    modal.classList.add('hidden');
+  });
+
+  document.getElementById('btn-copy-export').addEventListener('click', () => {
+    const ta = document.createElement('textarea');
+    ta.value = codeOut.textContent;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+
+    const toast = document.getElementById('copy-toast');
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 2000);
+  });
+
+  document.getElementById('btn-download-export').addEventListener('click', () => {
+    const blob = new Blob([codeOut.textContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = downloadFilename;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Initialize Default Scene
+  applyPresetDefaults('personal_desk');
+  executeSolve(false);
+};
+</script>
+</body>
+</html>

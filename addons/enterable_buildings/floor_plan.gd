@@ -534,6 +534,8 @@ static func from_plan_json(path: String) -> RefCounted:
 						"width": float(d_entry.get("width", 1.28)),
 						"height": float(d_entry.get("height", DOOR_HEIGHT)),
 						"mechanic": str(d_entry.get("mechanic", "hinged")),
+						"room_id": str(d_entry.get("room_id", "")),
+						"treatment": str(d_entry.get("treatment", "")),
 						"default_open": bool(d_entry.get("default_open", str(d_entry.get("kind", "")) == "entry")),
 						"rect": _json_rect2(d_entry.get("rect", [0, 0, 1.28, PARTITION])),
 					})

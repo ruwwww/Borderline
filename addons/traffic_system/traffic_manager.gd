@@ -58,6 +58,15 @@ var _rng := RandomNumberGenerator.new()
 var _spawn_timer: float = 0.0
 var _tick_counter: int = 0
 var _lights_timer := 0.0
+var lights_update_count := 0
+var enabled_npc_light_count := 0
+var active_npc_light_beams := 0
+var light_checks_this_second := 0
+var light_checks_per_second := 0
+var vehicle_crash_checks := 0
+var _stats_timer := 0.0
+var _traffic_enabled := true
+var _lights_enabled := true
 
 
 func _ready() -> void:
@@ -99,6 +108,8 @@ func _physics_process(delta: float) -> void:
 
 
 func step_traffic(delta: float) -> void:
+	if not _traffic_enabled:
+		return
 	if not observer_fn.is_valid():
 		return
 	network.ensure_built()
@@ -143,6 +154,12 @@ func step_traffic(delta: float) -> void:
 			_try_spawn_parked_car(obs_xz)
 
 	_lights_timer -= delta
+	_stats_timer += delta
+	vehicle_crash_checks = persistent_vehicles.size()
+	if _stats_timer >= 1.0:
+		light_checks_per_second = roundi(light_checks_this_second / _stats_timer)
+		light_checks_this_second = 0
+		_stats_timer = 0.0
 	if _lights_timer <= 0.0:
 		_lights_timer = 0.20
 		_update_vehicle_lights(obs_pos)
@@ -150,26 +167,70 @@ func step_traffic(delta: float) -> void:
 
 func _update_vehicle_lights(observer: Vector3) -> void:
 	var nearby_lights: Array[TrafficCar] = []
+	lights_update_count += 1
+	enabled_npc_light_count = 0
+	active_npc_light_beams = 0
+	light_checks_this_second += active_cars.size() + persistent_vehicles.size()
 	for car in active_cars:
-		var enabled := _lights_needed(car.pos_xz)
+		var enabled := _lights_enabled and _lights_needed(car.pos_xz)
 		car.lights.set_enabled(enabled)
 		if enabled and car.body.position.distance_squared_to(observer) < NPC_BEAM_RANGE_SQ:
 			nearby_lights.append(car)
 		else:
 			car.lights.set_beam_enabled(false)
+		if enabled:
+			enabled_npc_light_count += 1
 	nearby_lights.sort_custom(func(a: TrafficCar, b: TrafficCar) -> bool:
 		return a.body.position.distance_squared_to(observer) < b.body.position.distance_squared_to(observer))
 	for i in nearby_lights.size():
-		nearby_lights[i].lights.set_beam_enabled(i < NPC_BEAM_BUDGET)
+		var beam_enabled := _lights_enabled and i < NPC_BEAM_BUDGET
+		nearby_lights[i].lights.set_beam_enabled(beam_enabled)
+		if beam_enabled:
+			active_npc_light_beams += 1
 
 	for vehicle in persistent_vehicles:
 		var drivable := vehicle as DrivableCarScript
 		if drivable != null and drivable.is_occupied:
-			drivable.set_automatic_lights(_lights_needed(Vector2(drivable.global_position.x, drivable.global_position.z)))
+			drivable.set_automatic_lights(_lights_enabled and _lights_needed_at_vehicle(drivable))
+
+
+func set_traffic_enabled(enabled: bool) -> void:
+	_traffic_enabled = enabled
+	set_physics_process(enabled)
+	for car in active_cars + parked_cars:
+		if is_instance_valid(car.body):
+			car.body.visible = enabled
+	if is_instance_valid(pedestrian_manager):
+		if pedestrian_manager.has_method("set_npcs_enabled"):
+			pedestrian_manager.call("set_npcs_enabled", enabled)
+		else:
+			pedestrian_manager.visible = enabled
+	for pedestrian in get_tree().get_nodes_in_group("ambient_pedestrian_batch"):
+		pedestrian.visible = enabled
+
+
+func set_npcs_enabled(enabled: bool) -> void:
+	## Toggle ambient NPC traffic and pedestrians without affecting player vehicles.
+	set_traffic_enabled(enabled)
+
+
+func set_lights_enabled(enabled: bool) -> void:
+	_lights_enabled = enabled
+	for car in active_cars + parked_cars:
+		if is_instance_valid(car.body):
+			car.lights.set_enabled(enabled and not car.is_parked and _lights_needed(car.pos_xz))
+	for vehicle in persistent_vehicles:
+		if vehicle is DrivableCarScript:
+			vehicle.lights.set_enabled(enabled and vehicle.is_occupied and _lights_needed_at_vehicle(vehicle))
 
 
 func _lights_needed(xz: Vector2) -> bool:
 	return lights_needed_fn.is_valid() and bool(lights_needed_fn.call(xz))
+
+
+func _lights_needed_at_vehicle(vehicle: Node3D) -> bool:
+	var at := to_local(vehicle.global_position)
+	return _lights_needed(Vector2(at.x, at.z))
 
 
 ## Spawns a guaranteed persistent parked DrivableCar at world_pos facing yaw_rad (+Z forward).
@@ -260,7 +321,7 @@ func steal_or_board(target: Variant, driver_eject_parent: Node = null) -> Node3D
 	if resolved is Node3D and (resolved as Node3D).is_in_group("drivable_car"):
 		var drivable := resolved as DrivableCarScript
 		if drivable != null:
-			drivable.set_automatic_lights(_lights_needed(Vector2(drivable.global_position.x, drivable.global_position.z)))
+			drivable.set_automatic_lights(_lights_needed_at_vehicle(drivable))
 		return resolved as Node3D
 
 	if resolved is TrafficCar:

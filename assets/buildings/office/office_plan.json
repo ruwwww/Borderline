@@ -26,16 +26,16 @@
   "wall_thickness": 0.22,
   "partition_thickness": 0.16,
   "slab_thickness": 0.18,
-  "door_height": 2.45,
+  "door_height": 2.23,
   "entrance": {
     "x": 4.89,
     "z": 8.89,
-    "width": 2.6,
-    "height": 2.45,
+    "width": 1.92,
+    "height": 2.23,
     "rect": {
-      "x": 3.59,
+      "x": 3.93,
       "z": 8.78,
-      "w": 2.6,
+      "w": 1.92,
       "d": 0.22
     }
   },
@@ -256,29 +256,16 @@
           }
         },
         {
-          "id": "L0:F_0",
-          "label": "Reception",
+          "id": "L0:lobby",
+          "label": "Commerce Lobby",
           "role": "lobby",
           "floor": 0,
           "floor_material": "floor_lobby",
           "rect": {
             "x": -9.78,
-            "z": 2.08,
-            "w": 9.78,
-            "d": 6.7
-          }
-        },
-        {
-          "id": "L0:F_1",
-          "label": "Waiting Lounge",
-          "role": "lobby",
-          "floor": 0,
-          "floor_material": "floor_lobby",
-          "rect": {
-            "x": 0.0,
-            "z": 2.08,
-            "w": 9.78,
-            "d": 6.7
+            "z": 2.0,
+            "w": 19.56,
+            "d": 6.78
           }
         },
         {
@@ -309,10 +296,10 @@
         },
         {
           "id": "L0:B_2",
-          "label": "Open Office 3",
-          "role": "office",
+          "label": "Stair Hall",
+          "role": "stair_hall",
           "floor": 0,
-          "floor_material": "floor_office",
+          "floor_material": "floor_corridor",
           "rect": {
             "x": 3.5,
             "z": -8.78,
@@ -341,19 +328,20 @@
           "id": "L0:entry",
           "floor": 0,
           "kind": "entry",
-          "mechanic": "hinged",
+          "mechanic": "double_hinged",
           "axis": "x",
           "at": 4.89,
           "line": 8.89,
-          "width": 2.6,
-          "height": 2.45,
+          "width": 1.92,
+          "height": 2.23,
           "rect": {
-            "x": 3.59,
+            "x": 3.93,
             "z": 8.78,
-            "w": 2.6,
+            "w": 1.92,
             "d": 0.22
           },
-          "default_open": true
+          "default_open": true,
+          "room_id": "L0:lobby"
         },
         {
           "id": "L0:door_0",
@@ -361,18 +349,18 @@
           "kind": "interior",
           "mechanic": "hinged",
           "axis": "x",
-          "at": -4.89,
-          "line": 2.08,
-          "width": 1.28,
-          "height": 2.45,
+          "at": -6.64,
+          "line": -0.28,
+          "width": 1.04,
+          "height": 2.23,
           "rect": {
-            "x": -5.53,
-            "z": 2.0,
-            "w": 1.28,
+            "x": -7.16,
+            "z": -0.36,
+            "w": 1.04,
             "d": 0.16
           },
           "default_open": false,
-          "room_id": "L0:F_0"
+          "room_id": "L0:B_0"
         },
         {
           "id": "L0:door_1",
@@ -380,121 +368,42 @@
           "kind": "interior",
           "mechanic": "hinged",
           "axis": "x",
-          "at": 4.89,
-          "line": 2.08,
-          "width": 1.28,
-          "height": 2.45,
-          "rect": {
-            "x": 4.25,
-            "z": 2.0,
-            "w": 1.28,
-            "d": 0.16
-          },
-          "default_open": false,
-          "room_id": "L0:F_1"
-        },
-        {
-          "id": "L0:door_3",
-          "floor": 0,
-          "kind": "interior",
-          "mechanic": "hinged",
-          "axis": "x",
-          "at": -6.64,
-          "line": -0.28,
-          "width": 1.28,
-          "height": 2.45,
-          "rect": {
-            "x": -7.28,
-            "z": -0.36,
-            "w": 1.28,
-            "d": 0.16
-          },
-          "default_open": false,
-          "room_id": "L0:B_0"
-        },
-        {
-          "id": "L0:door_4",
-          "floor": 0,
-          "kind": "interior",
-          "mechanic": "hinged",
-          "axis": "x",
           "at": 0.0,
           "line": -0.28,
-          "width": 1.28,
-          "height": 2.45,
+          "width": 1.04,
+          "height": 2.23,
           "rect": {
-            "x": -0.64,
+            "x": -0.52,
             "z": -0.36,
-            "w": 1.28,
+            "w": 1.04,
             "d": 0.16
           },
           "default_open": false,
           "room_id": "L0:B_1"
         },
         {
-          "id": "L0:door_6",
+          "id": "L0:door_3",
           "floor": 0,
           "kind": "interior",
-          "mechanic": "hinged",
+          "mechanic": "arch",
           "axis": "x",
-          "at": 4.35,
+          "at": 8.48,
           "line": -0.28,
-          "width": 1.28,
-          "height": 2.45,
+          "width": 2.24,
+          "height": 2.23,
           "rect": {
-            "x": 3.71,
+            "x": 7.36,
             "z": -0.36,
-            "w": 1.28,
+            "w": 2.24,
             "d": 0.16
           },
-          "default_open": false,
+          "default_open": true,
           "room_id": "L0:B_2"
         }
       ],
       "walls": [
         {
           "id": "L0:wall_0",
-          "axis": "x",
-          "line": 2.08,
-          "start": -9.78,
-          "end": 0.0,
-          "thickness": 0.16,
-          "openings": [
-            {
-              "at": -4.89,
-              "width": 1.28,
-              "height": 2.45,
-              "kind": "door"
-            }
-          ]
-        },
-        {
-          "id": "L0:wall_1",
-          "axis": "x",
-          "line": 2.08,
-          "start": 0.0,
-          "end": 9.78,
-          "thickness": 0.16,
-          "openings": [
-            {
-              "at": 4.89,
-              "width": 1.28,
-              "height": 2.45,
-              "kind": "door"
-            }
-          ]
-        },
-        {
-          "id": "L0:wall_2",
-          "axis": "z",
-          "line": 0.0,
-          "start": 2.08,
-          "end": 8.78,
-          "thickness": 0.16,
-          "openings": []
-        },
-        {
-          "id": "L0:wall_3",
           "axis": "x",
           "line": -0.28,
           "start": -9.78,
@@ -503,14 +412,14 @@
           "openings": [
             {
               "at": -6.64,
-              "width": 1.28,
-              "height": 2.45,
+              "width": 1.04,
+              "height": 2.23,
               "kind": "door"
             }
           ]
         },
         {
-          "id": "L0:wall_4",
+          "id": "L0:wall_1",
           "axis": "x",
           "line": -0.28,
           "start": -3.5,
@@ -519,14 +428,14 @@
           "openings": [
             {
               "at": 0.0,
-              "width": 1.28,
-              "height": 2.45,
+              "width": 1.04,
+              "height": 2.23,
               "kind": "door"
             }
           ]
         },
         {
-          "id": "L0:wall_5",
+          "id": "L0:wall_2",
           "axis": "z",
           "line": -3.5,
           "start": -8.78,
@@ -535,7 +444,7 @@
           "openings": []
         },
         {
-          "id": "L0:wall_6",
+          "id": "L0:wall_3",
           "axis": "x",
           "line": -0.28,
           "start": 3.5,
@@ -543,15 +452,15 @@
           "thickness": 0.16,
           "openings": [
             {
-              "at": 4.35,
-              "width": 1.28,
-              "height": 2.45,
+              "at": 8.48,
+              "width": 2.24,
+              "height": 2.23,
               "kind": "door"
             }
           ]
         },
         {
-          "id": "L0:wall_7",
+          "id": "L0:wall_4",
           "axis": "z",
           "line": 3.5,
           "start": -8.78,
@@ -680,10 +589,10 @@
         },
         {
           "id": "L1:B_2",
-          "label": "Open Office 3",
-          "role": "office",
+          "label": "Stair Hall",
+          "role": "stair_hall",
           "floor": 1,
-          "floor_material": "floor_office",
+          "floor_material": "floor_corridor",
           "rect": {
             "x": 3.5,
             "z": -8.78,
@@ -716,12 +625,12 @@
           "axis": "x",
           "at": -6.64,
           "line": 2.08,
-          "width": 1.28,
-          "height": 2.45,
+          "width": 1.04,
+          "height": 2.23,
           "rect": {
-            "x": -7.28,
+            "x": -7.16,
             "z": 2.0,
-            "w": 1.28,
+            "w": 1.04,
             "d": 0.16
           },
           "default_open": false,
@@ -731,16 +640,16 @@
           "id": "L1:door_1",
           "floor": 1,
           "kind": "interior",
-          "mechanic": "hinged",
+          "mechanic": "glazed_hinged",
           "axis": "x",
           "at": 0.0,
           "line": 2.08,
-          "width": 1.28,
-          "height": 2.45,
+          "width": 1.04,
+          "height": 2.23,
           "rect": {
-            "x": -0.64,
+            "x": -0.52,
             "z": 2.0,
-            "w": 1.28,
+            "w": 1.04,
             "d": 0.16
           },
           "default_open": false,
@@ -754,12 +663,12 @@
           "axis": "x",
           "at": 5.541,
           "line": 2.08,
-          "width": 1.28,
-          "height": 2.45,
+          "width": 1.04,
+          "height": 2.23,
           "rect": {
-            "x": 4.901,
+            "x": 5.021,
             "z": 2.0,
-            "w": 1.28,
+            "w": 1.04,
             "d": 0.16
           },
           "default_open": false,
@@ -774,7 +683,7 @@
           "at": 2.72,
           "line": 7.582,
           "width": 0.88,
-          "height": 2.45,
+          "height": 2.23,
           "rect": {
             "x": 7.522,
             "z": 2.28,
@@ -792,12 +701,12 @@
           "axis": "x",
           "at": -6.64,
           "line": -0.28,
-          "width": 1.28,
-          "height": 2.45,
+          "width": 1.04,
+          "height": 2.23,
           "rect": {
-            "x": -7.28,
+            "x": -7.16,
             "z": -0.36,
-            "w": 1.28,
+            "w": 1.04,
             "d": 0.16
           },
           "default_open": false,
@@ -811,12 +720,12 @@
           "axis": "x",
           "at": 0.0,
           "line": -0.28,
-          "width": 1.28,
-          "height": 2.45,
+          "width": 1.04,
+          "height": 2.23,
           "rect": {
-            "x": -0.64,
+            "x": -0.52,
             "z": -0.36,
-            "w": 1.28,
+            "w": 1.04,
             "d": 0.16
           },
           "default_open": false,
@@ -826,19 +735,19 @@
           "id": "L1:door_10",
           "floor": 1,
           "kind": "interior",
-          "mechanic": "hinged",
+          "mechanic": "arch",
           "axis": "x",
-          "at": 4.35,
+          "at": 8.48,
           "line": -0.28,
-          "width": 1.28,
-          "height": 2.45,
+          "width": 2.24,
+          "height": 2.23,
           "rect": {
-            "x": 3.71,
+            "x": 7.36,
             "z": -0.36,
-            "w": 1.28,
+            "w": 2.24,
             "d": 0.16
           },
-          "default_open": false,
+          "default_open": true,
           "room_id": "L1:B_2"
         }
       ],
@@ -853,8 +762,8 @@
           "openings": [
             {
               "at": -6.64,
-              "width": 1.28,
-              "height": 2.45,
+              "width": 1.04,
+              "height": 2.23,
               "kind": "door"
             }
           ]
@@ -869,8 +778,8 @@
           "openings": [
             {
               "at": 0.0,
-              "width": 1.28,
-              "height": 2.45,
+              "width": 1.04,
+              "height": 2.23,
               "kind": "door"
             }
           ]
@@ -894,8 +803,8 @@
           "openings": [
             {
               "at": 5.541,
-              "width": 1.28,
-              "height": 2.45,
+              "width": 1.04,
+              "height": 2.23,
               "kind": "door"
             }
           ]
@@ -920,7 +829,7 @@
             {
               "at": 2.72,
               "width": 0.88,
-              "height": 2.45,
+              "height": 2.23,
               "kind": "door"
             }
           ]
@@ -944,8 +853,8 @@
           "openings": [
             {
               "at": -6.64,
-              "width": 1.28,
-              "height": 2.45,
+              "width": 1.04,
+              "height": 2.23,
               "kind": "door"
             }
           ]
@@ -960,8 +869,8 @@
           "openings": [
             {
               "at": 0.0,
-              "width": 1.28,
-              "height": 2.45,
+              "width": 1.04,
+              "height": 2.23,
               "kind": "door"
             }
           ]
@@ -984,9 +893,9 @@
           "thickness": 0.16,
           "openings": [
             {
-              "at": 4.35,
-              "width": 1.28,
-              "height": 2.45,
+              "at": 8.48,
+              "width": 2.24,
+              "height": 2.23,
               "kind": "door"
             }
           ]
@@ -1139,10 +1048,10 @@
         },
         {
           "id": "L2:B_2",
-          "label": "Open Office 3",
-          "role": "office",
+          "label": "Stair Hall",
+          "role": "stair_hall",
           "floor": 2,
-          "floor_material": "floor_office",
+          "floor_material": "floor_corridor",
           "rect": {
             "x": 3.5,
             "z": -8.78,
@@ -1175,12 +1084,12 @@
           "axis": "x",
           "at": -6.64,
           "line": 2.08,
-          "width": 1.28,
-          "height": 2.45,
+          "width": 1.04,
+          "height": 2.23,
           "rect": {
-            "x": -7.28,
+            "x": -7.16,
             "z": 2.0,
-            "w": 1.28,
+            "w": 1.04,
             "d": 0.16
           },
           "default_open": false,
@@ -1190,16 +1099,16 @@
           "id": "L2:door_1",
           "floor": 2,
           "kind": "interior",
-          "mechanic": "hinged",
+          "mechanic": "glazed_hinged",
           "axis": "x",
           "at": 0.0,
           "line": 2.08,
-          "width": 1.28,
-          "height": 2.45,
+          "width": 1.04,
+          "height": 2.23,
           "rect": {
-            "x": -0.64,
+            "x": -0.52,
             "z": 2.0,
-            "w": 1.28,
+            "w": 1.04,
             "d": 0.16
           },
           "default_open": false,
@@ -1213,12 +1122,12 @@
           "axis": "x",
           "at": 5.541,
           "line": 2.08,
-          "width": 1.28,
-          "height": 2.45,
+          "width": 1.04,
+          "height": 2.23,
           "rect": {
-            "x": 4.901,
+            "x": 5.021,
             "z": 2.0,
-            "w": 1.28,
+            "w": 1.04,
             "d": 0.16
           },
           "default_open": false,
@@ -1233,7 +1142,7 @@
           "at": 2.72,
           "line": 7.582,
           "width": 0.88,
-          "height": 2.45,
+          "height": 2.23,
           "rect": {
             "x": 7.522,
             "z": 2.28,
@@ -1251,12 +1160,12 @@
           "axis": "x",
           "at": -6.64,
           "line": -0.28,
-          "width": 1.28,
-          "height": 2.45,
+          "width": 1.04,
+          "height": 2.23,
           "rect": {
-            "x": -7.28,
+            "x": -7.16,
             "z": -0.36,
-            "w": 1.28,
+            "w": 1.04,
             "d": 0.16
           },
           "default_open": false,
@@ -1270,12 +1179,12 @@
           "axis": "x",
           "at": 0.0,
           "line": -0.28,
-          "width": 1.28,
-          "height": 2.45,
+          "width": 1.04,
+          "height": 2.23,
           "rect": {
-            "x": -0.64,
+            "x": -0.52,
             "z": -0.36,
-            "w": 1.28,
+            "w": 1.04,
             "d": 0.16
           },
           "default_open": false,
@@ -1285,19 +1194,19 @@
           "id": "L2:door_10",
           "floor": 2,
           "kind": "interior",
-          "mechanic": "hinged",
+          "mechanic": "arch",
           "axis": "x",
-          "at": 4.35,
+          "at": 8.48,
           "line": -0.28,
-          "width": 1.28,
-          "height": 2.45,
+          "width": 2.24,
+          "height": 2.23,
           "rect": {
-            "x": 3.71,
+            "x": 7.36,
             "z": -0.36,
-            "w": 1.28,
+            "w": 2.24,
             "d": 0.16
           },
-          "default_open": false,
+          "default_open": true,
           "room_id": "L2:B_2"
         }
       ],
@@ -1312,8 +1221,8 @@
           "openings": [
             {
               "at": -6.64,
-              "width": 1.28,
-              "height": 2.45,
+              "width": 1.04,
+              "height": 2.23,
               "kind": "door"
             }
           ]
@@ -1328,8 +1237,8 @@
           "openings": [
             {
               "at": 0.0,
-              "width": 1.28,
-              "height": 2.45,
+              "width": 1.04,
+              "height": 2.23,
               "kind": "door"
             }
           ]
@@ -1353,8 +1262,8 @@
           "openings": [
             {
               "at": 5.541,
-              "width": 1.28,
-              "height": 2.45,
+              "width": 1.04,
+              "height": 2.23,
               "kind": "door"
             }
           ]
@@ -1379,7 +1288,7 @@
             {
               "at": 2.72,
               "width": 0.88,
-              "height": 2.45,
+              "height": 2.23,
               "kind": "door"
             }
           ]
@@ -1403,8 +1312,8 @@
           "openings": [
             {
               "at": -6.64,
-              "width": 1.28,
-              "height": 2.45,
+              "width": 1.04,
+              "height": 2.23,
               "kind": "door"
             }
           ]
@@ -1419,8 +1328,8 @@
           "openings": [
             {
               "at": 0.0,
-              "width": 1.28,
-              "height": 2.45,
+              "width": 1.04,
+              "height": 2.23,
               "kind": "door"
             }
           ]
@@ -1443,9 +1352,9 @@
           "thickness": 0.16,
           "openings": [
             {
-              "at": 4.35,
-              "width": 1.28,
-              "height": 2.45,
+              "at": 8.48,
+              "width": 2.24,
+              "height": 2.23,
               "kind": "door"
             }
           ]
@@ -1577,7 +1486,7 @@
       "width": 1.35,
       "bottom": 0.95,
       "top": 2.45,
-      "room_id": "L0:F_0",
+      "room_id": "L0:lobby",
       "style": "standard"
     },
     {
@@ -1586,11 +1495,11 @@
       "facade": "front",
       "axis": "x",
       "line": 8.89,
-      "at": -4.85,
+      "at": -4.6483,
       "width": 1.35,
       "bottom": 0.95,
       "top": 2.45,
-      "room_id": "L0:F_0",
+      "room_id": "L0:lobby",
       "style": "standard"
     },
     {
@@ -1599,11 +1508,11 @@
       "facade": "front",
       "axis": "x",
       "line": 8.89,
-      "at": -1.565,
+      "at": -1.1617,
       "width": 1.35,
       "bottom": 0.95,
       "top": 2.45,
-      "room_id": "L0:F_0",
+      "room_id": "L0:lobby",
       "style": "standard"
     },
     {
@@ -1612,11 +1521,11 @@
       "facade": "front",
       "axis": "x",
       "line": 8.89,
-      "at": 1.775,
+      "at": 2.325,
       "width": 1.35,
       "bottom": 0.95,
       "top": 2.45,
-      "room_id": "L0:F_1",
+      "room_id": "L0:lobby",
       "style": "standard"
     },
     {
@@ -1625,11 +1534,11 @@
       "facade": "front",
       "axis": "x",
       "line": 8.89,
-      "at": 7.965,
+      "at": 7.795,
       "width": 1.35,
       "bottom": 0.95,
       "top": 2.45,
-      "room_id": "L0:F_1",
+      "room_id": "L0:lobby",
       "style": "standard"
     },
     {
@@ -1690,8 +1599,8 @@
       "facade": "left",
       "axis": "z",
       "line": -9.89,
-      "at": 0.9,
-      "width": 1.26,
+      "at": 1.08,
+      "width": 1.35,
       "bottom": 0.95,
       "top": 2.45,
       "room_id": "L0:corridor",
@@ -1703,11 +1612,11 @@
       "facade": "left",
       "axis": "z",
       "line": -9.89,
-      "at": 3.645,
+      "at": 3.125,
       "width": 1.35,
       "bottom": 0.95,
       "top": 2.45,
-      "room_id": "L0:F_0",
+      "room_id": "L0:lobby",
       "style": "standard"
     },
     {
@@ -1720,7 +1629,7 @@
       "width": 1.35,
       "bottom": 0.95,
       "top": 2.45,
-      "room_id": "L0:F_0",
+      "room_id": "L0:lobby",
       "style": "standard"
     },
     {
@@ -1742,8 +1651,8 @@
       "facade": "right",
       "axis": "z",
       "line": 9.89,
-      "at": 0.9,
-      "width": 1.26,
+      "at": 1.08,
+      "width": 1.35,
       "bottom": 0.95,
       "top": 2.45,
       "room_id": "L0:corridor",
@@ -1755,11 +1664,11 @@
       "facade": "right",
       "axis": "z",
       "line": 9.89,
-      "at": 3.645,
+      "at": 3.125,
       "width": 1.35,
       "bottom": 0.95,
       "top": 2.45,
-      "room_id": "L0:F_1",
+      "room_id": "L0:lobby",
       "style": "standard"
     },
     {
@@ -1772,7 +1681,7 @@
       "width": 1.35,
       "bottom": 0.95,
       "top": 2.45,
-      "room_id": "L0:F_1",
+      "room_id": "L0:lobby",
       "style": "standard"
     },
     {
@@ -1794,7 +1703,7 @@
       "facade": "front",
       "axis": "x",
       "line": 8.89,
-      "at": -4.85,
+      "at": -4.6483,
       "width": 1.35,
       "bottom": 4.35,
       "top": 5.85,
@@ -1807,7 +1716,7 @@
       "facade": "front",
       "axis": "x",
       "line": 8.89,
-      "at": -1.565,
+      "at": -1.1617,
       "width": 1.35,
       "bottom": 4.35,
       "top": 5.85,
@@ -1820,7 +1729,7 @@
       "facade": "front",
       "axis": "x",
       "line": 8.89,
-      "at": 1.775,
+      "at": 2.325,
       "width": 1.35,
       "bottom": 4.35,
       "top": 5.85,
@@ -2015,7 +1924,7 @@
       "facade": "front",
       "axis": "x",
       "line": 8.89,
-      "at": -4.85,
+      "at": -4.6483,
       "width": 1.35,
       "bottom": 7.75,
       "top": 9.25,
@@ -2028,7 +1937,7 @@
       "facade": "front",
       "axis": "x",
       "line": 8.89,
-      "at": -1.565,
+      "at": -1.1617,
       "width": 1.35,
       "bottom": 7.75,
       "top": 9.25,
@@ -2041,7 +1950,7 @@
       "facade": "front",
       "axis": "x",
       "line": 8.89,
-      "at": 1.775,
+      "at": 2.325,
       "width": 1.35,
       "bottom": 7.75,
       "top": 9.25,
@@ -2263,17 +2172,18 @@
       "kind": "reception_counter",
       "facing": "+z",
       "center": [
-        -4.89,
+        7.99,
         0.52,
-        3.88
+        5.39
       ],
       "size": [
-        2.8,
+        2.75,
         1.04,
         0.82
       ],
-      "color": "#9f7b5b",
+      "color": "#344855",
       "collides": true,
+      "room_id": "L0:lobby",
       "id": "fx_0"
     },
     {
@@ -2282,17 +2192,18 @@
       "kind": "sofa",
       "facing": "-z",
       "center": [
-        -8.13,
-        0.38,
-        7.23
+        -3.1,
+        0.42,
+        8.02
       ],
       "size": [
-        1.85,
-        0.76,
-        0.78
+        2.3,
+        0.84,
+        0.86
       ],
-      "color": "#758d7f",
+      "color": "#496879",
       "collides": true,
+      "room_id": "L0:lobby",
       "id": "fx_1"
     },
     {
@@ -2301,113 +2212,59 @@
       "kind": "coffee_table",
       "facing": "+z",
       "center": [
-        -8.13,
-        0.22,
-        6.28
+        -3.1,
+        0.23,
+        6.9
       ],
       "size": [
-        1.1,
-        0.44,
-        0.56
+        1.35,
+        0.46,
+        0.66
       ],
-      "color": "#b6946e",
+      "color": "#97826a",
       "collides": true,
+      "room_id": "L0:lobby",
       "id": "fx_2"
     },
     {
       "floor": 0,
       "role": "lobby",
-      "kind": "waiting_bench",
-      "facing": "-z",
+      "kind": "sofa",
+      "facing": "+z",
       "center": [
-        -1.55,
-        0.24,
-        7.23
+        -3.1,
+        0.42,
+        5.78
       ],
       "size": [
-        1.55,
-        0.48,
-        0.52
+        2.3,
+        0.84,
+        0.86
       ],
-      "color": "#a68262",
+      "color": "#637869",
       "collides": true,
+      "room_id": "L0:lobby",
       "id": "fx_3"
     },
     {
       "floor": 0,
       "role": "lobby",
-      "kind": "reception_counter",
+      "kind": "archive_cabinet",
       "facing": "+z",
       "center": [
-        4.89,
-        0.52,
-        3.88
+        7.99,
+        0.41,
+        2.47
       ],
       "size": [
-        2.8,
-        1.04,
-        0.82
+        2.75,
+        0.82,
+        0.45
       ],
-      "color": "#9f7b5b",
+      "color": "#655956",
       "collides": true,
+      "room_id": "L0:lobby",
       "id": "fx_4"
-    },
-    {
-      "floor": 0,
-      "role": "lobby",
-      "kind": "sofa",
-      "facing": "-z",
-      "center": [
-        1.65,
-        0.38,
-        7.23
-      ],
-      "size": [
-        1.85,
-        0.76,
-        0.78
-      ],
-      "color": "#758d7f",
-      "collides": true,
-      "id": "fx_5"
-    },
-    {
-      "floor": 0,
-      "role": "lobby",
-      "kind": "coffee_table",
-      "facing": "+z",
-      "center": [
-        1.65,
-        0.22,
-        6.28
-      ],
-      "size": [
-        1.1,
-        0.44,
-        0.56
-      ],
-      "color": "#b6946e",
-      "collides": true,
-      "id": "fx_6"
-    },
-    {
-      "floor": 0,
-      "role": "lobby",
-      "kind": "waiting_bench",
-      "facing": "-z",
-      "center": [
-        8.23,
-        0.24,
-        7.23
-      ],
-      "size": [
-        1.55,
-        0.48,
-        0.52
-      ],
-      "color": "#a68262",
-      "collides": true,
-      "id": "fx_7"
     },
     {
       "floor": 0,
@@ -2426,7 +2283,7 @@
       ],
       "color": "#f7f5ec",
       "collides": true,
-      "id": "fx_8"
+      "id": "fx_5"
     },
     {
       "floor": 0,
@@ -2445,7 +2302,7 @@
       ],
       "color": "#f7f5ec",
       "collides": true,
-      "id": "fx_9"
+      "id": "fx_6"
     },
     {
       "floor": 0,
@@ -2464,7 +2321,7 @@
       ],
       "color": "#f7f5ec",
       "collides": true,
-      "id": "fx_10"
+      "id": "fx_7"
     },
     {
       "floor": 0,
@@ -2483,7 +2340,7 @@
       ],
       "color": "#d0c5ad",
       "collides": true,
-      "id": "fx_11"
+      "id": "fx_8"
     },
     {
       "floor": 0,
@@ -2494,6 +2351,63 @@
         -1.175,
         0.5,
         -5.83
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_9"
+    },
+    {
+      "floor": 0,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        1.175,
+        0.5,
+        -5.83
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_10"
+    },
+    {
+      "floor": 0,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        -1.175,
+        0.5,
+        -3.23
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_11"
+    },
+    {
+      "floor": 0,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "+z",
+      "center": [
+        1.175,
+        0.5,
+        -3.23
       ],
       "size": [
         1.38,
@@ -2503,63 +2417,6 @@
       "color": "#d6be98",
       "collides": true,
       "id": "fx_12"
-    },
-    {
-      "floor": 0,
-      "role": "office",
-      "kind": "desk_workstation",
-      "facing": "+z",
-      "center": [
-        1.175,
-        0.5,
-        -5.83
-      ],
-      "size": [
-        1.38,
-        1.0,
-        1.18
-      ],
-      "color": "#d6be98",
-      "collides": true,
-      "id": "fx_13"
-    },
-    {
-      "floor": 0,
-      "role": "office",
-      "kind": "desk_workstation",
-      "facing": "+z",
-      "center": [
-        -1.175,
-        0.5,
-        -3.23
-      ],
-      "size": [
-        1.38,
-        1.0,
-        1.18
-      ],
-      "color": "#d6be98",
-      "collides": true,
-      "id": "fx_14"
-    },
-    {
-      "floor": 0,
-      "role": "office",
-      "kind": "desk_workstation",
-      "facing": "+z",
-      "center": [
-        1.175,
-        0.5,
-        -3.23
-      ],
-      "size": [
-        1.38,
-        1.0,
-        1.18
-      ],
-      "color": "#d6be98",
-      "collides": true,
-      "id": "fx_15"
     },
     {
       "floor": 0,
@@ -2578,17 +2435,74 @@
       ],
       "color": "#8f7a62",
       "collides": true,
+      "id": "fx_13"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "-z",
+      "center": [
+        -7.635,
+        3.9,
+        4.58
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_14"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "-z",
+      "center": [
+        -5.645,
+        3.9,
+        4.58
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
+      "id": "fx_15"
+    },
+    {
+      "floor": 1,
+      "role": "office",
+      "kind": "desk_workstation",
+      "facing": "-z",
+      "center": [
+        -7.635,
+        3.9,
+        6.28
+      ],
+      "size": [
+        1.38,
+        1.0,
+        1.18
+      ],
+      "color": "#d6be98",
+      "collides": true,
       "id": "fx_16"
     },
     {
-      "floor": 0,
+      "floor": 1,
       "role": "office",
       "kind": "desk_workstation",
-      "facing": "+z",
+      "facing": "-z",
       "center": [
-        5.645,
-        0.5,
-        -5.83
+        -5.645,
+        3.9,
+        6.28
       ],
       "size": [
         1.38,
@@ -2598,120 +2512,6 @@
       "color": "#d6be98",
       "collides": true,
       "id": "fx_17"
-    },
-    {
-      "floor": 0,
-      "role": "office",
-      "kind": "desk_workstation",
-      "facing": "+z",
-      "center": [
-        5.645,
-        0.5,
-        -3.23
-      ],
-      "size": [
-        1.38,
-        1.0,
-        1.18
-      ],
-      "color": "#d6be98",
-      "collides": true,
-      "id": "fx_18"
-    },
-    {
-      "floor": 0,
-      "role": "office",
-      "kind": "archive_cabinet",
-      "facing": "+x",
-      "center": [
-        3.95,
-        0.72,
-        -4.53
-      ],
-      "size": [
-        0.52,
-        1.44,
-        1.8
-      ],
-      "color": "#8f7a62",
-      "collides": true,
-      "id": "fx_19"
-    },
-    {
-      "floor": 1,
-      "role": "office",
-      "kind": "desk_workstation",
-      "facing": "-z",
-      "center": [
-        -7.635,
-        3.9,
-        4.58
-      ],
-      "size": [
-        1.38,
-        1.0,
-        1.18
-      ],
-      "color": "#d6be98",
-      "collides": true,
-      "id": "fx_20"
-    },
-    {
-      "floor": 1,
-      "role": "office",
-      "kind": "desk_workstation",
-      "facing": "-z",
-      "center": [
-        -5.645,
-        3.9,
-        4.58
-      ],
-      "size": [
-        1.38,
-        1.0,
-        1.18
-      ],
-      "color": "#d6be98",
-      "collides": true,
-      "id": "fx_21"
-    },
-    {
-      "floor": 1,
-      "role": "office",
-      "kind": "desk_workstation",
-      "facing": "-z",
-      "center": [
-        -7.635,
-        3.9,
-        6.28
-      ],
-      "size": [
-        1.38,
-        1.0,
-        1.18
-      ],
-      "color": "#d6be98",
-      "collides": true,
-      "id": "fx_22"
-    },
-    {
-      "floor": 1,
-      "role": "office",
-      "kind": "desk_workstation",
-      "facing": "-z",
-      "center": [
-        -5.645,
-        3.9,
-        6.28
-      ],
-      "size": [
-        1.38,
-        1.0,
-        1.18
-      ],
-      "color": "#d6be98",
-      "collides": true,
-      "id": "fx_23"
     },
     {
       "floor": 1,
@@ -2730,7 +2530,7 @@
       ],
       "color": "#8f7a62",
       "collides": true,
-      "id": "fx_24"
+      "id": "fx_18"
     },
     {
       "floor": 1,
@@ -2749,7 +2549,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_25"
+      "id": "fx_19"
     },
     {
       "floor": 1,
@@ -2768,7 +2568,7 @@
       ],
       "color": "#9f7b5b",
       "collides": true,
-      "id": "fx_26"
+      "id": "fx_20"
     },
     {
       "floor": 1,
@@ -2787,7 +2587,7 @@
       ],
       "color": "#aed0cd",
       "collides": true,
-      "id": "fx_27"
+      "id": "fx_21"
     },
     {
       "floor": 1,
@@ -2806,7 +2606,7 @@
       ],
       "color": "#d0c5ad",
       "collides": true,
-      "id": "fx_28"
+      "id": "fx_22"
     },
     {
       "floor": 1,
@@ -2825,7 +2625,7 @@
       ],
       "color": "#f7f5ec",
       "collides": true,
-      "id": "fx_29"
+      "id": "fx_23"
     },
     {
       "floor": 1,
@@ -2844,7 +2644,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_30"
+      "id": "fx_24"
     },
     {
       "floor": 1,
@@ -2863,7 +2663,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_31"
+      "id": "fx_25"
     },
     {
       "floor": 1,
@@ -2882,7 +2682,7 @@
       ],
       "color": "#8f7a62",
       "collides": true,
-      "id": "fx_32"
+      "id": "fx_26"
     },
     {
       "floor": 1,
@@ -2901,7 +2701,7 @@
       ],
       "color": "#f7f5ec",
       "collides": true,
-      "id": "fx_33"
+      "id": "fx_27"
     },
     {
       "floor": 1,
@@ -2920,7 +2720,7 @@
       ],
       "color": "#f7f5ec",
       "collides": true,
-      "id": "fx_34"
+      "id": "fx_28"
     },
     {
       "floor": 1,
@@ -2939,7 +2739,7 @@
       ],
       "color": "#f7f5ec",
       "collides": true,
-      "id": "fx_35"
+      "id": "fx_29"
     },
     {
       "floor": 1,
@@ -2958,7 +2758,7 @@
       ],
       "color": "#d0c5ad",
       "collides": true,
-      "id": "fx_36"
+      "id": "fx_30"
     },
     {
       "floor": 1,
@@ -2977,7 +2777,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_37"
+      "id": "fx_31"
     },
     {
       "floor": 1,
@@ -2996,7 +2796,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_38"
+      "id": "fx_32"
     },
     {
       "floor": 1,
@@ -3015,7 +2815,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_39"
+      "id": "fx_33"
     },
     {
       "floor": 1,
@@ -3034,7 +2834,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_40"
+      "id": "fx_34"
     },
     {
       "floor": 1,
@@ -3053,64 +2853,7 @@
       ],
       "color": "#8f7a62",
       "collides": true,
-      "id": "fx_41"
-    },
-    {
-      "floor": 1,
-      "role": "office",
-      "kind": "desk_workstation",
-      "facing": "+z",
-      "center": [
-        5.645,
-        3.9,
-        -5.83
-      ],
-      "size": [
-        1.38,
-        1.0,
-        1.18
-      ],
-      "color": "#d6be98",
-      "collides": true,
-      "id": "fx_42"
-    },
-    {
-      "floor": 1,
-      "role": "office",
-      "kind": "desk_workstation",
-      "facing": "+z",
-      "center": [
-        5.645,
-        3.9,
-        -3.23
-      ],
-      "size": [
-        1.38,
-        1.0,
-        1.18
-      ],
-      "color": "#d6be98",
-      "collides": true,
-      "id": "fx_43"
-    },
-    {
-      "floor": 1,
-      "role": "office",
-      "kind": "archive_cabinet",
-      "facing": "+x",
-      "center": [
-        3.95,
-        4.12,
-        -4.53
-      ],
-      "size": [
-        0.52,
-        1.44,
-        1.8
-      ],
-      "color": "#8f7a62",
-      "collides": true,
-      "id": "fx_44"
+      "id": "fx_35"
     },
     {
       "floor": 2,
@@ -3129,7 +2872,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_45"
+      "id": "fx_36"
     },
     {
       "floor": 2,
@@ -3148,7 +2891,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_46"
+      "id": "fx_37"
     },
     {
       "floor": 2,
@@ -3167,7 +2910,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_47"
+      "id": "fx_38"
     },
     {
       "floor": 2,
@@ -3186,7 +2929,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_48"
+      "id": "fx_39"
     },
     {
       "floor": 2,
@@ -3205,7 +2948,7 @@
       ],
       "color": "#8f7a62",
       "collides": true,
-      "id": "fx_49"
+      "id": "fx_40"
     },
     {
       "floor": 2,
@@ -3224,7 +2967,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_50"
+      "id": "fx_41"
     },
     {
       "floor": 2,
@@ -3243,7 +2986,7 @@
       ],
       "color": "#9f7b5b",
       "collides": true,
-      "id": "fx_51"
+      "id": "fx_42"
     },
     {
       "floor": 2,
@@ -3262,7 +3005,7 @@
       ],
       "color": "#aed0cd",
       "collides": true,
-      "id": "fx_52"
+      "id": "fx_43"
     },
     {
       "floor": 2,
@@ -3281,7 +3024,7 @@
       ],
       "color": "#d0c5ad",
       "collides": true,
-      "id": "fx_53"
+      "id": "fx_44"
     },
     {
       "floor": 2,
@@ -3300,7 +3043,7 @@
       ],
       "color": "#f7f5ec",
       "collides": true,
-      "id": "fx_54"
+      "id": "fx_45"
     },
     {
       "floor": 2,
@@ -3319,7 +3062,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_55"
+      "id": "fx_46"
     },
     {
       "floor": 2,
@@ -3338,7 +3081,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_56"
+      "id": "fx_47"
     },
     {
       "floor": 2,
@@ -3357,7 +3100,7 @@
       ],
       "color": "#8f7a62",
       "collides": true,
-      "id": "fx_57"
+      "id": "fx_48"
     },
     {
       "floor": 2,
@@ -3376,7 +3119,7 @@
       ],
       "color": "#f7f5ec",
       "collides": true,
-      "id": "fx_58"
+      "id": "fx_49"
     },
     {
       "floor": 2,
@@ -3395,7 +3138,7 @@
       ],
       "color": "#f7f5ec",
       "collides": true,
-      "id": "fx_59"
+      "id": "fx_50"
     },
     {
       "floor": 2,
@@ -3414,7 +3157,7 @@
       ],
       "color": "#f7f5ec",
       "collides": true,
-      "id": "fx_60"
+      "id": "fx_51"
     },
     {
       "floor": 2,
@@ -3433,7 +3176,7 @@
       ],
       "color": "#d0c5ad",
       "collides": true,
-      "id": "fx_61"
+      "id": "fx_52"
     },
     {
       "floor": 2,
@@ -3452,7 +3195,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_62"
+      "id": "fx_53"
     },
     {
       "floor": 2,
@@ -3471,7 +3214,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_63"
+      "id": "fx_54"
     },
     {
       "floor": 2,
@@ -3490,7 +3233,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_64"
+      "id": "fx_55"
     },
     {
       "floor": 2,
@@ -3509,7 +3252,7 @@
       ],
       "color": "#d6be98",
       "collides": true,
-      "id": "fx_65"
+      "id": "fx_56"
     },
     {
       "floor": 2,
@@ -3528,64 +3271,28 @@
       ],
       "color": "#8f7a62",
       "collides": true,
-      "id": "fx_66"
+      "id": "fx_57"
     },
     {
-      "floor": 2,
-      "role": "office",
-      "kind": "desk_workstation",
+      "id": "L0:lobby:lobby_bookcase",
+      "room_id": "L0:lobby",
+      "floor": 0,
+      "role": "lobby",
+      "kind": "prototype_display",
+      "asset": "lobby_bookcase",
       "facing": "+z",
       "center": [
-        5.645,
-        7.3,
-        -5.83
+        -5.868,
+        0.6575,
+        2.355
       ],
       "size": [
-        1.38,
-        1.0,
-        1.18
+        1.14,
+        1.315,
+        0.43
       ],
-      "color": "#d6be98",
-      "collides": true,
-      "id": "fx_67"
-    },
-    {
-      "floor": 2,
-      "role": "office",
-      "kind": "desk_workstation",
-      "facing": "+z",
-      "center": [
-        5.645,
-        7.3,
-        -3.23
-      ],
-      "size": [
-        1.38,
-        1.0,
-        1.18
-      ],
-      "color": "#d6be98",
-      "collides": true,
-      "id": "fx_68"
-    },
-    {
-      "floor": 2,
-      "role": "office",
-      "kind": "archive_cabinet",
-      "facing": "+x",
-      "center": [
-        3.95,
-        7.52,
-        -4.53
-      ],
-      "size": [
-        0.52,
-        1.44,
-        1.8
-      ],
-      "color": "#8f7a62",
-      "collides": true,
-      "id": "fx_69"
+      "color": "#9d7755",
+      "collides": true
     }
   ],
   "diagnostics": {
@@ -3606,5 +3313,3740 @@
     "shell_glb": "office_shell.glb",
     "fitout_glb": "office_fitout.glb",
     "blend": null
-  }
+  },
+  "prototype_assets": {
+    "cardboard_md": {
+      "name": "Archive Parcel Box",
+      "prototype": "procedural_rack_csp_prop_scattering_studio.html",
+      "size": [
+        0.32128,
+        0.243,
+        0.287
+      ],
+      "parts": [
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.12,
+            0
+          ],
+          "dims": [
+            0.32,
+            0.24,
+            0.28
+          ],
+          "material": {
+            "color": "#c99b68",
+            "roughness": 0.85,
+            "metallic": 0.02
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.241,
+            0
+          ],
+          "dims": [
+            0.32128,
+            0.004,
+            0.0448
+          ],
+          "material": {
+            "color": "#e2c799",
+            "roughness": 0.4
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0.0704,
+            0.144,
+            0.142
+          ],
+          "dims": [
+            0.0896,
+            0.06,
+            0.003
+          ],
+          "material": {
+            "color": "#f8fafc",
+            "roughness": 0.7
+          }
+        }
+      ]
+    },
+    "coffee_mug": {
+      "name": "Ceramic Coffee Mug",
+      "prototype": "surface_csp_scatter_studio_blender_bmesh_portable_architecture.html",
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "parts": [
+        {
+          "shape": "cylinder",
+          "pos": [
+            0,
+            0.0525,
+            0
+          ],
+          "dims": [
+            0.09,
+            0.105,
+            0.09
+          ],
+          "material": {
+            "color": "#f8fafc"
+          }
+        }
+      ]
+    },
+    "floral_vase": {
+      "name": "Ceramic Floral Vase",
+      "prototype": "surface_csp_scatter_studio_blender_bmesh_portable_architecture.html",
+      "size": [
+        0.15,
+        0.2844,
+        0.15
+      ],
+      "parts": [
+        {
+          "shape": "cylinder",
+          "pos": [
+            0,
+            0.072,
+            0
+          ],
+          "dims": [
+            0.1275,
+            0.144,
+            0.1275
+          ],
+          "material": {
+            "color": "#e2e8f0"
+          }
+        },
+        {
+          "shape": "cylinder",
+          "pos": [
+            0,
+            0.2142,
+            0
+          ],
+          "dims": [
+            0.15,
+            0.1404,
+            0.15
+          ],
+          "material": {
+            "color": "#f43f5e"
+          }
+        }
+      ]
+    },
+    "hardcover_book_set": {
+      "name": "Technical Manual Bundle",
+      "prototype": "procedural_rack_csp_prop_scattering_studio.html",
+      "size": [
+        0.158352,
+        0.26,
+        0.216
+      ],
+      "parts": [
+        {
+          "shape": "cube",
+          "pos": [
+            -0.06,
+            0.1196,
+            0
+          ],
+          "dims": [
+            0.0376,
+            0.2392,
+            0.21
+          ],
+          "material": {
+            "color": "#dc2626",
+            "roughness": 0.65
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            -0.06,
+            0.172224,
+            0.106
+          ],
+          "dims": [
+            0.038352,
+            0.033488,
+            0.004
+          ],
+          "material": {
+            "color": "#f1f5f9",
+            "roughness": 0.5
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            -0.02,
+            0.13,
+            0
+          ],
+          "dims": [
+            0.0376,
+            0.26,
+            0.21
+          ],
+          "material": {
+            "color": "#2563eb",
+            "roughness": 0.65
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            -0.02,
+            0.1872,
+            0.106
+          ],
+          "dims": [
+            0.038352,
+            0.0364,
+            0.004
+          ],
+          "material": {
+            "color": "#f1f5f9",
+            "roughness": 0.5
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0.02,
+            0.1196,
+            0
+          ],
+          "dims": [
+            0.0376,
+            0.2392,
+            0.21
+          ],
+          "material": {
+            "color": "#059669",
+            "roughness": 0.65
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0.02,
+            0.172224,
+            0.106
+          ],
+          "dims": [
+            0.038352,
+            0.033488,
+            0.004
+          ],
+          "material": {
+            "color": "#f1f5f9",
+            "roughness": 0.5
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0.06,
+            0.13,
+            0
+          ],
+          "dims": [
+            0.0376,
+            0.26,
+            0.21
+          ],
+          "material": {
+            "color": "#d97706",
+            "roughness": 0.65
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0.06,
+            0.1872,
+            0.106
+          ],
+          "dims": [
+            0.038352,
+            0.0364,
+            0.004
+          ],
+          "material": {
+            "color": "#f1f5f9",
+            "roughness": 0.5
+          }
+        }
+      ]
+    },
+    "keycard_tray": {
+      "name": "Hotel Keycard Tray",
+      "prototype": "surface_csp_scatter_studio_blender_bmesh_portable_architecture.html",
+      "size": [
+        0.18,
+        0.04,
+        0.14
+      ],
+      "parts": [
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.02,
+            0
+          ],
+          "dims": [
+            0.18,
+            0.04,
+            0.14
+          ],
+          "material": {
+            "color": "#475569"
+          }
+        }
+      ]
+    },
+    "laptop_open": {
+      "name": "Laptop (Open)",
+      "prototype": "surface_csp_scatter_studio_blender_bmesh_portable_architecture.html",
+      "size": [
+        0.36,
+        0.233645,
+        0.2525
+      ],
+      "parts": [
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.008,
+            0.02
+          ],
+          "dims": [
+            0.36,
+            0.016,
+            0.2125
+          ],
+          "material": {
+            "color": "#94a3b8"
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.018,
+            0.03
+          ],
+          "dims": [
+            0.3168,
+            0.004,
+            0.1125
+          ],
+          "material": {
+            "color": "#1e293b"
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.12352,
+            -0.09
+          ],
+          "dims": [
+            0.36,
+            0.224,
+            0.012
+          ],
+          "rotX": -14,
+          "material": {
+            "color": "#64748b"
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.12352,
+            -0.088
+          ],
+          "dims": [
+            0.3312,
+            0.19264,
+            0.004
+          ],
+          "rotX": -14,
+          "material": {
+            "color": "#0ea5e9",
+            "emission_strength": 0.36
+          }
+        }
+      ]
+    },
+    "lobby_bookcase": {
+      "name": "Warm Oak Bookcase",
+      "prototype": "procedural_rack_csp_prop_scattering_studio.html",
+      "size": [
+        1.14,
+        1.315,
+        0.43
+      ],
+      "parts": [
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.096,
+            0
+          ],
+          "dims": [
+            1.1175,
+            0.032,
+            0.43
+          ],
+          "material": {
+            "color": "#9d7755"
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.578,
+            0
+          ],
+          "dims": [
+            1.1175,
+            0.032,
+            0.43
+          ],
+          "material": {
+            "color": "#9d7755"
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.979,
+            0
+          ],
+          "dims": [
+            1.1175,
+            0.032,
+            0.43
+          ],
+          "material": {
+            "color": "#9d7755"
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            1.299,
+            0
+          ],
+          "dims": [
+            1.14,
+            0.032,
+            0.43
+          ],
+          "material": {
+            "color": "#9d7755"
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            -0.5475,
+            0.6575,
+            -0.1925
+          ],
+          "dims": [
+            0.045,
+            1.315,
+            0.045
+          ],
+          "material": {
+            "color": "#9d7755"
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0.5475,
+            0.6575,
+            -0.1925
+          ],
+          "dims": [
+            0.045,
+            1.315,
+            0.045
+          ],
+          "material": {
+            "color": "#9d7755"
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            -0.5475,
+            0.6575,
+            0.1925
+          ],
+          "dims": [
+            0.045,
+            1.315,
+            0.045
+          ],
+          "material": {
+            "color": "#9d7755"
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0.5475,
+            0.6575,
+            0.1925
+          ],
+          "dims": [
+            0.045,
+            1.315,
+            0.045
+          ],
+          "material": {
+            "color": "#9d7755"
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.6575,
+            -0.207
+          ],
+          "dims": [
+            1.095,
+            1.235,
+            0.015
+          ],
+          "material": {
+            "color": "#73563d"
+          }
+        }
+      ],
+      "slots": [
+        {
+          "id": "tier_0",
+          "minX": -0.525,
+          "maxX": 0.525,
+          "minZ": -0.195,
+          "maxZ": 0.205,
+          "topY": 0.112,
+          "clearHeight": 0.45
+        },
+        {
+          "id": "tier_1",
+          "minX": -0.525,
+          "maxX": 0.525,
+          "minZ": -0.195,
+          "maxZ": 0.205,
+          "topY": 0.594,
+          "clearHeight": 0.369
+        },
+        {
+          "id": "tier_2",
+          "minX": -0.525,
+          "maxX": 0.525,
+          "minZ": -0.195,
+          "maxZ": 0.205,
+          "topY": 0.995,
+          "clearHeight": 0.288
+        }
+      ]
+    },
+    "mech_keyboard": {
+      "name": "Mechanical Keyboard",
+      "prototype": "surface_csp_scatter_studio_blender_bmesh_portable_architecture.html",
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "parts": [
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.0133,
+            0
+          ],
+          "dims": [
+            0.36,
+            0.0266,
+            0.14
+          ],
+          "material": {
+            "color": "#334155"
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.02975,
+            0
+          ],
+          "dims": [
+            0.3384,
+            0.0105,
+            0.1176
+          ],
+          "material": {
+            "color": "#f8fafc"
+          }
+        }
+      ]
+    },
+    "notebook_stack": {
+      "name": "Stack of Notebooks",
+      "prototype": "surface_csp_scatter_studio_blender_bmesh_portable_architecture.html",
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "parts": [
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.009167,
+            0
+          ],
+          "dims": [
+            0.18,
+            0.016133,
+            0.24
+          ],
+          "material": {
+            "color": "#3b82f6"
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.0275,
+            0
+          ],
+          "dims": [
+            0.1746,
+            0.016133,
+            0.2328
+          ],
+          "material": {
+            "color": "#f8fafc"
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.045833,
+            0
+          ],
+          "dims": [
+            0.1692,
+            0.016133,
+            0.2256
+          ],
+          "material": {
+            "color": "#1e293b"
+          }
+        }
+      ]
+    },
+    "pen_holder": {
+      "name": "Pen Holder with Pens",
+      "prototype": "surface_csp_scatter_studio_blender_bmesh_portable_architecture.html",
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "parts": [
+        {
+          "shape": "cylinder",
+          "pos": [
+            0,
+            0.06,
+            0
+          ],
+          "dims": [
+            0.085,
+            0.12,
+            0.085
+          ],
+          "material": {
+            "color": "#d97706"
+          }
+        },
+        {
+          "shape": "cylinder",
+          "pos": [
+            -0.010625,
+            0.0864,
+            0
+          ],
+          "dims": [
+            0.01,
+            0.09,
+            0.01
+          ],
+          "rotX": 12,
+          "material": {
+            "color": "#38bdf8"
+          }
+        },
+        {
+          "shape": "cylinder",
+          "pos": [
+            0.010625,
+            0.084,
+            0.006375
+          ],
+          "dims": [
+            0.01,
+            0.0864,
+            0.01
+          ],
+          "rotX": -10,
+          "material": {
+            "color": "#f43f5e"
+          }
+        }
+      ]
+    },
+    "potted_succulent": {
+      "name": "Potted Succulent Plant",
+      "prototype": "surface_csp_scatter_studio_blender_bmesh_portable_architecture.html",
+      "size": [
+        0.12,
+        0.15168,
+        0.12
+      ],
+      "parts": [
+        {
+          "shape": "cylinder",
+          "pos": [
+            0,
+            0.0384,
+            0
+          ],
+          "dims": [
+            0.102,
+            0.0768,
+            0.102
+          ],
+          "material": {
+            "color": "#e2e8f0"
+          }
+        },
+        {
+          "shape": "cylinder",
+          "pos": [
+            0,
+            0.11424,
+            0
+          ],
+          "dims": [
+            0.12,
+            0.07488,
+            0.12
+          ],
+          "material": {
+            "color": "#10b981"
+          }
+        }
+      ]
+    },
+    "sanitizer_dispenser": {
+      "name": "Sanitizer Pump Bottle",
+      "prototype": "surface_csp_scatter_studio_blender_bmesh_portable_architecture.html",
+      "size": [
+        0.09,
+        0.19,
+        0.09
+      ],
+      "parts": [
+        {
+          "shape": "cylinder",
+          "pos": [
+            0,
+            0.0722,
+            0
+          ],
+          "dims": [
+            0.09,
+            0.1444,
+            0.09
+          ],
+          "material": {
+            "color": "#e2e8f0"
+          }
+        },
+        {
+          "shape": "cylinder",
+          "pos": [
+            0,
+            0.1634,
+            0
+          ],
+          "dims": [
+            0.03825,
+            0.0532,
+            0.03825
+          ],
+          "material": {
+            "color": "#e2e8f0"
+          }
+        }
+      ]
+    },
+    "tall_binder": {
+      "name": "Ring Binder Folder",
+      "prototype": "procedural_rack_csp_prop_scattering_studio.html",
+      "size": [
+        0.076704,
+        0.2852,
+        0.256
+      ],
+      "parts": [
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.1426,
+            0
+          ],
+          "dims": [
+            0.0752,
+            0.2852,
+            0.25
+          ],
+          "material": {
+            "color": "#0d9488",
+            "roughness": 0.65
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.205344,
+            0.126
+          ],
+          "dims": [
+            0.076704,
+            0.039928,
+            0.004
+          ],
+          "material": {
+            "color": "#f1f5f9",
+            "roughness": 0.5
+          }
+        }
+      ]
+    },
+    "wireless_mouse": {
+      "name": "Wireless Mouse",
+      "prototype": "surface_csp_scatter_studio_blender_bmesh_portable_architecture.html",
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "parts": [
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.018,
+            0
+          ],
+          "dims": [
+            0.07,
+            0.036,
+            0.12
+          ],
+          "material": {
+            "color": "#1e293b"
+          }
+        },
+        {
+          "shape": "cube",
+          "pos": [
+            0,
+            0.0368,
+            -0.0264
+          ],
+          "dims": [
+            0.0126,
+            0.0072,
+            0.0288
+          ],
+          "material": {
+            "color": "#38bdf8"
+          }
+        }
+      ]
+    }
+  },
+  "light_circuits": [
+    {
+      "id": "L0:corridor:ceiling",
+      "room_id": "L0:corridor",
+      "floor": 0,
+      "kind": "ceiling",
+      "room_role": "corridor",
+      "control": [
+        9.77,
+        1.16,
+        -0.168
+      ],
+      "control_normal": [
+        0,
+        0,
+        1
+      ],
+      "emitters": [
+        [
+          -7.0416,
+          3.18,
+          0.9
+        ],
+        [
+          -2.5428,
+          3.18,
+          0.9
+        ],
+        [
+          2.5428,
+          3.18,
+          0.9
+        ],
+        [
+          7.0416,
+          3.18,
+          0.9
+        ]
+      ],
+      "range": 5.5,
+      "energy": 0.55,
+      "default_on": true,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L0:B_0:ceiling",
+      "room_id": "L0:B_0",
+      "floor": 0,
+      "kind": "ceiling",
+      "room_role": "washroom",
+      "control": [
+        -5.95,
+        1.16,
+        -0.392
+      ],
+      "control_normal": [
+        0,
+        0,
+        -1
+      ],
+      "emitters": [
+        [
+          -6.64,
+          3.18,
+          -4.53
+        ]
+      ],
+      "range": 6.0,
+      "energy": 1.35,
+      "default_on": true,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L0:B_2:ceiling",
+      "room_id": "L0:B_2",
+      "floor": 0,
+      "kind": "ceiling",
+      "room_role": "stair_hall",
+      "control": [
+        9.77,
+        1.16,
+        -0.392
+      ],
+      "control_normal": [
+        0,
+        0,
+        -1
+      ],
+      "emitters": [
+        [
+          6.64,
+          3.18,
+          -4.53
+        ]
+      ],
+      "range": 6.0,
+      "energy": 1.35,
+      "default_on": true,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L0:B_1:ceiling",
+      "room_id": "L0:B_1",
+      "floor": 0,
+      "kind": "ceiling",
+      "room_role": "office",
+      "control": [
+        0.69,
+        1.16,
+        -0.392
+      ],
+      "control_normal": [
+        0,
+        0,
+        -1
+      ],
+      "emitters": [
+        [
+          -1.54,
+          3.18,
+          -4.53
+        ],
+        [
+          1.54,
+          3.18,
+          -4.53
+        ]
+      ],
+      "range": 6.0,
+      "energy": 0.8,
+      "default_on": false,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L0:lobby:ceiling",
+      "room_id": "L0:lobby",
+      "floor": 0,
+      "kind": "ceiling",
+      "room_role": "lobby",
+      "control": [
+        6.02,
+        1.16,
+        8.748
+      ],
+      "control_normal": [
+        0,
+        0,
+        -1
+      ],
+      "emitters": [
+        [
+          -7.0416,
+          3.18,
+          5.39
+        ],
+        [
+          -2.5428,
+          3.18,
+          5.39
+        ],
+        [
+          2.5428,
+          3.18,
+          5.39
+        ],
+        [
+          7.0416,
+          3.18,
+          5.39
+        ]
+      ],
+      "range": 6.0,
+      "energy": 0.8,
+      "default_on": true,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L1:F_2:bath:ceiling",
+      "room_id": "L1:F_2:bath",
+      "floor": 1,
+      "kind": "ceiling",
+      "room_role": "bathroom",
+      "control": [
+        7.674,
+        4.56,
+        3.33
+      ],
+      "control_normal": [
+        1,
+        0,
+        0
+      ],
+      "emitters": [
+        [
+          8.681,
+          6.58,
+          3.155
+        ]
+      ],
+      "range": 6.0,
+      "energy": 1.35,
+      "default_on": true,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L1:F_0:ceiling",
+      "room_id": "L1:F_0",
+      "floor": 1,
+      "kind": "ceiling",
+      "room_role": "office",
+      "control": [
+        -5.95,
+        4.56,
+        2.192
+      ],
+      "control_normal": [
+        0,
+        0,
+        1
+      ],
+      "emitters": [
+        [
+          -8.0216,
+          6.58,
+          5.43
+        ],
+        [
+          -5.2584,
+          6.58,
+          5.43
+        ]
+      ],
+      "range": 6.0,
+      "energy": 0.8,
+      "default_on": false,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L1:F_2:ceiling",
+      "room_id": "L1:F_2",
+      "floor": 1,
+      "kind": "ceiling",
+      "room_role": "office",
+      "control": [
+        6.231,
+        4.56,
+        2.192
+      ],
+      "control_normal": [
+        0,
+        0,
+        1
+      ],
+      "emitters": [
+        [
+          5.2584,
+          6.58,
+          5.43
+        ],
+        [
+          8.0216,
+          6.58,
+          5.43
+        ]
+      ],
+      "range": 6.0,
+      "energy": 0.8,
+      "default_on": false,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L1:corridor:ceiling",
+      "room_id": "L1:corridor",
+      "floor": 1,
+      "kind": "ceiling",
+      "room_role": "corridor",
+      "control": [
+        9.77,
+        4.56,
+        -0.168
+      ],
+      "control_normal": [
+        0,
+        0,
+        1
+      ],
+      "emitters": [
+        [
+          -7.0416,
+          6.58,
+          0.9
+        ],
+        [
+          -2.5428,
+          6.58,
+          0.9
+        ],
+        [
+          2.5428,
+          6.58,
+          0.9
+        ],
+        [
+          7.0416,
+          6.58,
+          0.9
+        ]
+      ],
+      "range": 5.5,
+      "energy": 0.55,
+      "default_on": true,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L1:F_1:ceiling",
+      "room_id": "L1:F_1",
+      "floor": 1,
+      "kind": "ceiling",
+      "room_role": "meeting",
+      "control": [
+        0.69,
+        4.56,
+        2.192
+      ],
+      "control_normal": [
+        0,
+        0,
+        1
+      ],
+      "emitters": [
+        [
+          -1.54,
+          6.58,
+          5.43
+        ],
+        [
+          1.54,
+          6.58,
+          5.43
+        ]
+      ],
+      "range": 6.0,
+      "energy": 0.8,
+      "default_on": true,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L1:B_0:ceiling",
+      "room_id": "L1:B_0",
+      "floor": 1,
+      "kind": "ceiling",
+      "room_role": "washroom",
+      "control": [
+        -5.95,
+        4.56,
+        -0.392
+      ],
+      "control_normal": [
+        0,
+        0,
+        -1
+      ],
+      "emitters": [
+        [
+          -6.64,
+          6.58,
+          -4.53
+        ]
+      ],
+      "range": 6.0,
+      "energy": 1.35,
+      "default_on": false,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L1:B_2:ceiling",
+      "room_id": "L1:B_2",
+      "floor": 1,
+      "kind": "ceiling",
+      "room_role": "stair_hall",
+      "control": [
+        9.77,
+        4.56,
+        -0.392
+      ],
+      "control_normal": [
+        0,
+        0,
+        -1
+      ],
+      "emitters": [
+        [
+          6.64,
+          6.58,
+          -4.53
+        ]
+      ],
+      "range": 6.0,
+      "energy": 1.35,
+      "default_on": true,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L1:B_1:ceiling",
+      "room_id": "L1:B_1",
+      "floor": 1,
+      "kind": "ceiling",
+      "room_role": "office",
+      "control": [
+        0.69,
+        4.56,
+        -0.392
+      ],
+      "control_normal": [
+        0,
+        0,
+        -1
+      ],
+      "emitters": [
+        [
+          -1.54,
+          6.58,
+          -4.53
+        ],
+        [
+          1.54,
+          6.58,
+          -4.53
+        ]
+      ],
+      "range": 6.0,
+      "energy": 0.8,
+      "default_on": true,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L2:F_2:bath:ceiling",
+      "room_id": "L2:F_2:bath",
+      "floor": 2,
+      "kind": "ceiling",
+      "room_role": "bathroom",
+      "control": [
+        7.674,
+        7.96,
+        3.33
+      ],
+      "control_normal": [
+        1,
+        0,
+        0
+      ],
+      "emitters": [
+        [
+          8.681,
+          9.98,
+          3.155
+        ]
+      ],
+      "range": 6.0,
+      "energy": 1.35,
+      "default_on": true,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L2:F_0:ceiling",
+      "room_id": "L2:F_0",
+      "floor": 2,
+      "kind": "ceiling",
+      "room_role": "office",
+      "control": [
+        -5.95,
+        7.96,
+        2.192
+      ],
+      "control_normal": [
+        0,
+        0,
+        1
+      ],
+      "emitters": [
+        [
+          -8.0216,
+          9.98,
+          5.43
+        ],
+        [
+          -5.2584,
+          9.98,
+          5.43
+        ]
+      ],
+      "range": 6.0,
+      "energy": 0.8,
+      "default_on": false,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L2:F_2:ceiling",
+      "room_id": "L2:F_2",
+      "floor": 2,
+      "kind": "ceiling",
+      "room_role": "office",
+      "control": [
+        6.231,
+        7.96,
+        2.192
+      ],
+      "control_normal": [
+        0,
+        0,
+        1
+      ],
+      "emitters": [
+        [
+          5.2584,
+          9.98,
+          5.43
+        ],
+        [
+          8.0216,
+          9.98,
+          5.43
+        ]
+      ],
+      "range": 6.0,
+      "energy": 0.8,
+      "default_on": false,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L2:corridor:ceiling",
+      "room_id": "L2:corridor",
+      "floor": 2,
+      "kind": "ceiling",
+      "room_role": "corridor",
+      "control": [
+        9.77,
+        7.96,
+        -0.168
+      ],
+      "control_normal": [
+        0,
+        0,
+        1
+      ],
+      "emitters": [
+        [
+          -7.0416,
+          9.98,
+          0.9
+        ],
+        [
+          -2.5428,
+          9.98,
+          0.9
+        ],
+        [
+          2.5428,
+          9.98,
+          0.9
+        ],
+        [
+          7.0416,
+          9.98,
+          0.9
+        ]
+      ],
+      "range": 5.5,
+      "energy": 0.55,
+      "default_on": true,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L2:F_1:ceiling",
+      "room_id": "L2:F_1",
+      "floor": 2,
+      "kind": "ceiling",
+      "room_role": "meeting",
+      "control": [
+        0.69,
+        7.96,
+        2.192
+      ],
+      "control_normal": [
+        0,
+        0,
+        1
+      ],
+      "emitters": [
+        [
+          -1.54,
+          9.98,
+          5.43
+        ],
+        [
+          1.54,
+          9.98,
+          5.43
+        ]
+      ],
+      "range": 6.0,
+      "energy": 0.8,
+      "default_on": true,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L2:B_0:ceiling",
+      "room_id": "L2:B_0",
+      "floor": 2,
+      "kind": "ceiling",
+      "room_role": "washroom",
+      "control": [
+        -5.95,
+        7.96,
+        -0.392
+      ],
+      "control_normal": [
+        0,
+        0,
+        -1
+      ],
+      "emitters": [
+        [
+          -6.64,
+          9.98,
+          -4.53
+        ]
+      ],
+      "range": 6.0,
+      "energy": 1.35,
+      "default_on": true,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L2:B_2:ceiling",
+      "room_id": "L2:B_2",
+      "floor": 2,
+      "kind": "ceiling",
+      "room_role": "stair_hall",
+      "control": [
+        9.77,
+        7.96,
+        -0.392
+      ],
+      "control_normal": [
+        0,
+        0,
+        -1
+      ],
+      "emitters": [
+        [
+          6.64,
+          9.98,
+          -4.53
+        ]
+      ],
+      "range": 6.0,
+      "energy": 1.35,
+      "default_on": true,
+      "distribution": "diffuse"
+    },
+    {
+      "id": "L2:B_1:ceiling",
+      "room_id": "L2:B_1",
+      "floor": 2,
+      "kind": "ceiling",
+      "room_role": "office",
+      "control": [
+        0.69,
+        7.96,
+        -0.392
+      ],
+      "control_normal": [
+        0,
+        0,
+        -1
+      ],
+      "emitters": [
+        [
+          -1.54,
+          9.98,
+          -4.53
+        ],
+        [
+          1.54,
+          9.98,
+          -4.53
+        ]
+      ],
+      "range": 6.0,
+      "energy": 0.8,
+      "default_on": true,
+      "distribution": "diffuse"
+    }
+  ],
+  "surface_props": [
+    {
+      "asset": "keycard_tray",
+      "center": [
+        8.4976,
+        1.04,
+        5.2177
+      ],
+      "size": [
+        0.18,
+        0.04,
+        0.14
+      ],
+      "yaw": -0.1696,
+      "surface_id": "fx_0"
+    },
+    {
+      "asset": "floral_vase",
+      "center": [
+        8.8682,
+        1.04,
+        5.6318
+      ],
+      "size": [
+        0.15,
+        0.2844,
+        0.15
+      ],
+      "yaw": -0.0039,
+      "surface_id": "fx_0"
+    },
+    {
+      "asset": "sanitizer_dispenser",
+      "center": [
+        8.9991,
+        1.04,
+        5.296
+      ],
+      "size": [
+        0.09,
+        0.19,
+        0.09
+      ],
+      "yaw": -0.1892,
+      "surface_id": "fx_0"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        6.8497,
+        1.04,
+        5.1577
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": -0.0928,
+      "surface_id": "fx_0"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        -3.4827,
+        0.46,
+        6.9399
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": -0.0555,
+      "surface_id": "fx_2"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        -3.1185,
+        0.46,
+        6.9344
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": -0.1482,
+      "surface_id": "fx_2"
+    },
+    {
+      "asset": "potted_succulent",
+      "center": [
+        -2.5785,
+        0.46,
+        6.7566
+      ],
+      "size": [
+        0.12,
+        0.15168,
+        0.12
+      ],
+      "yaw": 0.0185,
+      "surface_id": "fx_2"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        -0.8086,
+        0.74,
+        -5.9019
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 0.1346,
+      "surface_id": "fx_9"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        -1.5241,
+        0.74,
+        -5.9636
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 0.0359,
+      "surface_id": "fx_9"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        -1.2264,
+        0.74,
+        -5.9992
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": -0.1086,
+      "surface_id": "fx_9"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        -1.0068,
+        0.74,
+        -6.1047
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": -0.028,
+      "surface_id": "fx_9"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        -0.7622,
+        0.74,
+        -6.1398
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 0.0701,
+      "surface_id": "fx_9"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        1.2165,
+        0.74,
+        -5.9258
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 0.1307,
+      "surface_id": "fx_10"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        1.6808,
+        0.74,
+        -6.095
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 0.0141,
+      "surface_id": "fx_10"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        0.7487,
+        0.74,
+        -6.1968
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 0.1719,
+      "surface_id": "fx_10"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        0.6965,
+        0.74,
+        -5.875
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": -0.0947,
+      "surface_id": "fx_10"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        0.5629,
+        0.74,
+        -6.2109
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": -0.0518,
+      "surface_id": "fx_10"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        -1.2294,
+        0.74,
+        -3.3119
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": -0.1014,
+      "surface_id": "fx_11"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        -1.5186,
+        0.74,
+        -3.7272
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 0.1754,
+      "surface_id": "fx_11"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        -1.5633,
+        0.74,
+        -3.459
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 0.0742,
+      "surface_id": "fx_11"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        -0.7572,
+        0.74,
+        -3.2518
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": -0.1001,
+      "surface_id": "fx_11"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        -0.8379,
+        0.74,
+        -3.6055
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": -0.1285,
+      "surface_id": "fx_11"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        0.8131,
+        0.74,
+        -3.4302
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 0.11,
+      "surface_id": "fx_12"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        1.2036,
+        0.74,
+        -3.3849
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": -0.1593,
+      "surface_id": "fx_12"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        1.6696,
+        0.74,
+        -3.6397
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": -0.1571,
+      "surface_id": "fx_12"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        0.5842,
+        0.74,
+        -3.2617
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 0.1217,
+      "surface_id": "fx_12"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        1.4722,
+        0.74,
+        -3.2819
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": -0.1672,
+      "surface_id": "fx_12"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        -7.9,
+        4.14,
+        4.7055
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 3.1112,
+      "surface_id": "fx_14"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        -8.2607,
+        4.14,
+        4.7176
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 3.2419,
+      "surface_id": "fx_14"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        -7.1593,
+        4.14,
+        4.8295
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 2.9607,
+      "surface_id": "fx_14"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        -7.345,
+        4.14,
+        4.6477
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 3.108,
+      "surface_id": "fx_14"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        -7.4483,
+        4.14,
+        4.7758
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 3.132,
+      "surface_id": "fx_14"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        -5.6225,
+        4.14,
+        4.6501
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 3.1441,
+      "surface_id": "fx_15"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        -6.0708,
+        4.14,
+        4.6418
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 3.2061,
+      "surface_id": "fx_15"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        -6.0444,
+        4.14,
+        4.9616
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 3.1,
+      "surface_id": "fx_15"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        -5.2881,
+        4.14,
+        5.0082
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 3.144,
+      "surface_id": "fx_15"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        -5.0285,
+        4.14,
+        5.0497
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 3.0179,
+      "surface_id": "fx_15"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        -7.8373,
+        4.14,
+        6.4031
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 3.0408,
+      "surface_id": "fx_16"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        -7.5202,
+        4.14,
+        6.3714
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 3.0409,
+      "surface_id": "fx_16"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        -7.2326,
+        4.14,
+        6.5705
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 3.2283,
+      "surface_id": "fx_16"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        -7.2317,
+        4.14,
+        6.3664
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 3.1023,
+      "surface_id": "fx_16"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        -8.1851,
+        4.14,
+        6.552
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 2.9595,
+      "surface_id": "fx_16"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        -5.8335,
+        4.14,
+        6.5104
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 3.1278,
+      "surface_id": "fx_17"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        -5.3236,
+        4.14,
+        6.6211
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 3.159,
+      "surface_id": "fx_17"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        -6.144,
+        4.14,
+        6.5997
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 3.2542,
+      "surface_id": "fx_17"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        -5.3677,
+        4.14,
+        6.4037
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 3.0011,
+      "surface_id": "fx_17"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        -6.1177,
+        4.14,
+        6.3307
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 2.973,
+      "surface_id": "fx_17"
+    },
+    {
+      "asset": "laptop_open",
+      "center": [
+        -0.5323,
+        4.14,
+        5.0304
+      ],
+      "size": [
+        0.36,
+        0.233645,
+        0.2525
+      ],
+      "yaw": -0.0561,
+      "surface_id": "fx_19"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        -0.1532,
+        4.14,
+        5.6203
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 0.1936,
+      "surface_id": "fx_19"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        -1.1913,
+        4.14,
+        5.7929
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 0.072,
+      "surface_id": "fx_19"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        0.4624,
+        4.14,
+        4.9343
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": -0.1434,
+      "surface_id": "fx_19"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        0.3397,
+        4.14,
+        5.2784
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 0.0091,
+      "surface_id": "fx_19"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        6.0432,
+        4.14,
+        6.7837
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 2.9769,
+      "surface_id": "fx_24"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        5.3205,
+        4.14,
+        6.8653
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 3.1061,
+      "surface_id": "fx_24"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        5.0937,
+        4.14,
+        6.6982
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 2.9669,
+      "surface_id": "fx_24"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        5.7308,
+        4.14,
+        6.843
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 3.2508,
+      "surface_id": "fx_24"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        5.4297,
+        4.14,
+        6.6179
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 3.023,
+      "surface_id": "fx_24"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        7.5916,
+        4.14,
+        6.6942
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 3.299,
+      "surface_id": "fx_25"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        7.1517,
+        4.14,
+        6.5912
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 3.0989,
+      "surface_id": "fx_25"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        8.0952,
+        4.14,
+        6.9011
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 3.0249,
+      "surface_id": "fx_25"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        8.1542,
+        4.14,
+        6.6942
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 3.1486,
+      "surface_id": "fx_25"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        7.0327,
+        4.14,
+        6.5948
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 3.1579,
+      "surface_id": "fx_25"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        -1.4239,
+        4.14,
+        -5.9105
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": -0.069,
+      "surface_id": "fx_31"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        -0.5819,
+        4.14,
+        -6.3195
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": -0.0733,
+      "surface_id": "fx_31"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        -0.8372,
+        4.14,
+        -6.0313
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 0.0248,
+      "surface_id": "fx_31"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        -0.6241,
+        4.14,
+        -5.9424
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 0.1119,
+      "surface_id": "fx_31"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        -1.5125,
+        4.14,
+        -6.2509
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": -0.1045,
+      "surface_id": "fx_31"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        1.2134,
+        4.14,
+        -5.9374
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": -0.1811,
+      "surface_id": "fx_32"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        0.6308,
+        4.14,
+        -6.2096
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": -0.0646,
+      "surface_id": "fx_32"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        1.5648,
+        4.14,
+        -6.1087
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 0.1097,
+      "surface_id": "fx_32"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        0.6226,
+        4.14,
+        -5.8958
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 0.0241,
+      "surface_id": "fx_32"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        1.5563,
+        4.14,
+        -6.3401
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 0.0888,
+      "surface_id": "fx_32"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        -1.2365,
+        4.14,
+        -3.3564
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 0.0209,
+      "surface_id": "fx_33"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        -0.7046,
+        4.14,
+        -3.664
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": -0.0449,
+      "surface_id": "fx_33"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        -0.7104,
+        4.14,
+        -3.3522
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 0.001,
+      "surface_id": "fx_33"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        -1.788,
+        4.14,
+        -3.5722
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 0.1831,
+      "surface_id": "fx_33"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        -0.5659,
+        4.14,
+        -3.5924
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": -0.0864,
+      "surface_id": "fx_33"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        1.0993,
+        4.14,
+        -3.3819
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 0.0639,
+      "surface_id": "fx_34"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        0.7952,
+        4.14,
+        -3.6259
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 0.0847,
+      "surface_id": "fx_34"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        1.6257,
+        4.14,
+        -3.6574
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": -0.1008,
+      "surface_id": "fx_34"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        1.7134,
+        4.14,
+        -3.3681
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 0.1293,
+      "surface_id": "fx_34"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        1.5759,
+        4.14,
+        -3.3436
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 0.0621,
+      "surface_id": "fx_34"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        -7.5574,
+        7.54,
+        4.7271
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 3.22,
+      "surface_id": "fx_36"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        -7.0743,
+        7.54,
+        4.8514
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 2.9523,
+      "surface_id": "fx_36"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        -8.0863,
+        7.54,
+        4.7807
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 3.1689,
+      "surface_id": "fx_36"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        -7.2597,
+        7.54,
+        4.9925
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 3.1595,
+      "surface_id": "fx_36"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        -7.2385,
+        7.54,
+        4.6136
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 3.2921,
+      "surface_id": "fx_36"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        -5.5459,
+        7.54,
+        4.7732
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 3.0505,
+      "surface_id": "fx_37"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        -5.9201,
+        7.54,
+        4.6588
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 3.2662,
+      "surface_id": "fx_37"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        -5.2108,
+        7.54,
+        4.7678
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 3.0161,
+      "surface_id": "fx_37"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        -5.8177,
+        7.54,
+        4.8149
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 3.2929,
+      "surface_id": "fx_37"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        -6.124,
+        7.54,
+        4.981
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 3.0472,
+      "surface_id": "fx_37"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        -7.4674,
+        7.54,
+        6.3656
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 3.1716,
+      "surface_id": "fx_38"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        -7.0848,
+        7.54,
+        6.7867
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 3.0497,
+      "surface_id": "fx_38"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        -7.8897,
+        7.54,
+        6.4512
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 3.3167,
+      "surface_id": "fx_38"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        -7.2777,
+        7.54,
+        6.7384
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 3.173,
+      "surface_id": "fx_38"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        -7.0432,
+        7.54,
+        6.4326
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 3.1509,
+      "surface_id": "fx_38"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        -5.4967,
+        7.54,
+        6.491
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 3.2388,
+      "surface_id": "fx_39"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        -5.0721,
+        7.54,
+        6.7456
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 3.0033,
+      "surface_id": "fx_39"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        -6.0323,
+        7.54,
+        6.4069
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 3.2841,
+      "surface_id": "fx_39"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        -5.7817,
+        7.54,
+        6.5011
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 3.1095,
+      "surface_id": "fx_39"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        -5.1582,
+        7.54,
+        6.308
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 3.287,
+      "surface_id": "fx_39"
+    },
+    {
+      "asset": "laptop_open",
+      "center": [
+        0.2554,
+        7.54,
+        5.1186
+      ],
+      "size": [
+        0.36,
+        0.233645,
+        0.2525
+      ],
+      "yaw": 0.02,
+      "surface_id": "fx_41"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        0.6014,
+        7.54,
+        5.261
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 0.197,
+      "surface_id": "fx_41"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        0.7354,
+        7.54,
+        5.0199
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 0.1976,
+      "surface_id": "fx_41"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        0.7957,
+        7.54,
+        5.4448
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 0.108,
+      "surface_id": "fx_41"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        -0.4274,
+        7.54,
+        5.8906
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 0.0716,
+      "surface_id": "fx_41"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        5.2415,
+        7.54,
+        6.7282
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 3.2258,
+      "surface_id": "fx_46"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        6.0152,
+        7.54,
+        6.9212
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 3.2079,
+      "surface_id": "fx_46"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        5.1527,
+        7.54,
+        6.9555
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 3.1808,
+      "surface_id": "fx_46"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        5.6181,
+        7.54,
+        6.6232
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 3.1503,
+      "surface_id": "fx_46"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        8.0038,
+        7.54,
+        6.7926
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 3.0939,
+      "surface_id": "fx_47"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        7.1575,
+        7.54,
+        6.825
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 3.2701,
+      "surface_id": "fx_47"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        7.5943,
+        7.54,
+        6.734
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 3.1785,
+      "surface_id": "fx_47"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        8.1791,
+        7.54,
+        6.9579
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 3.0983,
+      "surface_id": "fx_47"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        7.2937,
+        7.54,
+        7.0291
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 3.0561,
+      "surface_id": "fx_47"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        -1.2358,
+        7.54,
+        -6.0621
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": -0.1313,
+      "surface_id": "fx_53"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        -0.7099,
+        7.54,
+        -6.0204
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 0.1474,
+      "surface_id": "fx_53"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        -1.6937,
+        7.54,
+        -6.1834
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": -0.1709,
+      "surface_id": "fx_53"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        -1.3453,
+        7.54,
+        -5.8712
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": -0.1553,
+      "surface_id": "fx_53"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        -0.5876,
+        7.54,
+        -6.2293
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": -0.0669,
+      "surface_id": "fx_53"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        1.3283,
+        7.54,
+        -6.0535
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 0.1734,
+      "surface_id": "fx_54"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        0.9705,
+        7.54,
+        -6.0947
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 0.0374,
+      "surface_id": "fx_54"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        0.63,
+        7.54,
+        -5.9532
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": -0.0926,
+      "surface_id": "fx_54"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        1.5206,
+        7.54,
+        -6.3298
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 0.1083,
+      "surface_id": "fx_54"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        1.6537,
+        7.54,
+        -6.1965
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 0.1297,
+      "surface_id": "fx_54"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        -1.1269,
+        7.54,
+        -3.4631
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": 0.1642,
+      "surface_id": "fx_55"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        -0.6197,
+        7.54,
+        -3.6669
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": -0.0455,
+      "surface_id": "fx_55"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        -1.591,
+        7.54,
+        -3.3789
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": 0.1604,
+      "surface_id": "fx_55"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        -0.7541,
+        7.54,
+        -3.305
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": 0.0578,
+      "surface_id": "fx_55"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        -0.6918,
+        7.54,
+        -3.5019
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": 0.0846,
+      "surface_id": "fx_55"
+    },
+    {
+      "asset": "mech_keyboard",
+      "center": [
+        0.9883,
+        7.54,
+        -3.4492
+      ],
+      "size": [
+        0.36,
+        0.035,
+        0.14
+      ],
+      "yaw": -0.143,
+      "surface_id": "fx_56"
+    },
+    {
+      "asset": "wireless_mouse",
+      "center": [
+        1.5664,
+        7.54,
+        -3.728
+      ],
+      "size": [
+        0.07,
+        0.0404,
+        0.12
+      ],
+      "yaw": 0.1363,
+      "surface_id": "fx_56"
+    },
+    {
+      "asset": "notebook_stack",
+      "center": [
+        1.3232,
+        7.54,
+        -3.3982
+      ],
+      "size": [
+        0.18,
+        0.0539,
+        0.24
+      ],
+      "yaw": -0.1018,
+      "surface_id": "fx_56"
+    },
+    {
+      "asset": "pen_holder",
+      "center": [
+        1.6649,
+        7.54,
+        -3.591
+      ],
+      "size": [
+        0.085,
+        0.131456,
+        0.085
+      ],
+      "yaw": -0.0455,
+      "surface_id": "fx_56"
+    },
+    {
+      "asset": "coffee_mug",
+      "center": [
+        1.6437,
+        7.54,
+        -3.2554
+      ],
+      "size": [
+        0.09,
+        0.105,
+        0.09
+      ],
+      "yaw": -0.0259,
+      "surface_id": "fx_56"
+    },
+    {
+      "asset": "cardboard_md",
+      "center": [
+        -5.7997,
+        0.112,
+        2.331
+      ],
+      "size": [
+        0.32128,
+        0.243,
+        0.287
+      ],
+      "yaw": 0.0368,
+      "surface_id": "L0:lobby:lobby_bookcase/tier_0"
+    },
+    {
+      "asset": "hardcover_book_set",
+      "center": [
+        -5.6274,
+        0.594,
+        2.422
+      ],
+      "size": [
+        0.158352,
+        0.26,
+        0.216
+      ],
+      "yaw": -0.0395,
+      "surface_id": "L0:lobby:lobby_bookcase/tier_1"
+    },
+    {
+      "asset": "tall_binder",
+      "center": [
+        -6.1083,
+        0.594,
+        2.3316
+      ],
+      "size": [
+        0.076704,
+        0.2852,
+        0.256
+      ],
+      "yaw": 0.0191,
+      "surface_id": "L0:lobby:lobby_bookcase/tier_1"
+    },
+    {
+      "asset": "hardcover_book_set",
+      "center": [
+        -5.8264,
+        0.594,
+        2.4274
+      ],
+      "size": [
+        0.158352,
+        0.26,
+        0.216
+      ],
+      "yaw": 0.0232,
+      "surface_id": "L0:lobby:lobby_bookcase/tier_1"
+    },
+    {
+      "asset": "hardcover_book_set",
+      "center": [
+        -5.4982,
+        0.995,
+        2.4125
+      ],
+      "size": [
+        0.158352,
+        0.26,
+        0.216
+      ],
+      "yaw": -0.0321,
+      "surface_id": "L0:lobby:lobby_bookcase/tier_2"
+    },
+    {
+      "asset": "hardcover_book_set",
+      "center": [
+        -6.1617,
+        0.995,
+        2.3005
+      ],
+      "size": [
+        0.158352,
+        0.26,
+        0.216
+      ],
+      "yaw": -0.0195,
+      "surface_id": "L0:lobby:lobby_bookcase/tier_2"
+    }
+  ]
 }

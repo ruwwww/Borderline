@@ -3,6 +3,7 @@ extends Node3D
 ## 3x3 cell collision streaming, traffic/GPS polylines, and spawn anchor for Gulf Port.
 
 const Contract = preload("res://addons/city_layout/city_layout_contract.gd")
+const WeatherField = preload("res://world/weather/weather_field.gd")
 
 const ORIGIN_XZ_M := Vector2(-56000.0, 28000.0)
 const CELL_SIZE_M := 400.0
@@ -34,14 +35,21 @@ var _cell_col_faces: Dictionary = {} # Vector2i -> PackedVector3Array
 var _collision_cells: Dictionary = {} # Vector2i -> StaticBody3D
 var _active_collision_cells: Dictionary = {} # Vector2i -> StaticBody3D
 var _last_collision_cell := Vector2i(2147483647, 2147483647)
-var _road_material: StandardMaterial3D
+var _road_material := ShaderMaterial.new()
 
 
 func _init() -> void:
-	_road_material = StandardMaterial3D.new()
-	_road_material.roughness = 0.92
-	_road_material.metallic = 0.0
-	_road_material.vertex_color_use_as_albedo = true
+	_road_material.shader = preload("res://world/weather/regional_pavement.gdshader")
+
+
+func set_weather_surface(field: WeatherField) -> void:
+	_road_material.set_shader_parameter("weather_surface", field.surface_texture)
+	var bounds := field.bounds
+	_road_material.set_shader_parameter("weather_rect", Vector4(bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y))
+
+
+func set_weather_origin(origin: Vector2) -> void:
+	_road_material.set_shader_parameter("weather_origin", origin)
 
 
 func _exit_tree() -> void:
