@@ -3,3 +3,4 @@
 *.blend2
 
 *.tmp
+__pycache__/
