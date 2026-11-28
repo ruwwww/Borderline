@@ -12,20 +12,21 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	await _test_hotel_doors_and_balcony()
+	await _test_doors_and_balcony("hotel")
+	await _test_doors_and_balcony("apartment")
 	print("Balcony & Door checks · %d failures" % _failures)
 	quit(int(_failures > 0))
 
 
-func _test_hotel_doors_and_balcony() -> void:
+func _test_doors_and_balcony(kit: String) -> void:
 	var b := EnterableBuilding.new()
-	b.setup_baked("res://assets/buildings/hotel", "hotel")
+	b.setup_baked("res://assets/buildings/" + kit, kit)
 	root.add_child(b)
 	await physics_frame
 
 	b.update_observer(Vector3.ZERO)
 	await physics_frame
-	_check(b.is_content_loaded(), "Hotel FitOut loads near observer")
+	_check(b.is_content_loaded(), "%s FitOut loads near observer" % kit)
 
 	var f1_doors: Array[Dictionary] = b.plan.doors_for_floor(1)
 	var interior_cfg := {}
@@ -35,9 +36,11 @@ func _test_hotel_doors_and_balcony() -> void:
 			interior_cfg = d
 		if balcony_cfg.is_empty() and str(d.get("kind", "")) == "balcony" and str(d.get("mechanic", "")) == "sliding":
 			balcony_cfg = d
-	_check(not interior_cfg.is_empty(), "Hotel Floor 1 has hinged interior door")
-	_check(not balcony_cfg.is_empty(), "Hotel Floor 1 has sliding balcony door")
+	_check(not interior_cfg.is_empty(), "%s Floor 1 has hinged interior door" % kit)
+	_check(not balcony_cfg.is_empty(), "%s Floor 1 has sliding balcony door" % kit)
 	if interior_cfg.is_empty() or balcony_cfg.is_empty():
+		b.queue_free()
+		await process_frame
 		return
 
 	var body := CharacterBody3D.new()

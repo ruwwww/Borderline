@@ -3,18 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bu728gyp4vhlx"
-path="res://.godot/imported/apartment_shell_apartment_ShellMesh_GI.jpg-f681f764f26f6ed9dccae43c28f4e511.ctex"
+path.s3tc="res://.godot/imported/apartment_shell_apartment_ShellMesh_GI.jpg-f681f764f26f6ed9dccae43c28f4e511.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "79a98749d663c1796fcdfe6f14c3c99a"
+"md5": "5fa256e2000dafba6c3f0ebab6fb5dd5"
 }
 
 [deps]
 
 source_file="res://assets/buildings/apartment/apartment_shell_apartment_ShellMesh_GI.jpg"
-dest_files=["res://.godot/imported/apartment_shell_apartment_ShellMesh_GI.jpg-f681f764f26f6ed9dccae43c28f4e511.ctex"]
+dest_files=["res://.godot/imported/apartment_shell_apartment_ShellMesh_GI.jpg-f681f764f26f6ed9dccae43c28f4e511.s3tc.ctex"]
 
 [params]
 

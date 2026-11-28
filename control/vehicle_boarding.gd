@@ -11,6 +11,7 @@ signal boarding_changed(driving: bool, vehicle: Node3D, label: String)
 
 @export var board_radius: float = 4.5
 @export var exit_cooldown_seconds: float = 0.35
+@export var require_clear_access := false
 
 var _player: CharacterBody3D
 var _traffic_manager: Node
@@ -94,8 +95,17 @@ func _physics_process(delta: float) -> void:
 	var found: Dictionary = {}
 	if not _interact_blocked and not bool(_player.get("developer_flying")):
 		found = _traffic_manager.find_nearest_stealable(_player.global_position, board_radius)
-	if not _same_nearby(_nearby, found):
-		_nearby = found
+	if require_clear_access and not found.is_empty():
+		var eye := _player.global_position + Vector3.UP * 1.25
+		var point: Vector3 = found.position + Vector3.UP
+		var ray := PhysicsRayQueryParameters3D.create(eye, point, 1)
+		var hit := _player.get_world_3d().direct_space_state.intersect_ray(ray)
+		var vehicle: Node = found.target if found.target is Node else found.target.body
+		if not hit.is_empty() and hit.collider != vehicle and not vehicle.is_ancestor_of(hit.collider):
+			found = {}
+	var changed := not _same_nearby(_nearby, found)
+	_nearby = found
+	if changed:
 		nearby_vehicle_changed.emit(_nearby)
 
 	if not input_locked and not _interact_blocked and not bool(_player.get("developer_flying")):

@@ -37,7 +37,9 @@ func _test_baked_building_walk_and_stairs(building_id: String, test_stair_climb:
 	await physics_frame
 
 	_check(b.has_node("Shell"), "%s has Shell node" % building_id)
-	_check(b.get_node("Shell").has_node("ShellOccluder"), "%s has BoxOccluder3D ShellOccluder" % building_id)
+	var uses_window_lights := building_id in ["hotel", "apartment"]
+	_check(b.get_node("Shell").has_node("ShellOccluder") != uses_window_lights,
+		"%s box occluder policy keeps room window lights visible" % building_id)
 	_check(not b.is_content_loaded(), "%s FitOut is initially unloaded" % building_id)
 	_check(b.floor_map.has("floors") and b.floor_map.floors.size() == b.plan.stories,
 		"%s floor_map exports %d floors" % [building_id, b.plan.stories])
@@ -96,8 +98,13 @@ func _test_baked_building_walk_and_stairs(building_id: String, test_stair_climb:
 		var stair: Dictionary = b.plan.stairs[0]
 		var bl: Rect2 = stair.bottom_landing
 		var tl: Rect2 = stair.top_landing
-		body.position = Vector3(bl.get_center().x, 0.15, bl.get_center().y)
-		await _settle(body)
+		if building_id == "hotel":
+			await _walk_to(body, bl.get_center(), 180)
+			_check(Vector2(body.position.x, body.position.z).distance_to(bl.get_center()) < 0.2,
+				"Hotel walker reaches the stair flight directly from reception")
+		else:
+			body.position = Vector3(bl.get_center().x, 0.15, bl.get_center().y)
+			await _settle(body)
 		_check(body.is_on_floor(), "%s walker lands on baked stair bottom landing" % building_id)
 
 		await _walk_to(body, tl.get_center(), 240)
@@ -107,6 +114,12 @@ func _test_baked_building_walk_and_stairs(building_id: String, test_stair_climb:
 		_check(absf(body.position.y - b.plan.story_height) < 0.20,
 			"%s walker reaches Floor 1 elevation %.2fm (got %.2fm)" % [building_id, b.plan.story_height, body.position.y])
 		_check(b.current_floor(body.position.y) == 1, "%s current_floor() reports Floor 1" % building_id)
+		if building_id == "hotel":
+			await _walk_to(body, Vector2(exit_x, 0.53), 240)
+			await _walk_to(body, Vector2(tl.get_center().x, 0.53), 80)
+			await _walk_to(body, Vector2(tl.get_center().x, 2.17), 80)
+			_check(body.position.z > 1.9 and b.current_floor(body.position.y) == 1,
+				"Hotel walker exits the stair hall into the upstairs corridor")
 
 	# Verify unloading beyond unload_radius
 	b.update_observer(Vector3(200.0, 0.0, 200.0))

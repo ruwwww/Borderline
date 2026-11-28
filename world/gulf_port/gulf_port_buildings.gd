@@ -58,10 +58,12 @@ var active_interior: Node3D = null
 var _kit_plans: Dictionary = {}
 var _lots: Array[Dictionary] = []
 var _grid: Dictionary = {} # Vector2i -> Array[int] (lot indices)
+var _light_states: Dictionary = {} # stable lot ID -> changed circuit values
 var _active_buildings: Dictionary = {} # int (lot_idx) -> Enterable
 var _proxy_cells: Dictionary = {} # Vector2i -> {walls: MultiMeshInstance3D, roofs: MultiMeshInstance3D}
 var _last_stream_xz := Vector2(INF, INF)
 var _ground_height_fn: Callable = Callable()
+var _gi_exposure := 1.0
 
 
 func build_from_layout(layout: Dictionary, ground_height_local_fn: Callable, is_on_road_fn: Callable) -> void:
@@ -167,6 +169,12 @@ func update_streaming(player_local_pos: Vector3, force := false) -> void:
 	active_enterable_count = _active_buildings.size()
 
 
+func set_gi_exposure(exposure: float) -> void:
+	_gi_exposure = exposure
+	for building: Enterable in _active_buildings.values():
+		building.set_gi_exposure(exposure)
+
+
 func find_nearest_door(world_pos: Vector3, max_dist := 2.4) -> Node3D:
 	var best: Node3D = null
 	var best_d2 := max_dist * max_dist
@@ -239,6 +247,7 @@ func _reconcile_tier2_enterables(player_xz: Vector2, player_global: Vector3) -> 
 		_active_buildings[lot_idx] = b
 		add_child(b)
 		if b.is_inside_tree():
+			b.set_gi_exposure(_gi_exposure)
 			b.update_observer(player_global)
 		_set_proxy_visible(lot_idx, false)
 
@@ -252,6 +261,11 @@ func _spawn_enterable(lot: Dictionary) -> Enterable:
 		b.queue_free()
 		return null
 	b.plan.label = str(lot["label"])
+	if not b.plan.light_circuits.is_empty():
+		var lot_id: String = lot["id"]
+		if not _light_states.has(lot_id):
+			_light_states[lot_id] = {}
+		b.light_state = _light_states[lot_id]
 	b.exterior_color = lot["wall_color"]
 	b.roof_color = lot["roof_color"]
 	b.shell_cull_distance = 460.0

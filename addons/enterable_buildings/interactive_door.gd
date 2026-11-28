@@ -1,5 +1,5 @@
 extends Node3D
-## Interactive hinged or sliding glass door for enterable buildings.
+## Interactive doors for enterable buildings.
 
 var door_id := ""
 var kind := "door"
@@ -12,6 +12,7 @@ var is_open := false
 var anim_duration := 0.32
 
 var _pivot: Node3D
+var _opposite_pivot: Node3D
 var _anim_t := 0.0
 var _target_t := 0.0
 var _swing_sign := 1.0
@@ -48,6 +49,8 @@ func _process(delta: float) -> void:
 
 
 func prompt_label() -> String:
+	if mechanic == "double_hinged":
+		return "Close Entrance Doors" if is_open else "Open Entrance Doors"
 	if mechanic == "sliding" or kind == "balcony":
 		return "Close Balcony Door" if is_open else "Slide Balcony Door"
 	return "Close Door" if is_open else "Open Door"
@@ -62,6 +65,8 @@ func toggle(actor_pos: Vector3 = Vector3.INF) -> bool:
 	if not is_open and actor_pos != Vector3.INF:
 		var local_actor := to_local(actor_pos)
 		swing = 1.0 if local_actor.z < 0.0 else -1.0
+		if mechanic == "double_hinged":
+			swing = -swing
 	set_open(not is_open, false, swing)
 	return is_open
 
@@ -86,6 +91,8 @@ func _apply_pose() -> void:
 		_pivot.position.x = lerpf(closed_x, open_x, eased)
 	else:
 		_pivot.rotation.y = _swing_sign * deg_to_rad(92.0) * eased
+		if _opposite_pivot != null:
+			_opposite_pivot.rotation.y = -_pivot.rotation.y
 
 
 func _rebuild() -> void:
@@ -93,11 +100,16 @@ func _rebuild() -> void:
 		c.queue_free()
 	_built = true
 	rotation.y = PI * 0.5 if axis == "z" else 0.0
+	_opposite_pivot = null
 
-	if mechanic == "sliding":
-		_build_sliding_door()
-	else:
-		_build_hinged_door()
+	match mechanic:
+		"sliding":
+			_build_sliding_door()
+		"double_hinged":
+			_pivot = _build_entry_leaf(-1.0)
+			_opposite_pivot = _build_entry_leaf(1.0)
+		_:
+			_build_hinged_door()
 	_apply_pose()
 
 
@@ -122,6 +134,23 @@ func _build_hinged_door() -> void:
 	var handle_color := Color("#d1b26f")
 	for hz in [-thickness * 0.5 - 0.02, thickness * 0.5 + 0.02]:
 		_add_box_mesh(body, Vector3(leaf_w * 0.38, -0.05, hz), Vector3(0.11, 0.035, 0.04), handle_color)
+
+
+func _build_entry_leaf(side: float) -> Node3D:
+	var hinge := Node3D.new()
+	hinge.name = "LeftEntryHinge" if side < 0.0 else "RightEntryHinge"
+	var leaf_w := width * 0.5 - 0.069
+	var leaf_h := height - 0.05
+	hinge.position.x = side * (leaf_w + 0.002)
+	add_child(hinge)
+	var body := StaticBody3D.new()
+	body.position = Vector3(-side * leaf_w * 0.5, leaf_h * 0.5, 0.0)
+	hinge.add_child(body)
+	_build_framed_glass(body, leaf_w, leaf_h)
+	for face in [-0.065, 0.065]:
+		_add_box_mesh(body, Vector3(-side * (leaf_w * 0.5 - 0.09), -0.07, face),
+			Vector3(0.033, 0.27, 0.037), Color("#c1aa73"))
+	return hinge
 
 
 func _build_sliding_door() -> void:

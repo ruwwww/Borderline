@@ -4,6 +4,7 @@ extends Node3D
 
 const FloorPlan = preload("floor_plan.gd")
 const InteractiveDoor = preload("interactive_door.gd")
+const InteriorLighting = preload("interior_lighting.gd")
 const BakedGiShader = preload("baked_gi_material.gdshader")
 
 var plan: FloorPlan
@@ -17,6 +18,9 @@ var baked_shell_path := ""
 var baked_fitout_path := ""
 var baked_plan_path := ""
 var floor_map: Dictionary
+var light_state: Dictionary = {}
+var interior_lighting: InteriorLighting
+var _daylight_factor := 1.0
 var _content: Node3D
 var _doors: Array[InteractiveDoor] = []
 var _unit_box := BoxMesh.new()
@@ -42,6 +46,11 @@ func _ready() -> void:
 	assert(load_radius > 0.0 and unload_radius > load_radius)
 	if not baked_shell_path.is_empty():
 		_build_baked_shell()
+		if not plan.light_circuits.is_empty():
+			interior_lighting = InteriorLighting.new()
+			interior_lighting.name = "InteriorLighting"
+			add_child(interior_lighting)
+			interior_lighting.setup(plan, light_state)
 		_build_map()
 		return
 	var shell := StaticBody3D.new()
@@ -195,10 +204,14 @@ func update_observer(world_position: Vector3) -> void:
 	if _content == null and distance_squared <= load_radius * load_radius:
 		_load_content()
 	elif _content != null and distance_squared > unload_radius * unload_radius:
+		if interior_lighting:
+			interior_lighting.detach_fitout()
 		remove_child(_content)
 		_content.queue_free()
 		_content = null
 		_doors.clear()
+	if interior_lighting:
+		interior_lighting.update_observer(world_position)
 
 
 func find_nearest_door(world_pos: Vector3, max_dist: float = 2.4) -> InteractiveDoor:
@@ -229,19 +242,23 @@ func _load_content() -> void:
 			if not (inst is Node3D):
 				_content.add_child(inst)
 			_content.name = "FitOut"
-			for f in plan.stories:
-				var y1 := plan.floor_elevation(f) + plan.story_height
-				var rooms_f := plan.rooms_for_floor(f)
-				for ri in mini(3, rooms_f.size()):
-					var rc: Vector2 = rooms_f[ri].rect.get_center()
-					var light := OmniLight3D.new()
-					light.position = Vector3(rc.x, y1 - 0.27, rc.y)
-					light.omni_range = clampf(maxf(rooms_f[ri].rect.size.x, rooms_f[ri].rect.size.y) * 0.9, 5.0, 12.0)
-					light.light_color = Color("#fff2d7")
-					light.light_energy = 0.60
-					_content.add_child(light)
+			if not interior_lighting:
+				for f in plan.stories:
+					var y1 := plan.floor_elevation(f) + plan.story_height
+					var rooms_f := plan.rooms_for_floor(f)
+					for ri in mini(3, rooms_f.size()):
+						var rc: Vector2 = rooms_f[ri].rect.get_center()
+						var light := OmniLight3D.new()
+						light.position = Vector3(rc.x, y1 - 0.27, rc.y)
+						light.omni_range = clampf(maxf(rooms_f[ri].rect.size.x, rooms_f[ri].rect.size.y) * 0.9, 5.0, 12.0)
+						light.light_color = Color("#fff2d7")
+						light.light_energy = 0.60
+						_content.add_child(light)
 			_spawn_interactive_doors()
 			add_child(_content)
+			if interior_lighting:
+				interior_lighting.attach_fitout(_content)
+				_apply_gi_exposure_recursive(_content, lerpf(0.04, 1.0, _daylight_factor))
 			return
 	var body := StaticBody3D.new()
 	_content = body
@@ -281,14 +298,16 @@ func _spawn_interactive_doors() -> void:
 	for f in plan.stories:
 		var y0 := plan.floor_elevation(f)
 		for d in plan.doors_for_floor(f):
+			if d.get("mechanic") == "arch":
+				continue
 			var door := InteractiveDoor.new()
 			var d_at := float(d.get("at", 0.0))
 			var d_line := float(d.get("line", 0.0))
 			var d_axis := str(d.get("axis", "x"))
 			door.position = Vector3(d_at, y0, d_line) if d_axis == "x" else Vector3(d_line, y0, d_at)
 			door.name = str(d.get("id", "Door_%d_%d" % [f, _doors.size()]))
-			_content.add_child(door)
 			door.setup(d)
+			_content.add_child(door)
 			_doors.append(door)
 
 
@@ -304,13 +323,14 @@ func _build_baked_shell() -> void:
 		shell.add_child(inst)
 	var footprint := plan.bounds()
 	var total_h := plan.total_height()
-	var occ := OccluderInstance3D.new()
-	occ.name = "ShellOccluder"
-	var box_occ := BoxOccluder3D.new()
-	box_occ.size = Vector3(maxf(1.0, footprint.size.x - 0.4), maxf(1.5, total_h - 0.3), maxf(1.0, footprint.size.y - 0.4))
-	occ.occluder = box_occ
-	occ.position = Vector3(footprint.get_center().x, total_h * 0.5, footprint.get_center().y)
-	shell.add_child(occ)
+	if plan.light_circuits.is_empty():
+		var occ := OccluderInstance3D.new()
+		occ.name = "ShellOccluder"
+		var box_occ := BoxOccluder3D.new()
+		box_occ.size = Vector3(maxf(1.0, footprint.size.x - 0.4), maxf(1.5, total_h - 0.3), maxf(1.0, footprint.size.y - 0.4))
+		occ.occluder = box_occ
+		occ.position = Vector3(footprint.get_center().x, total_h * 0.5, footprint.get_center().y)
+		shell.add_child(occ)
 	var door := plan.entrance()
 	var sign_node := Label3D.new()
 	sign_node.text = plan.label
@@ -318,7 +338,11 @@ func _build_baked_shell() -> void:
 	sign_node.pixel_size = minf(0.004, 2.2 / maxf(1.0, float(plan.label.length()) * 27.0))
 	sign_node.visibility_range_end = 48.0
 	sign_node.visibility_range_end_margin = 4.0
-	sign_node.position = Vector3(door.x, 2.64, footprint.end.y + 0.086)
+	var sign_y := 2.64
+	for opening in plan.doors_for_floor(0):
+		if opening.get("mechanic") == "double_hinged" and opening.get("kind") == "entry":
+			sign_y = float(opening.height) + 0.26
+	sign_node.position = Vector3(door.x, sign_y, footprint.end.y + 0.096)
 	shell.add_child(sign_node)
 
 
@@ -412,7 +436,11 @@ static func set_shared_baked_gi_scale(scale: float) -> void:
 
 
 func set_gi_exposure(daylight_factor: float) -> void:
+	_daylight_factor = daylight_factor
 	var scale := clampf(lerpf(0.75, 1.0, daylight_factor), 0.4, 1.25)
+	if interior_lighting:
+		interior_lighting.set_daylight(daylight_factor)
+		scale = lerpf(0.04, 1.0, daylight_factor)
 	_apply_gi_exposure_recursive(self, scale)
 
 

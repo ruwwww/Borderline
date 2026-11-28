@@ -3,18 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d325yiyx5vewu"
-path="res://.godot/imported/hotel_shell_hotel_ShellMesh_AO.jpg-ae56c42d35b7f030b80d4aa4b3313e89.ctex"
+path.s3tc="res://.godot/imported/hotel_shell_hotel_ShellMesh_AO.jpg-ae56c42d35b7f030b80d4aa4b3313e89.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "d1213c69a72598c5825f5fa02fcddf8e"
+"md5": "8b19ec471acdaba0f1f2ad42d020e123"
 }
 
 [deps]
 
 source_file="res://assets/buildings/hotel/hotel_shell_hotel_ShellMesh_AO.jpg"
-dest_files=["res://.godot/imported/hotel_shell_hotel_ShellMesh_AO.jpg-ae56c42d35b7f030b80d4aa4b3313e89.ctex"]
+dest_files=["res://.godot/imported/hotel_shell_hotel_ShellMesh_AO.jpg-ae56c42d35b7f030b80d4aa4b3313e89.s3tc.ctex"]
 
 [params]
 

@@ -34,6 +34,7 @@ var floor_rooms: Array = []
 var interior_walls: Array = []
 var floor_doors: Array = []
 var exterior_windows: Array[Dictionary] = []
+var light_circuits: Array[Dictionary] = []
 var balconies: Array[Dictionary] = []
 var solver_diagnostics: Dictionary = {}
 
@@ -567,6 +568,20 @@ static func from_plan_json(path: String) -> RefCounted:
 				"size": _json_vec3(fx.get("size", [1, 1, 1])),
 				"color": Color(str(fx.get("color", "#a09078"))),
 			})
+	for window in data.get("windows", []):
+		if window is Dictionary:
+			plan.exterior_windows.append(window)
+	for circuit in data.get("light_circuits", []):
+		if not circuit is Dictionary:
+			continue
+		var item: Dictionary = circuit.duplicate()
+		item.control = _json_vec3(circuit.control)
+		item.control_normal = _json_vec3(circuit.get("control_normal", [0, 0, 0]))
+		var emitters: Array[Vector3] = []
+		for point in circuit.emitters:
+			emitters.append(_json_vec3(point))
+		item.emitters = emitters
+		plan.light_circuits.append(item)
 	return plan
 
 

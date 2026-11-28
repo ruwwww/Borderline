@@ -10,6 +10,8 @@ const PlayerController = preload("res://player/player.gd")
 const CameraRig = preload("res://addons/smart_camera/smart_camera_rig.gd")
 const VehicleBoardingScript = preload("res://control/vehicle_boarding.gd")
 const GulfPortMapScript = preload("res://world/gulf_port/gulf_port_map.gd")
+const InteractionPrompt = preload("res://ui/world_interaction_prompt.gd")
+const InteriorLighting = preload("res://addons/enterable_buildings/interior_lighting.gd")
 
 const GULF_PORT_ORIGIN := Vector2(-56000.0, 28000.0)
 const ORIGIN_STEP_M := 6000.0
@@ -104,19 +106,11 @@ var _ready_to_play := false
 var _last_stand := GULF_PORT_ORIGIN
 var _spawn_anchor := {}
 
-var _location_lbl: Label
-var _interaction_lbl: Label
-var _readout_lbl: Label
-var _controls_lbl: Label
+var _interaction_prompt: InteractionPrompt
 var _message_lbl: Label
 var _message_timer := 0.0
-
-var _nearest_door: Node3D = null
-var _nearest_door_prompt := ""
-var _prev_door_interact := false
-var _nearby_vehicle_info: Dictionary = {}
-var _driving_label := ""
-var _last_active_enterable_count := -1
+var _prev_interact := false
+var _click_light_pending := false
 
 var _capture_street_path := ""
 var _capture_aerial_path := ""
@@ -153,8 +147,6 @@ func _ready() -> void:
 	_apply_lighting_preset(2, false)
 
 	_ready_to_play = true
-	_refresh_interaction_prompt()
-	_show_message("Gulf Port ready · %d lots · Press M for GPS/Teleport" % _get_lot_count())
 
 	if is_capture:
 		_run_capture_and_quit()
@@ -343,10 +335,10 @@ func _setup_traffic_and_boarding() -> void:
 
 	_vehicle_boarding = VehicleBoardingScript.new()
 	_vehicle_boarding.name = "VehicleBoarding"
+	_vehicle_boarding.process_physics_priority = process_physics_priority + 1
+	_vehicle_boarding.require_clear_access = true
 	add_child(_vehicle_boarding)
 	_vehicle_boarding.setup(_player, _traffic_manager, Callable(self, "ground_height_scene"))
-	_vehicle_boarding.nearby_vehicle_changed.connect(_on_nearby_vehicle_changed)
-	_vehicle_boarding.boarding_changed.connect(_on_boarding_changed)
 
 
 func _setup_map_layer(is_capture: bool) -> void:
@@ -449,44 +441,12 @@ func _physics_process(delta: float) -> void:
 			_roads.call("update_collision", district_local_xz)
 		if _buildings != null and _buildings.has_method("update_streaming"):
 			_buildings.call("update_streaming", Vector3(district_local_xz.x, _player.position.y, district_local_xz.y), false)
-			var active_cnt := int(_buildings.get("active_enterable_count"))
-			if active_cnt != _last_active_enterable_count:
-				_last_active_enterable_count = active_cnt
-				_sync_building_gi_exposure()
 
-	# Door interaction vs Vehicle Boarding (E priority: Exit Driving > Door > Vehicle)
-	var locked := bool(_player.developer_input_locked)
-	var next_door: Node3D = null
-	if not driving and not flying and _buildings != null and _buildings.has_method("find_nearest_door"):
-		next_door = _buildings.call("find_nearest_door", _player.global_position + Vector3.UP * 1.1, 2.4) as Node3D
-
-	var next_prompt := ""
-	if next_door != null and is_instance_valid(next_door):
-		next_prompt = String(next_door.call("prompt_label")) if next_door.has_method("prompt_label") else "Open Door"
-
-	var door_changed := next_door != _nearest_door or next_prompt != _nearest_door_prompt
-	_nearest_door = next_door
-	_nearest_door_prompt = next_prompt
-
-	if _vehicle_boarding != null:
-		_vehicle_boarding.set_interact_blocked(_nearest_door != null)
-
-	var intent: RefCounted = _player.control_session.current_intent if _player.control_session != null else null
-	var interact_now: bool = bool(intent.get("interact")) if intent != null else false
-	if not driving and not flying and not locked and _nearest_door != null and interact_now and not _prev_door_interact:
-		if _nearest_door.has_method("toggle"):
-			_nearest_door.call("toggle", _player.global_position)
-		_nearest_door_prompt = String(_nearest_door.call("prompt_label")) if _nearest_door.has_method("prompt_label") else "Open Door"
-		door_changed = true
-	_prev_door_interact = interact_now
-
-	if door_changed:
-		_refresh_interaction_prompt()
+	_update_interaction(driving, flying)
 
 	if _map_layer != null:
 		_map_layer.update_player_state(world_xz - GULF_PORT_ORIGIN, delta)
 
-	_update_hud(world_xz)
 	if _message_timer > 0.0:
 		_message_timer -= delta
 		if _message_timer <= 0.0 and _message_lbl != null:
@@ -498,10 +458,13 @@ func _input(event: InputEvent) -> void:
 		return
 	var map_open := _map_layer != null and _map_layer.is_map_open()
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		if not map_open and not _is_capture_mode() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			_player.developer_input_locked = false
-			get_viewport().set_input_as_handled()
+		if not map_open and not _is_capture_mode():
+			if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+				_click_light_pending = true
+			else:
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+				_player.developer_input_locked = false
+				get_viewport().set_input_as_handled()
 		return
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
@@ -660,128 +623,90 @@ func _apply_lighting_preset(preset_id: int, announce: bool) -> void:
 		_world_env.environment.ambient_light_energy = float(p["ambient_energy"])
 		_world_env.environment.fog_light_color = p["fog_color"]
 	_current_gi_exposure = float(p["gi_exposure"])
-	_sync_building_gi_exposure()
+	if _buildings != null:
+		_buildings.call("set_gi_exposure", _current_gi_exposure)
 	if announce:
 		_show_message("Time of day: %s" % str(p["name"]))
 
 
-func _sync_building_gi_exposure() -> void:
-	if _buildings == null:
-		return
-	for child in _buildings.get_children():
-		if child.has_method("set_gi_exposure"):
-			child.call("set_gi_exposure", _current_gi_exposure)
-
-
 func _build_hud() -> void:
-	var panel := PanelContainer.new()
-	panel.position = Vector2(16, 16)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#0c161cc8")
-	style.border_color = Color("#2c424d")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(10)
-	panel.add_theme_stylebox_override("panel", style)
-	_hud.add_child(panel)
-
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 3)
-	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(vbox)
-
-	_location_lbl = _make_hud_label(vbox, "GULF PORT  /  PORT DOWNTOWN", 16, Color("#e9efeb"))
-	_interaction_lbl = _make_hud_label(vbox, "", 14, Color("#ffe082"))
-	_readout_lbl = _make_hud_label(vbox, "", 13, Color("#a9c0c8"))
-	_controls_lbl = _make_hud_label(
-		vbox,
-		"WASD Move · E Door/Vehicle · F Fly · R Speed · M Map/Teleport · N Minimap · 1-4 Sky · F5 Cam",
-		11,
-		Color("#7c96a0")
-	)
-	_message_lbl = _make_hud_label(vbox, "", 12, Color("#6ce0c7"))
+	_interaction_prompt = InteractionPrompt.new()
+	_interaction_prompt.name = "WorldInteractionPrompt"
+	_hud.add_child(_interaction_prompt)
+	_message_lbl = Label.new()
+	_message_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_message_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_message_lbl.add_theme_color_override("font_shadow_color", Color.BLACK)
+	_message_lbl.add_theme_constant_override("shadow_offset_y", 2)
+	_hud.add_child(_message_lbl)
+	_message_lbl.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_message_lbl.offset_top = -48.0
+	_message_lbl.offset_bottom = -22.0
 
 
-func _make_hud_label(parent: Control, text_val: String, font_size: int, color: Color) -> Label:
-	var lbl := Label.new()
-	lbl.text = text_val
-	lbl.add_theme_font_size_override("font_size", font_size)
-	lbl.add_theme_color_override("font_color", color)
-	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(lbl)
-	return lbl
+func _update_interaction(driving: bool, flying: bool) -> void:
+	var intent := _player.control_session.current_intent
+	var interact_now: bool = intent != null and intent.interact
+	var pressed := interact_now and not _prev_interact
+	_prev_interact = interact_now
+	var clicked := _click_light_pending
+	_click_light_pending = false
+	_interaction_prompt.clear_target()
 
-
-func _update_hud(world_xz: Vector2) -> void:
-	if _location_lbl == null:
+	if _player.developer_input_locked or flying or (_map_layer != null and _map_layer.is_map_open()):
+		if _vehicle_boarding != null:
+			_vehicle_boarding.set_interact_blocked(true)
 		return
-	var active_int: Node3D = _buildings.get("active_interior") as Node3D if _buildings != null else null
-	var next_loc := "GULF PORT  /  PORT DOWNTOWN"
-	if active_int != null and active_int.get("plan") != null:
-		var flr := int(active_int.call("current_floor", _player.global_position.y)) if active_int.has_method("current_floor") else 0
-		var flr_tag := "GROUND FLOOR" if flr == 0 else "FLOOR %d" % (flr + 1)
-		next_loc = "%s  /  %s" % [str(active_int.plan.label).to_upper(), flr_tag]
-	elif not _is_in_gulf_port_bounds(world_xz):
-		next_loc = "REGIONAL TERRAIN  /  320 × 256 KM"
-	elif world_xz.x < -59500.0:
-		next_loc = "GULF PORT  /  HARBOR QUAY"
-	elif world_xz.y > 31800.0:
-		next_loc = "GULF PORT  /  SOUTH RIVER EDGE"
-	elif world_xz.x > -55000.0:
-		next_loc = "GULF PORT  /  CORRIDOR MIDTOWN"
-
-	if _location_lbl.text != next_loc:
-		_location_lbl.text = next_loc
-
-	var in_gulf := _is_in_gulf_port_bounds(world_xz)
-	var ground_y := ground_height_local(world_xz - GULF_PORT_ORIGIN) if in_gulf else _snapshot.height_at(world_xz)
-	var alt := _player.position.y - ground_y
-	var mode_str := "Drive" if (_vehicle_boarding != null and _vehicle_boarding.is_driving()) else ("Fly (%d m/s)" % int(FLY_SPEEDS_MPS[_speed_index]) if _player.developer_flying else "On Foot")
-	var gps_str := _map_layer.get_gps_status_text() if _map_layer != null else ""
-	var gps_part := ("  ·  %s" % gps_str) if not gps_str.is_empty() else ""
-	_readout_lbl.text = "%s  ·  X %.1f / Z %.1f km  ·  Alt %.1f m%s" % [
-		mode_str, world_xz.x / 1000.0, world_xz.y / 1000.0, alt, gps_part,
-	]
-
-
-func _on_nearby_vehicle_changed(info: Dictionary) -> void:
-	_nearby_vehicle_info = info
-	_refresh_interaction_prompt()
-
-
-func _on_boarding_changed(driving: bool, _vehicle: Node3D, label: String) -> void:
-	_driving_label = label if driving else ""
-	_refresh_interaction_prompt()
-
-
-func _refresh_interaction_prompt() -> void:
-	if _interaction_lbl == null:
+	if driving:
+		var vehicle := _vehicle_boarding.get_active_vehicle()
+		_interaction_prompt.set_target(vehicle.global_position + Vector3.UP * 1.65, "Exit vehicle")
 		return
-	if not _driving_label.is_empty():
-		_interaction_lbl.text = "E  Exit %s  ·  WASD Drive  ·  Space Handbrake  ·  L Lights  ·  F5 Cam" % _driving_label
-	elif _nearest_door != null and is_instance_valid(_nearest_door):
-		_interaction_lbl.text = "E  %s" % (_nearest_door_prompt if not _nearest_door_prompt.is_empty() else "Open Door")
-	elif not _nearby_vehicle_info.is_empty():
-		var verb := "Steal" if bool(_nearby_vehicle_info.get("occupied", true)) else "Drive"
-		var v_label := String(_nearby_vehicle_info.get("label", "Vehicle"))
-		_interaction_lbl.text = "E  %s %s" % [verb, v_label]
-	else:
-		_interaction_lbl.text = "M  Map & Regional Teleport  ·  Approach vehicle or building door"
+
+	var eye := _player.global_position + Vector3.UP * 1.42
+	var space := get_world_3d().direct_space_state
+	var door: Node3D = _buildings.call("find_nearest_door", eye, 2.15) if _buildings != null else null
+	if door != null:
+		var point: Vector3 = door.interaction_point()
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, point, 1))
+		if absf(point.y - eye.y) > 0.85 or (not hit.is_empty() and not door.is_ancestor_of(hit.collider)):
+			door = null
+	# Only controls from the occupied building are eligible. Physics checks the side of the wall.
+	var lighting: InteriorLighting
+	if _buildings != null:
+		var building: Node3D = _buildings.get("active_interior")
+		if is_instance_valid(building):
+			lighting = building.interior_lighting
+	var light_action := lighting.find_control(eye, space) if lighting else {}
+	var aimed := lighting.find_control(eye, space, _player.camera) if clicked and lighting else {}
+	if not aimed.is_empty():
+		lighting.toggle(aimed.id)
+		light_action = lighting.find_control(eye, space)
+		pressed = false
+
+	var prefer_light := not light_action.is_empty() and (door == null
+		or eye.distance_squared_to(light_action.point) < eye.distance_squared_to(door.interaction_point()))
+	if _vehicle_boarding != null:
+		_vehicle_boarding.set_interact_blocked(door != null or prefer_light)
+	if prefer_light:
+		if pressed:
+			lighting.toggle(light_action.id)
+			light_action = lighting.find_control(eye, space)
+		_interaction_prompt.set_target(light_action.point, light_action.label)
+	elif door != null:
+		if pressed:
+			door.toggle(_player.global_position)
+		_interaction_prompt.set_target(door.interaction_point() + Vector3.UP * 0.17, door.prompt_label())
+	elif _vehicle_boarding != null:
+		var info := _vehicle_boarding.get_nearby_vehicle()
+		if not info.is_empty():
+			var verb := "Take" if info.occupied else "Enter"
+			_interaction_prompt.set_target(info.position + Vector3.UP * 1.5, "%s %s" % [verb, info.label])
 
 
 func _show_message(msg: String) -> void:
 	if _message_lbl != null:
 		_message_lbl.text = msg
 		_message_timer = 5.0
-
-
-func _get_lot_count() -> int:
-	if _buildings != null:
-		var v: Variant = _buildings.get("lot_count")
-		if v != null:
-			return int(v)
-	return 0
 
 
 func _fail_startup(reason: String) -> void:

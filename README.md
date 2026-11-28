@@ -17,6 +17,17 @@ Import `project.godot` in Godot 4.7 and press **F5**. The player starts on Marke
 | L | Toggle headlights and rear lights while driving |
 | F6 | Show or hide the developer panel while playing |
 
+
+## Gulf Port apartments
+
+Open `world/gulf_port/gulf_port.tscn` to play with the rebuilt Coastal Apartments. Approach a door, vehicle or light control to see its in-world prompt. Press **E** to use it. Looking at a table lamp or switch and clicking also toggles that light. **4** switches to night so you can compare lit and unlit windows from outside.
+
+[Building Forge](../modules/building_forge/README.md) exports the apartment with matching geometry, collision, lighting metadata and seeded props from the three scatter prototypes. The lobby has a stocked oak rack, and the ground-floor Shop Unit has a stocked glass-door cooler. Gulf Port tracks light states by lot and circuit during play. Real lights and furnishings stream near the player, with window tint representing lit rooms from farther away.
+
+## Gulf Port Hotel
+
+The hotel has a double glass entrance leading into an open lobby, with side reception, a lounge and a dedicated stair hall. The breakfast room and guest rooms use props from the same scatter catalog. Use **E** on a wall switch or aim and click a bedside lamp to toggle its own circuit.
+
 ## Regional open world
 
 The playable region spans 1,012 × 888 m. Market Road links the freight district to Old Town and Downtown. Canal Road reaches the eastern ridge. The regional road loop connects the city, North Terrace, the ridge and South Fields. Use **M** to see the loop, the irrigation reservoir and the delivery destination.
