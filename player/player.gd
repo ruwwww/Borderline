@@ -271,6 +271,13 @@ func _update_camera(delta: float) -> void:
 
 
 func get_map_heading() -> Vector2:
+	var vp := get_viewport() if is_inside_tree() else null
+	var active_cam := vp.get_camera_3d() if vp != null else null
+	if is_instance_valid(active_cam):
+		var active_fwd := -active_cam.global_basis.z
+		var active_flat := Vector2(active_fwd.x, active_fwd.z)
+		if active_flat.length_squared() > 0.01:
+			return active_flat.normalized()
 	if is_instance_valid(camera):
 		var cam_fwd := -camera.global_basis.z
 		var cam_flat := Vector2(cam_fwd.x, cam_fwd.z)

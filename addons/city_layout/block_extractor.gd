@@ -3,14 +3,14 @@ extends RefCounted
 ## Extracts closed simple CCW block polygons from street graphs, emits exact
 ## frontage_edge_ids, and prepares CityBlocks (BlockLayout.subdivide) compatibility inputs.
 
-const MIN_BLOCK_AREA_M2 := 400.0
+const MIN_BLOCK_AREA_M2 := 300.0
 const MAX_BLOCK_AREA_M2 := 900000.0
 const MIN_FRONTAGE_LENGTH_M := 16.0
-const DEFAULT_SETBACK_M := 7.0
-const DEFAULT_WIDTH_RANGE := Vector2(14.0, 28.0)
+const DEFAULT_SETBACK_M := 4.5
+const DEFAULT_WIDTH_RANGE := Vector2(10.0, 20.0)
 const DEFAULT_MAX_FOUNDATION_DROP_M := 2.4
-const RECT_AREA_RATIO_THRESHOLD := 0.82
-const MIN_DIRECT_RECT_SIDE_M := 22.0
+const RECT_AREA_RATIO_THRESHOLD := 0.74
+const MIN_DIRECT_RECT_SIDE_M := 16.0
 
 
 static func extract_blocks(nodes: Array, edges: Array, constraint_query: Variant = null) -> Array[Dictionary]:
@@ -227,7 +227,7 @@ static func extract_blocks(nodes: Array, edges: Array, constraint_query: Variant
 
 		var centroid := _polygon_centroid(poly, signed_area)
 		var district_id := _resolve_district_id(centroid, face_node_ids, node_district, constraint_query)
-		var setback_m := clampf(max_half_width + 2.0, DEFAULT_SETBACK_M, 14.0)
+		var setback_m := clampf(max_half_width + 0.5, DEFAULT_SETBACK_M, 11.0)
 		var cb_prep := _prepare_city_blocks_input(poly, face_edge_ids, setback_m)
 		if cb_prep.is_empty():
 			continue

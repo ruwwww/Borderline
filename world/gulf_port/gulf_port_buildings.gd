@@ -17,8 +17,8 @@ const MAX_ACTIVE_ENTERABLES := 32
 const CORE_CLUSTER_RADIUS_M := 180.0
 const FLOOR_LIP := 0.01
 const MAX_FOUNDATION_DROP_M := 2.8
-const ROAD_CLEARANCE_MARGIN_M := 1.6
-const LOT_SPACING_M := 3.2
+const ROAD_CLEARANCE_MARGIN_M := 1.1
+const LOT_SPACING_M := 1.6
 const PROXY_CULL_DISTANCE_M := 2400.0
 const PROXY_CELL_M := 1000.0
 
@@ -480,20 +480,20 @@ func _generate_strip_lots(
 		var outward := -inward
 		var length_m := float(st.get("length_m", 0.0))
 		var depth_m := float(st.get("depth_m", 0.0))
-		if length_m < 14.0 or depth_m < 10.0:
+		if length_m < 10.0 or depth_m < 8.0:
 			continue
 
-		var cursor := 2.0
+		var cursor := 1.0
 		var k := 0
-		while cursor + 6.0 <= length_m:
+		while cursor + 5.0 <= length_m:
 			var var_val := rng.randf()
 			var avail := Vector2(length_m - cursor, depth_m)
 			var kit_id := _pick_kit(district_id, avail, var_val, is_core, out.size() + k)
 			var info: Dictionary = _kit_plans[kit_id]
 			var kit_w := float(info["w"])
 			var kit_d := float(info["d"])
-			if cursor + kit_w > length_m:
-				kit_id = "shophouse" if length_m - cursor >= 9.0 else "shophouse_single"
+			if cursor + kit_w > length_m or kit_d > depth_m + 3.0:
+				kit_id = "shophouse" if (length_m - cursor >= 8.4 and depth_m >= 11.5) else "shophouse_single"
 				info = _kit_plans[kit_id]
 				kit_w = float(info["w"])
 				kit_d = float(info["d"])
@@ -501,13 +501,15 @@ func _generate_strip_lots(
 				break
 			var veranda := float(info["veranda"])
 			var along := cursor + kit_w * 0.5
-			var inset := minf(kit_d * 0.5 + veranda + 1.0, maxf(kit_d * 0.5, depth_m * 0.55))
+			# Strips from tightened BlockExtractor begin at setback ~4.5m; push front veranda >= 5.2m inward
+			# from strip origin so building walls & doorsteps clear arterial/collector shoulders cleanly.
+			var inset := maxf(kit_d * 0.5 + veranda + 5.2, minf(depth_m * 0.55, kit_d * 0.5 + veranda + 6.0))
 			var center := origin_local + dir * along + inward * inset
 			_try_add_lot(
 				out, "lot_s_%d_%d_%02d" % [blk_seed, s_idx, k], center, outward, kit_id,
 				district_id, var_val, ground_height_fn, is_on_road_fn, exclusions, occupied
 			)
-			cursor += kit_w + rng.randf_range(3.5, 8.5)
+			cursor += kit_w + rng.randf_range(1.6, 3.6)
 			k += 1
 
 

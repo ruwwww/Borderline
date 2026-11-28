@@ -5,6 +5,7 @@ extends RefCounted
 const Contract = preload("res://addons/city_layout/city_layout_contract.gd")
 const TerrainConstraints = preload("res://addons/city_layout/terrain_constraints.gd")
 const CityGraphGenerator = preload("res://addons/city_layout/city_graph_generator.gd")
+const TerrainCityGrower = preload("res://addons/city_layout/terrain_city_grower.gd")
 const BlockExtractor = preload("res://addons/city_layout/block_extractor.gd")
 const BlockLayout = preload("res://addons/city_blocks/block_layout.gd")
 
@@ -36,8 +37,8 @@ static func generate_gulf_port(seed_value: int = DEFAULT_SEED, overrides: Dictio
 		"density_scale": tc.control_map.density_scale,
 		"pattern_override": tc.control_map.pattern_override,
 		"max_grade_override": tc.control_map.max_grade_override,
-		"max_nodes": int(overrides.get("max_nodes", roundi(545.0 * clampf(0.6 + 0.4 * tc.control_map.density_scale, 0.5, 1.5)))),
-		"max_edges": int(overrides.get("max_edges", roundi(795.0 * clampf(0.6 + 0.4 * tc.control_map.density_scale, 0.5, 1.5)))),
+		"max_nodes": int(overrides.get("max_nodes", roundi(850.0 * clampf(0.6 + 0.4 * tc.control_map.density_scale, 0.5, 1.5)))),
+		"max_edges": int(overrides.get("max_edges", roundi(1050.0 * clampf(0.6 + 0.4 * tc.control_map.density_scale, 0.5, 1.5)))),
 		"max_depth": overrides.get("max_depth", {"arterial": 12, "collector": 5, "local": 3}),
 	}
 	if overrides.has("segment_lengths"):
@@ -45,7 +46,12 @@ static func generate_gulf_port(seed_value: int = DEFAULT_SEED, overrides: Dictio
 	if overrides.has("branch_probability"):
 		gen_config["branch_probability"] = overrides["branch_probability"]
 
-	var graph := CityGraphGenerator.generate(gen_config, tc)
+	var graph: Dictionary
+	if str(overrides.get("generator", "terrain_city_grower")) == "legacy":
+		graph = CityGraphGenerator.generate(gen_config, tc)
+	else:
+		graph = TerrainCityGrower.grow_district(gen_config, tc)
+		graph["validation"] = CityGraphGenerator.validate_graph(graph, graph.get("backbone_attachments", []))
 	var raw_nodes: Array = graph.get("nodes", [])
 	var raw_edges: Array = graph.get("edges", [])
 

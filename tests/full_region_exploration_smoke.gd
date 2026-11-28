@@ -10,6 +10,7 @@ const GULF_PORT_ORIGIN := Vector2(-56000.0, 28000.0)
 const HIGHWAY_EAST_XZ := Vector2(-51800.0, 28000.0)
 const PORT_JUNCTION_XZ := Vector2(-46000.0, 28000.0)
 const RIVER_HUB_XZ := Vector2(64000.0, 64000.0)
+const EAST_MARKET_XZ := Vector2(116000.0, -16000.0)
 
 var _failures := 0
 
@@ -102,16 +103,24 @@ func _run() -> void:
 	var tm: Node = level.get("_traffic_manager") as Node
 	var boarding: Node = level.get("_vehicle_boarding") as Node
 	var highways: Node3D = level.get("_regional_highways") as Node3D
+	var regional_cities: Node3D = level.get("_regional_cities") as Node3D
 	var settlement_sites: Array = level.get("_settlement_sites")
 
-	# 1. Full 320 x 256 km bounds & >= 25 non-Gulf-Port settlements mounted under $Region
+	# 1. Full 320 x 256 km bounds & >= 25 non-Gulf-Port settlements with grown street networks under $Region
 	var bounds: Rect2 = snapshot.get("bounds")
 	var area_km2 := (bounds.size.x / 1000.0) * (bounds.size.y / 1000.0)
 	_check(is_equal_approx(bounds.size.x, 320000.0) and is_equal_approx(bounds.size.y, 256000.0) and is_equal_approx(area_km2, 81920.0),
 		"Full 320x256 km (81,920 km2) regional bounds verified (size=%s)" % [bounds.size])
-	_check(surface.get_node_or_null("RegionalHighways") != null and surface.get_node_or_null("Settlements") != null and surface.get_node_or_null("Habitats") != null,
-		"RegionalHighways, Settlements, and Habitats mounted under $Region")
-	_check(settlement_sites.size() >= 25, "At least 25 non-Gulf-Port settlements populated (count=%d)" % settlement_sites.size())
+	_check(surface.get_node_or_null("RegionalHighways") != null and surface.get_node_or_null("RegionalCities") != null and surface.get_node_or_null("Habitats") != null,
+		"RegionalHighways, RegionalCities, and Habitats mounted under $Region")
+	_check(regional_cities != null and level.get("_settlements") == regional_cities,
+		"_regional_cities mounted and _settlements alias preserved")
+	var city_settlement_count := int(regional_cities.get("settlement_count")) if regional_cities != null else 0
+	var city_road_segments := int(regional_cities.get("total_road_segments")) if regional_cities != null else 0
+	_check(city_settlement_count >= 25 and settlement_sites.size() >= 25,
+		"At least 25 non-Gulf-Port settlements populated (sites=%d cities=%d)" % [settlement_sites.size(), city_settlement_count])
+	_check(city_road_segments >= 2500,
+		"RegionalCities generated >= 2500 local road segments across settlements (count=%d)" % city_road_segments)
 	var has_gp_dup := false
 	for s in settlement_sites:
 		var sid := str((s as Dictionary).get("id", ""))
@@ -248,6 +257,20 @@ func _run() -> void:
 			region_route.size(), route_km
 		])
 
+	# Verify seamless RegionCanvas carries Gulf Port + all 29 regional city networks & zooms up to >= 100x (max 180x)
+	var map_city_nets: Array = region_canvas.get("city_networks")
+	_check(map_city_nets.size() >= 30, "RegionCanvas carries city networks for Gulf Port + 29 regional settlements (count=%d)" % map_city_nets.size())
+	for _w in range(36):
+		var wu := InputEventMouseButton.new()
+		wu.button_index = MOUSE_BUTTON_WHEEL_UP
+		wu.pressed = true
+		wu.position = region_canvas.size * 0.5
+		region_canvas.call("_gui_input", wu)
+	var max_region_zoom := float(region_canvas.get("_zoom"))
+	_check(max_region_zoom >= 100.0 and max_region_zoom <= 180.01,
+		"RegionCanvas zooms smoothly up to >=100x (max 180x; actual=%.1fx)" % max_region_zoom)
+	region_canvas.call("reset_camera")
+
 	# Toggle to Gulf Port Streets tab and back
 	map_layer.call("set_region_map_mode", false)
 	await _wait_process(2)
@@ -259,32 +282,39 @@ func _run() -> void:
 	var tp_dests: Array = map_layer.get("_teleport_destinations")
 	_check(tp_dests.size() >= 30, "All-map teleport dropdown exposes >= 30 settlements/hubs (count=%d)" % tp_dests.size())
 
-	# Teleport to Pin [T] across the map to East Market (116000, -16000)
-	var east_market_xz := Vector2(116000.0, -16000.0)
-	map_layer.call("set_gps_waypoint_world", east_market_xz)
+	# Teleport to Pin [T] across the map to East Market (116000, -16000) & verify populated city streets + buildings
+	map_layer.call("set_gps_waypoint_world", EAST_MARKET_XZ)
 	await _wait_process(2)
 	var tp_ok := bool(map_layer.call("teleport_to_pin"))
 	_check(tp_ok and not bool(map_layer.call("is_map_open")), "teleport_to_pin() closes map and initiates teleport")
 	await _wait_physics(18)
 	var origin_em: Vector2 = level.get("_origin")
 	var em_pick := _nearest_pickup(tm, player.global_position)
-	_check(origin_em.distance_to(east_market_xz) <= 6000.0, "teleport_to_pin() arrived at East Market (%s)" % [origin_em])
+	var em_active_cities := (regional_cities.get("_active_cities") as Dictionary).size() if regional_cities != null else 0
+	var em_active_bodies := (regional_cities.get("_active_bodies") as Dictionary).size() if regional_cities != null else 0
+	_check(origin_em.distance_to(EAST_MARKET_XZ) <= 6000.0, "teleport_to_pin() arrived at East Market (%s)" % [origin_em])
+	_check(em_active_cities >= 1 and em_active_bodies > 0,
+		"East Market streams populated local city streets & urban buildings (cities=%d bodies=%d)" % [em_active_cities, em_active_bodies])
 	_check(em_pick["node"] != null and float(em_pick["dist"]) < 40.0,
 		"teleport_to_pin() at East Market provides drivable Pickup Truck within 40m (dist=%.1fm)" % float(em_pick["dist"]))
 
-	# 5. Continental "Drive Here" ground teleport (alt=0.0) to River Hub + nearby Pickup + non-blank camera-rotated _mini_region
+	# 5. Continental "Drive Here" ground teleport (alt=0.0) to River Hub + populated city streets/buildings + camera-rotated _mini_region
 	map_layer.teleport_requested.emit(RIVER_HUB_XZ, 0.0)
 	await _wait_physics(18)
 
 	var origin_rh: Vector2 = level.get("_origin")
 	var rh_ground := float(level.call("ground_height_world", RIVER_HUB_XZ))
 	var rh_pick := _nearest_pickup(tm, player.global_position)
+	var rh_active_cities := (regional_cities.get("_active_cities") as Dictionary).size() if regional_cities != null else 0
+	var rh_active_bodies := (regional_cities.get("_active_bodies") as Dictionary).size() if regional_cities != null else 0
 	_check(not bool(player.get("developer_flying")), "Drive Here (alt=0.0) at River Hub lands on ground")
 	_check(origin_rh.distance_to(RIVER_HUB_XZ) <= 6000.0, "Drive Here at River Hub rebased _origin (%s)" % [origin_rh])
 	_check(player.is_on_floor() or absf(player.global_position.y - rh_ground) < 0.8,
 		"Player landed cleanly on River Hub ground (y=%.2f ground=%.2f on_floor=%s)" % [
 			player.global_position.y, rh_ground, str(player.is_on_floor())
 		])
+	_check(rh_active_cities >= 1 and rh_active_bodies > 0,
+		"River Hub streams populated local city streets & urban buildings (cities=%d bodies=%d)" % [rh_active_cities, rh_active_bodies])
 	_check(rh_pick["node"] != null and float(rh_pick["dist"]) < 40.0,
 		"Drive Here at River Hub provides drivable Pickup Truck within 40m (dist=%.1fm)" % float(rh_pick["dist"]))
 
@@ -295,25 +325,61 @@ func _run() -> void:
 	_check(mini_region.get("terrain_texture") != null and (mini_region.get("polylines") as Array).size() >= 40,
 		"_mini_region is non-blank (terrain_texture present, polylines=%d)" % (mini_region.get("polylines") as Array).size())
 
-	# Camera-direction rotation on _mini_region
+	# Camera-direction rotation on _mini_region on foot (err < 0.05)
 	player.camera_rig.apply_look_delta(Vector2(PI * 0.5, 0.0), 1.0)
 	player.camera_rig.step(0.0)
 	await _wait_physics(10)
 	mini_region.call("snap_orientation")
-	var cam_fwd: Vector3 = -player.camera.global_basis.z
+	var live_cam := root.get_camera_3d()
+	var cam_fwd: Vector3 = -live_cam.global_basis.z if live_cam != null else -player.camera.global_basis.z
 	var expected_hdg := Vector2(cam_fwd.x, cam_fwd.z).normalized()
 	var expected_rot := wrapf(-PI * 0.5 - expected_hdg.angle(), -PI, PI)
 	var actual_rot := float(mini_region.call("get_view_rotation"))
 	var mini_rot_err := absf(angle_difference(actual_rot, expected_rot))
-	_check(mini_rot_err < 0.15,
-		"_mini_region rotates to match user camera direction (actual=%.3f expected=%.3f err=%.4f)" % [
+	_check(mini_rot_err < 0.05,
+		"_mini_region tracks live camera on foot (actual=%.3f expected=%.3f err=%.4f)" % [
 			actual_rot, expected_rot, mini_rot_err
 		])
+
+	# Camera-direction rotation while driving & orbiting camera at River Hub (err < 0.05)
+	var drive_rot_err := 999.0
+	var rh_pickup: Node3D = rh_pick["node"] as Node3D
+	if rh_pickup != null and is_instance_valid(rh_pickup):
+		var side_rh := rh_pickup.global_position + Vector3(0.0, 0.0, 2.2)
+		side_rh.y = float(level.call("ground_height_scene", Vector2(side_rh.x, side_rh.z))) + 0.08
+		player.global_position = side_rh
+		player.velocity = Vector3.ZERO
+		player.call("reset_physics_interpolation")
+		await _wait_physics(8)
+		scripted.next_intent.interact = true
+		await _wait_physics(3)
+		scripted.next_intent.interact = false
+		await _wait_physics(8)
+		_check(bool(boarding.call("is_driving")), "Boarded Pickup at River Hub for driving camera-heading check")
+		player.camera_rig.apply_look_delta(Vector2(-PI * 0.65, 0.0), 1.0)
+		player.camera_rig.step(0.0)
+		await _wait_physics(10)
+		mini_region.call("snap_orientation")
+		var drv_cam := root.get_camera_3d()
+		var drv_fwd: Vector3 = -drv_cam.global_basis.z if drv_cam != null else -player.camera.global_basis.z
+		var drv_exp_hdg := Vector2(drv_fwd.x, drv_fwd.z).normalized()
+		var drv_exp_rot := wrapf(-PI * 0.5 - drv_exp_hdg.angle(), -PI, PI)
+		var drv_act_rot := float(mini_region.call("get_view_rotation"))
+		drive_rot_err = absf(angle_difference(drv_act_rot, drv_exp_rot))
+		_check(drive_rot_err < 0.05,
+			"_mini_region tracks live camera while driving/orbiting (actual=%.3f expected=%.3f err=%.4f)" % [
+				drv_act_rot, drv_exp_rot, drive_rot_err
+			])
+		await _wait_physics(20)
+		scripted.next_intent.interact = true
+		await _wait_physics(3)
+		scripted.next_intent.interact = false
+		await _wait_physics(8)
 
 	# 6. Clean exit (0 leaks)
 	level.queue_free()
 	await _wait_process(3)
-	print("FULL_REGION_EXPLORATION_SMOKE | area=%.0fkm2 settlements=%d hw_lines=%d rebase_spd=%.1f->%.1fm/s gps=%.2fkm mini_rot_err=%.4f | failures=%d" % [
-		area_km2, settlement_sites.size(), hw_polylines.size(), speed_before, speed_after, route_km, mini_rot_err, _failures
+	print("FULL_REGION_EXPLORATION_SMOKE | area=%.0fkm2 cities=%d city_segs=%d hw_lines=%d rebase_spd=%.1f->%.1fm/s gps=%.2fkm max_zoom=%.0fx rh_bodies=%d em_bodies=%d foot_err=%.4f drive_err=%.4f | failures=%d" % [
+		area_km2, city_settlement_count, city_road_segments, hw_polylines.size(), speed_before, speed_after, route_km, max_region_zoom, rh_active_bodies, em_active_bodies, mini_rot_err, drive_rot_err, _failures
 	])
 	quit(0 if _failures == 0 else 1)

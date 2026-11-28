@@ -47,7 +47,7 @@ var rotate_with_heading := false:
 		rotate_with_heading = value
 		snap_orientation()
 		queue_redraw()
-var rotation_smooth_speed := 10.0
+var rotation_smooth_speed := 30.0
 var player_position := Vector2.ZERO
 var heading := Vector2.UP
 var north_direction := Vector2.UP

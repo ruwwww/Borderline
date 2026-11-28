@@ -55,7 +55,7 @@ func _run() -> void:
 	_check(bool(level.get("_ready_to_play")), "Gulf Port finished startup cleanly")
 	_check(boot_ms < 15000.0, "Fast cached JSON startup (<15s, actual=%.1f ms)" % boot_ms)
 	var layout: Dictionary = level.get("_layout")
-	_check((layout.get("nodes", []) as Array).size() == 545 and (layout.get("edges", []) as Array).size() == 657 and (layout.get("blocks", []) as Array).size() == 103,
+	_check((layout.get("nodes", []) as Array).size() == 951 and (layout.get("edges", []) as Array).size() == 1050 and (layout.get("blocks", []) as Array).size() == 99,
 		"Loaded pre-baked Gulf Port layout (nodes=%d edges=%d blocks=%d)" % [
 			(layout.get("nodes", []) as Array).size(),
 			(layout.get("edges", []) as Array).size(),

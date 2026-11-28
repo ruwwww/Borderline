@@ -1,7 +1,7 @@
 extends CanvasLayer
 
-## Corner Heading-Up Minimap (City + Regional) and Full 320x256 km Interactive Map / GPS / Teleport
-## for Playable 3D Gulf Port.
+## Seamless 320x256 km (81,920 km^2) Region Map (1x..180x LOD zoom into every city),
+## Camera-Direction Heading-Up Minimap (City + Regional), and World-Space GPS/Teleport.
 
 signal teleport_requested(world_xz: Vector2, altitude_m: float)
 
@@ -13,6 +13,7 @@ const GULF_PORT_ORIGIN := Vector2(-56000.0, 28000.0)
 const GULF_PORT_LOCAL_BOUNDS := Rect2(-8500.0, -4000.0, 12000.0, 12500.0)
 const GULF_PORT_WORLD_BOUNDS := Rect2(-64500.0, 24000.0, 12000.0, 12500.0)
 const DEFAULT_REGION_BOUNDS := Rect2(-160000.0, -128000.0, 320000.0, 256000.0)
+const MINIMAP_SMOOTH_SPEED := 30.0
 
 const TELEPORT_DESTINATIONS := [
 	{"label": "Gulf Port Core", "xz_m": Vector2(-56000.0, 28000.0), "fly_alt_m": 220.0},
@@ -34,6 +35,11 @@ const HIGHWAY_COLORS := {
 	"harbor_branch": Color("#72d9ed"),
 }
 const ROAD_FALLBACK_COLOR := Color("#cfa16b")
+const ARTERIAL_COLOR := Color("#f0be64")
+const COLLECTOR_COLOR := Color("#d4dde0")
+const LOCAL_STREET_COLOR := Color("#8ba2ae")
+const BUILDING_FILL := Color("#354950")
+const BUILDING_OUTLINE := Color("#627880")
 const GPS_GLOW := Color(1.0, 0.24, 0.56, 0.34)
 const GPS_RIBBON := Color("#ff4d94")
 const GPS_CORE := Color("#ff98c4")
@@ -50,6 +56,8 @@ class RegionCanvas extends Control:
 	var district_bounds_world := GULF_PORT_WORLD_BOUNDS
 	var polylines: Array[Dictionary] = []
 	var sites: Array[Dictionary] = []
+	var city_networks: Array[Dictionary] = []
+	var gulf_port_buildings: Array[Dictionary] = []
 
 	var player_world_xz := GULF_PORT_ORIGIN
 	var player_heading := Vector2.UP
@@ -77,6 +85,12 @@ class RegionCanvas extends Control:
 		_dragging = false
 		queue_redraw()
 
+	func focus_world(world_xz: Vector2, zoom_val: float) -> void:
+		_zoom = clampf(zoom_val, 1.0, 180.0)
+		_pan = world_xz - region_bounds.get_center()
+		_dragging = false
+		queue_redraw()
+
 	func _base_scale() -> float:
 		var avail := (size - Vector2(36.0, 36.0)).max(Vector2(64.0, 64.0))
 		return minf(avail.x / maxf(1.0, region_bounds.size.x), avail.y / maxf(1.0, region_bounds.size.y))
@@ -93,6 +107,11 @@ class RegionCanvas extends Control:
 	func _to_world(screen_pt: Vector2) -> Vector2:
 		return _center() + (screen_pt - size * 0.5) / maxf(1e-6, _scale())
 
+	func _visible_world_rect() -> Rect2:
+		var tl := _to_world(Vector2.ZERO)
+		var br := _to_world(size)
+		return Rect2(tl.min(br), (br - tl).abs()).grow(120.0)
+
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventMouseMotion:
 			_hover_world = _to_world(event.position)
@@ -106,7 +125,7 @@ class RegionCanvas extends Control:
 			if event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 				if event.pressed:
 					var before := _to_world(event.position)
-					_zoom = clampf(_zoom * (1.22 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.22), 1.0, 48.0)
+					_zoom = clampf(_zoom * (1.24 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.24), 1.0, 180.0)
 					_pan += before - _to_world(event.position)
 					if is_equal_approx(_zoom, 1.0):
 						_pan = Vector2.ZERO
@@ -142,17 +161,67 @@ class RegionCanvas extends Control:
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color("#0d171d"), true)
 		var sc := _scale()
+		var view_world := _visible_world_rect()
 		var tl := _to_screen(region_bounds.position)
 		var br := _to_screen(region_bounds.end)
 		var map_rect := Rect2(tl, br - tl)
 		if terrain_texture != null:
-			draw_texture_rect(terrain_texture, map_rect, false, Color(0.68, 0.75, 0.74))
+			draw_texture_rect(terrain_texture, map_rect, false, Color(0.66, 0.73, 0.72))
 		draw_rect(map_rect, Color("#4a6470"), false, 1.5)
 
 		_draw_grid(sc)
 
-		# Highways & settlement links
+		# LOD >= 1.0x: Urban city footprint tints
+		for city in city_networks:
+			var cb: Rect2 = city.get("bounds", Rect2())
+			if not cb.has_area() or not view_world.intersects(cb):
+				continue
+			var ctl := _to_screen(cb.position)
+			var cbr := _to_screen(cb.end)
+			var crect := Rect2(ctl, cbr - ctl)
+			if crect.size.x >= 2.0 and crect.size.y >= 2.0:
+				draw_rect(crect, Color(0.24, 0.42, 0.46, 0.22), true)
+				if _zoom >= 2.0 and _zoom < 18.0:
+					draw_rect(crect, Color(0.45, 0.72, 0.75, 0.40), false, 1.0)
+
+		# LOD >= 18.0x: Gulf Port building footprints
+		if _zoom >= 18.0 and view_world.intersects(district_bounds_world):
+			for b_item in gulf_port_buildings:
+				var bb: Rect2 = b_item.get("bounds", Rect2())
+				if not view_world.intersects(bb):
+					continue
+				var bpts: PackedVector2Array = b_item.get("poly", PackedVector2Array())
+				if bpts.size() < 3:
+					continue
+				var bs := PackedVector2Array()
+				bs.resize(bpts.size())
+				for i in bpts.size():
+					bs[i] = _to_screen(bpts[i])
+				draw_colored_polygon(bs, BUILDING_FILL)
+				if _zoom >= 36.0:
+					var closed := PackedVector2Array(bs)
+					closed.append(bs[0])
+					draw_polyline(closed, BUILDING_OUTLINE, 1.0, true)
+
+		# LOD >= 3.5x: City arterial & collector streets; LOD >= 8.0x: local streets
+		if _zoom >= 3.5:
+			var w_local := clampf(6.5 * sc, 0.9, 3.6)
+			var w_col := clampf(8.5 * sc, 1.1, 4.8)
+			var w_art := clampf(11.0 * sc, 1.4, 6.8)
+			for city in city_networks:
+				var cb: Rect2 = city.get("bounds", Rect2())
+				if not view_world.intersects(cb):
+					continue
+				if _zoom >= 8.0:
+					_draw_street_bucket(city.get("locals", []), LOCAL_STREET_COLOR, w_local, view_world)
+				_draw_street_bucket(city.get("collectors", []), COLLECTOR_COLOR, w_col, view_world)
+				_draw_street_bucket(city.get("arterials", []), ARTERIAL_COLOR, w_art, view_world)
+
+		# LOD >= 1.0x: Highways & settlement links
 		for poly in polylines:
+			var pb: Rect2 = poly.get("bounds", Rect2())
+			if pb.has_area() and not view_world.intersects(pb):
+				continue
 			var pts: PackedVector2Array = poly.get("points", PackedVector2Array())
 			if pts.size() < 2:
 				continue
@@ -162,7 +231,7 @@ class RegionCanvas extends Control:
 				spts[i] = _to_screen(pts[i])
 			var is_bb := bool(poly.get("is_backbone", false))
 			var road_cls := str(poly.get("road_class", ""))
-			var w := (2.6 if is_bb else 1.5) * clampf(sqrt(_zoom) * 0.75, 0.9, 2.5)
+			var w := (2.6 if is_bb else 1.5) * clampf(sqrt(_zoom) * 0.70, 0.9, 4.2)
 			draw_polyline(spts, INK, w + 1.8, true)
 			var col: Color = HIGHWAY_COLORS.get(road_cls, ROAD_FALLBACK_COLOR)
 			draw_polyline(spts, col, w, true)
@@ -171,11 +240,12 @@ class RegionCanvas extends Control:
 		var d_tl := _to_screen(district_bounds_world.position)
 		var d_br := _to_screen(district_bounds_world.end)
 		var d_rect := Rect2(d_tl, d_br - d_tl)
-		draw_rect(d_rect, Color(0.42, 0.88, 0.78, 0.14), true)
-		draw_rect(d_rect, Color("#6ce0c7"), false, 1.8)
+		if _zoom < 18.0:
+			draw_rect(d_rect, Color(0.42, 0.88, 0.78, 0.12), true)
+			draw_rect(d_rect, Color("#6ce0c7"), false, 1.8)
 
 		var font := ThemeDB.fallback_font
-		if _zoom < 12.0:
+		if _zoom < 10.0:
 			var gp_tag := "Gulf Port (12×12.5 km)"
 			draw_string_outline(font, d_tl + Vector2(0.0, -6.0), gp_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, INK)
 			draw_string(font, d_tl + Vector2(0.0, -6.0), gp_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#6ce0c7"))
@@ -208,54 +278,55 @@ class RegionCanvas extends Control:
 
 		# Settlements & backbone nodes with non-overlapping labels
 		var view_rect := Rect2(Vector2.ZERO, size)
-		for pass_major in [true, false]:
-			for site in sites:
-				var is_major := bool(site.get("major", false))
-				if is_major != pass_major:
-					continue
-				var pos: Vector2 = site.get("pos", Vector2.ZERO)
-				var sp := _to_screen(pos)
-				if not view_rect.grow(30.0).has_point(sp):
-					continue
-				var sid := str(site.get("id", ""))
-				var is_gateway := bool(site.get("gateway", false))
-				var r := 5.0 if is_major else 3.2
-				var col: Color = site.get("color", Color("#ffe082") if is_major else Color("#e5ebdf"))
-				if is_gateway:
-					draw_rect(Rect2(sp - Vector2(5.0, 5.0), Vector2(10.0, 10.0)), INK)
-					draw_rect(Rect2(sp - Vector2(3.0, 3.0), Vector2(6.0, 6.0)), Color.WHITE)
-				else:
-					draw_circle(sp, r + 1.5, INK, true, -1.0, true)
-					draw_circle(sp, r, col, true, -1.0, true)
-
-				if sid == "port_104_156" and _zoom < 12.0:
-					continue
-				if is_major or is_gateway or _zoom >= 2.2:
-					var label := str(site.get("label", ""))
-					if label.is_empty():
+		if _zoom < 24.0:
+			for pass_major in [true, false]:
+				for site in sites:
+					var is_major := bool(site.get("major", false))
+					if is_major != pass_major:
 						continue
-					var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-					var lpos := sp + Vector2(r + 5.0, 4.0)
-					if sid == "gulf_harbor" or sp.x + r + tw + 14.0 > size.x:
-						lpos.x = sp.x - r - tw - 6.0
-					var box := Rect2(lpos.x - 2.0, lpos.y - 12.0, tw + 6.0, 16.0)
-					var overlaps := false
-					for b in used_boxes:
-						if b.intersects(box):
-							overlaps = true
-							break
-					if overlaps and sid == "river_hub":
-						lpos = sp + Vector2(r + 5.0, 16.0)
-						box = Rect2(lpos.x - 2.0, lpos.y - 12.0, tw + 6.0, 16.0)
-						overlaps = false
+					var pos: Vector2 = site.get("pos", Vector2.ZERO)
+					var sp := _to_screen(pos)
+					if not view_rect.grow(30.0).has_point(sp):
+						continue
+					var sid := str(site.get("id", ""))
+					var is_gateway := bool(site.get("gateway", false))
+					var r := 5.0 if is_major else 3.2
+					var col: Color = site.get("color", Color("#ffe082") if is_major else Color("#e5ebdf"))
+					if is_gateway:
+						draw_rect(Rect2(sp - Vector2(5.0, 5.0), Vector2(10.0, 10.0)), INK)
+						draw_rect(Rect2(sp - Vector2(3.0, 3.0), Vector2(6.0, 6.0)), Color.WHITE)
+					elif _zoom < 8.0:
+						draw_circle(sp, r + 1.5, INK, true, -1.0, true)
+						draw_circle(sp, r, col, true, -1.0, true)
+
+					if sid == "port_104_156" and _zoom < 12.0:
+						continue
+					if is_major or is_gateway or _zoom >= 2.2:
+						var label := str(site.get("label", ""))
+						if label.is_empty():
+							continue
+						var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+						var lpos := sp + Vector2(r + 5.0, 4.0)
+						if sid == "gulf_harbor" or sp.x + r + tw + 14.0 > size.x:
+							lpos.x = sp.x - r - tw - 6.0
+						var box := Rect2(lpos.x - 2.0, lpos.y - 12.0, tw + 6.0, 16.0)
+						var overlaps := false
 						for b in used_boxes:
 							if b.intersects(box):
 								overlaps = true
 								break
-					if not overlaps or (is_major and not overlaps):
-						used_boxes.append(box)
-						draw_string_outline(font, lpos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, INK)
-						draw_string(font, lpos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col)
+						if overlaps and sid == "river_hub":
+							lpos = sp + Vector2(r + 5.0, 16.0)
+							box = Rect2(lpos.x - 2.0, lpos.y - 12.0, tw + 6.0, 16.0)
+							overlaps = false
+							for b in used_boxes:
+								if b.intersects(box):
+									overlaps = true
+									break
+						if not overlaps:
+							used_boxes.append(box)
+							draw_string_outline(font, lpos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, INK)
+							draw_string(font, lpos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col)
 
 		# Player chevron
 		var p_s := _to_screen(player_world_xz)
@@ -269,11 +340,26 @@ class RegionCanvas extends Control:
 			p_s - hdir * 5.0 - side * 6.0,
 		]), Color("#ffffff"))
 
-		# Scale bar & North indicator & Hover coords
 		_draw_hud_overlays(sc, font)
 
+	func _draw_street_bucket(seg_list: Array, color: Color, width_px: float, view_world: Rect2) -> void:
+		for seg_var in seg_list:
+			var seg := seg_var as Dictionary
+			var sb: Rect2 = seg.get("bounds", Rect2())
+			if sb.has_area() and not view_world.intersects(sb):
+				continue
+			var pts: PackedVector2Array = seg.get("points", PackedVector2Array())
+			if pts.size() < 2:
+				continue
+			var spts := PackedVector2Array()
+			spts.resize(pts.size())
+			for i in pts.size():
+				spts[i] = _to_screen(pts[i])
+			draw_polyline(spts, INK, width_px + 1.2, true)
+			draw_polyline(spts, color, width_px, true)
+
 	func _draw_grid(sc: float) -> void:
-		var steps: Array[float] = [1000.0, 2000.0, 5000.0, 10000.0, 20000.0, 40000.0, 80000.0]
+		var steps: Array[float] = [50.0, 100.0, 250.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0, 40000.0, 80000.0]
 		var step := 80000.0
 		for candidate: float in steps:
 			if candidate * sc >= 64.0:
@@ -298,12 +384,12 @@ class RegionCanvas extends Control:
 			count += 1
 
 	func _draw_hud_overlays(sc: float, font: Font) -> void:
-		var north_box := Rect2(14.0, 14.0, 104.0, 28.0)
+		var north_box := Rect2(14.0, 14.0, 108.0, 28.0)
 		draw_rect(north_box, Color(0.05, 0.09, 0.12, 0.85), true)
 		draw_rect(north_box, Color(0.24, 0.36, 0.42, 0.85), false, 1.0)
 		draw_string(font, Vector2(24.0, 32.0), "↑ N · 320×256 km", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#e0efe9"))
 
-		var scale_choices: Array[float] = [500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0, 40000.0, 80000.0]
+		var scale_choices: Array[float] = [50.0, 100.0, 250.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0, 40000.0, 80000.0]
 		var chosen := 40000.0
 		for c: float in scale_choices:
 			var px := c * sc
@@ -325,7 +411,7 @@ class RegionCanvas extends Control:
 		draw_string(font, b0 + Vector2(0.0, -8.0), slbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
 
 		var readout_pt := _hover_world if _hover_inside else player_world_xz
-		var rtxt := "X %.1f km · Z %.1f km · Zoom %.1fx" % [readout_pt.x / 1000.0, readout_pt.y / 1000.0, _zoom]
+		var rtxt := "X %.2f km · Z %.2f km · Zoom %.1fx" % [readout_pt.x / 1000.0, readout_pt.y / 1000.0, _zoom]
 		var rw := font.get_string_size(rtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 22.0
 		var rbox := Rect2(size.x - rw - 14.0, size.y - 40.0, rw, 26.0)
 		draw_rect(rbox, Color(0.05, 0.09, 0.12, 0.85), true)
@@ -338,6 +424,7 @@ class RegionalMinimap extends Control:
 	var region_bounds := DEFAULT_REGION_BOUNDS
 	var polylines: Array[Dictionary] = []
 	var sites: Array[Dictionary] = []
+	var city_networks: Array[Dictionary] = []
 
 	var player_world_xz := Vector2.ZERO
 	var heading := Vector2.UP
@@ -369,7 +456,7 @@ class RegionalMinimap extends Control:
 			_view_rotation = target
 			_has_rotation_sample = true
 		else:
-			var weight := clampf(1.0 - exp(-10.0 * maxf(delta, 0.0)), 0.0, 1.0)
+			var weight := clampf(1.0 - exp(-MINIMAP_SMOOTH_SPEED * maxf(delta, 0.0)), 0.0, 1.0)
 			_view_rotation = lerp_angle(_view_rotation, target, weight)
 
 	func snap_orientation() -> void:
@@ -424,7 +511,19 @@ class RegionalMinimap extends Control:
 			draw_line(_to_screen(Vector2(cull_rect.position.x, gz)), _to_screen(Vector2(cull_rect.end.x, gz)), g_col, 1.0)
 			gz += grid_step
 
-		# Nearby highways & settlement roads
+		# Local city streets for any regional city intersecting minimap cull_rect
+		var w_local := clampf(6.5 * sc, 1.2, 4.0)
+		var w_col := clampf(8.5 * sc, 1.6, 5.2)
+		var w_art := clampf(11.0 * sc, 2.2, 6.8)
+		for city in city_networks:
+			var cb: Rect2 = city.get("bounds", Rect2())
+			if not cb.intersects(cull_rect):
+				continue
+			_draw_city_streets(city.get("locals", []), LOCAL_STREET_COLOR, w_local, cull_rect)
+			_draw_city_streets(city.get("collectors", []), COLLECTOR_COLOR, w_col, cull_rect)
+			_draw_city_streets(city.get("arterials", []), ARTERIAL_COLOR, w_art, cull_rect)
+
+		# Nearby highways & settlement links
 		var road_w := clampf(14.0 * sc, 3.0, 8.0)
 		for poly in polylines:
 			var bounds: Rect2 = poly.get("bounds", Rect2())
@@ -516,6 +615,22 @@ class RegionalMinimap extends Control:
 			draw_string_outline(font, Vector2(8.0, 19.0), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color("#15232a"))
 			draw_string(font, Vector2(8.0, 19.0), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
 
+	func _draw_city_streets(seg_list: Array, color: Color, width_px: float, cull_rect: Rect2) -> void:
+		for seg_var in seg_list:
+			var seg := seg_var as Dictionary
+			var sb: Rect2 = seg.get("bounds", Rect2())
+			if sb.has_area() and not cull_rect.intersects(sb):
+				continue
+			var pts: PackedVector2Array = seg.get("points", PackedVector2Array())
+			if pts.size() < 2:
+				continue
+			var spts := PackedVector2Array()
+			spts.resize(pts.size())
+			for i in pts.size():
+				spts[i] = _to_screen(pts[i])
+			draw_polyline(spts, Color("#152026"), width_px + 1.5, true)
+			draw_polyline(spts, color, width_px, true)
+
 
 var _mini: MapView
 var _mini_region: RegionalMinimap
@@ -526,8 +641,6 @@ var _legend: Label
 var _header: Label
 var _help: Label
 var _map_switch: Button
-var _region_tab_btn: Button
-var _streets_tab_btn: Button
 var _orientation_button: Button
 var _dest_opt: OptionButton
 var _tp_pin_btn: Button
@@ -538,6 +651,7 @@ var _roads: Node
 var _buildings: Node
 var _snapshot: RefCounted
 var _regional_highways: Node
+var _regional_cities: Node
 var _waypoint_marker: Label3D
 var _district_node: Node3D
 
@@ -548,6 +662,8 @@ var _region_tex: Texture2D = null
 var _region_bounds := DEFAULT_REGION_BOUNDS
 var _region_polylines: Array[Dictionary] = []
 var _region_sites: Array[Dictionary] = []
+var _city_networks: Array[Dictionary] = []
+var _gulf_port_buildings_world: Array[Dictionary] = []
 
 var _has_waypoint := false
 var _waypoint_world := Vector2.ZERO
@@ -573,7 +689,8 @@ func setup(
 	district_node: Node3D,
 	capture_mode: bool = false,
 	snapshot: RefCounted = null,
-	regional_highways: Node = null
+	regional_highways: Node = null,
+	regional_cities: Node = null
 ) -> void:
 	_roads = roads_node
 	_buildings = buildings_node
@@ -582,12 +699,13 @@ func setup(
 	_capture_mode = capture_mode
 	_snapshot = snapshot
 	_regional_highways = regional_highways
+	_regional_cities = regional_cities
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 5
 
+	_populate_map_geometry(layout)
 	_populate_regional_data()
 	_build_ui()
-	_populate_map_geometry(layout)
 	_build_nav_graph()
 	_gps = GpsRouter.new(_nav_graph)
 
@@ -609,6 +727,37 @@ func setup(
 	_sync_map_tab_visibility()
 
 
+func _process(delta: float) -> void:
+	if _player == null or not is_instance_valid(_player) or _mini == null or is_map_open():
+		return
+	var live_hdg := _live_camera_heading()
+	if _mini.is_visible_in_tree():
+		if _mini.indoor and _interior != null:
+			var facing := _interior.global_basis.inverse() * Vector3(live_hdg.x, 0.0, live_hdg.y)
+			_mini.heading = Vector2(facing.x, facing.z).normalized()
+		else:
+			_mini.heading = live_hdg
+		_mini.update_orientation(delta)
+		_mini.queue_redraw()
+	if _mini_region != null and _mini_region.is_visible_in_tree():
+		_mini_region.heading = live_hdg
+		_mini_region.update_orientation(delta)
+		_mini_region.queue_redraw()
+
+
+func _live_camera_heading() -> Vector2:
+	var vp := get_viewport() if is_inside_tree() else null
+	var active_cam := vp.get_camera_3d() if vp != null else null
+	if is_instance_valid(active_cam):
+		var cam_fwd := -active_cam.global_basis.z
+		var cam_flat := Vector2(cam_fwd.x, cam_fwd.z)
+		if cam_flat.length_squared() > 0.01:
+			return cam_flat.normalized()
+	if _player != null and is_instance_valid(_player) and _player.has_method("get_map_heading"):
+		return _player.get_map_heading()
+	return Vector2.UP
+
+
 func is_map_open() -> bool:
 	return _overlay != null and _overlay.visible
 
@@ -617,6 +766,15 @@ func set_region_map_mode(enabled: bool) -> void:
 	_region_map_mode = enabled
 	_sync_map_tab_visibility()
 	_sync_dynamic_overlays(false)
+
+
+func focus_region_at(world_xz: Vector2, zoom_val: float) -> void:
+	if _region_canvas != null:
+		_region_canvas.focus_world(world_xz, zoom_val)
+
+
+func focus_region_world(world_xz: Vector2, zoom_val: float) -> void:
+	focus_region_at(world_xz, zoom_val)
 
 
 func teleport_to_pin() -> bool:
@@ -708,7 +866,7 @@ func _sync_dynamic_overlays(recompute_gps: bool = false, delta: float = 0.0) -> 
 		_waypoint_marker.visible = _has_waypoint and _interior == null
 
 	var player_world_xz := _player_local_xz + GULF_PORT_ORIGIN
-	var player_heading: Vector2 = _player.get_map_heading() if _player.has_method("get_map_heading") else Vector2.UP
+	var player_heading := _live_camera_heading()
 	if recompute_gps and _gps != null and _interior == null:
 		_gps.update(player_world_xz, player_heading)
 
@@ -763,7 +921,7 @@ func _sync_dynamic_overlays(recompute_gps: bool = false, delta: float = 0.0) -> 
 		if view.is_visible_in_tree():
 			view.queue_redraw()
 
-	if _mini_region != null and _mini_region.is_visible_in_tree():
+	if _mini_region != null:
 		_mini_region.player_world_xz = player_world_xz
 		_mini_region.heading = player_heading
 		_mini_region.update_orientation(delta)
@@ -780,7 +938,8 @@ func _sync_dynamic_overlays(recompute_gps: bool = false, delta: float = 0.0) -> 
 			_mini_region.gps_route = PackedVector2Array()
 			_mini_region.gps_distance_text = ""
 			_mini_region.gps_turn_hint = &""
-		_mini_region.queue_redraw()
+		if _mini_region.is_visible_in_tree():
+			_mini_region.queue_redraw()
 
 	if _region_canvas != null and _region_canvas.is_visible_in_tree():
 		_region_canvas.player_world_xz = player_world_xz
@@ -880,6 +1039,7 @@ func _is_hotkey_blocked() -> bool:
 func _populate_regional_data() -> void:
 	_region_polylines.clear()
 	_region_sites.clear()
+	_city_networks.clear()
 
 	if _snapshot != null:
 		var map_img: Variant = _snapshot.get("map_image")
@@ -937,6 +1097,27 @@ func _populate_regional_data() -> void:
 							"bounds": _poly_bounds(pts),
 						})
 
+	# Gulf Port city street network in world metres
+	_ingest_gulf_port_city_network()
+
+	# All 29 regional cities from RegionalCities
+	if _regional_cities != null and _regional_cities.has_method("get_all_city_networks_for_map"):
+		var raw_cities: Variant = _regional_cities.call("get_all_city_networks_for_map")
+		if raw_cities is Array:
+			for city_var in raw_cities:
+				if not (city_var is Dictionary):
+					continue
+				var city := city_var as Dictionary
+				var bucketed := _bucket_city_polylines(
+					str(city.get("id", "")),
+					str(city.get("name", "")),
+					str(city.get("role", "town")),
+					city.get("center", Vector2.ZERO) as Vector2,
+					city.get("bounds", Rect2()) as Rect2,
+					city.get("polylines", []) as Array
+				)
+				_city_networks.append(bucketed)
+
 	_teleport_destinations.clear()
 	var seen_labels := {}
 	for d: Dictionary in TELEPORT_DESTINATIONS:
@@ -960,6 +1141,80 @@ func _populate_regional_data() -> void:
 		_teleport_destinations.append(es)
 
 
+func _ingest_gulf_port_city_network() -> void:
+	var gp_polylines: Array[Dictionary] = []
+	if _roads != null:
+		var segs: Variant = _roads.get("road_segments_local")
+		if segs is Array and not (segs as Array).is_empty():
+			for s_var in segs:
+				if not (s_var is Dictionary):
+					continue
+				var s := s_var as Dictionary
+				var a := (s.get("a", Vector2.ZERO) as Vector2) + GULF_PORT_ORIGIN
+				var b := (s.get("b", Vector2.ZERO) as Vector2) + GULF_PORT_ORIGIN
+				gp_polylines.append({
+					"points": PackedVector2Array([a, b]),
+					"road_class": str(s.get("road_class", "local")),
+				})
+		elif _roads.has_method("get_traffic_polylines"):
+			var tpolys: Variant = _roads.call("get_traffic_polylines", 8000.0)
+			if tpolys is Array:
+				for tp in tpolys:
+					if tp is Dictionary:
+						var pts: PackedVector2Array = tp.get("points", PackedVector2Array())
+						if pts.size() >= 2:
+							var wpts := PackedVector2Array()
+							wpts.resize(pts.size())
+							for i in pts.size():
+								wpts[i] = pts[i] + GULF_PORT_ORIGIN
+							gp_polylines.append({"points": wpts, "road_class": "arterial"})
+	var gp_entry := _bucket_city_polylines("gulf_port", "Gulf Port", "hub", GULF_PORT_ORIGIN, GULF_PORT_WORLD_BOUNDS, gp_polylines)
+	_city_networks.append(gp_entry)
+
+
+func _bucket_city_polylines(
+	city_id: String,
+	city_name: String,
+	role: String,
+	center: Vector2,
+	bounds: Rect2,
+	raw_polylines: Array
+) -> Dictionary:
+	var arterials: Array = []
+	var collectors: Array = []
+	var locals: Array = []
+	var full_bounds := bounds
+	for p_var in raw_polylines:
+		if not (p_var is Dictionary):
+			continue
+		var p := p_var as Dictionary
+		var pts: PackedVector2Array = p.get("points", PackedVector2Array())
+		if pts.size() < 2:
+			continue
+		var pb := _poly_bounds(pts)
+		full_bounds = full_bounds.merge(pb) if full_bounds.has_area() else pb
+		var rc := str(p.get("road_class", "local"))
+		var entry := {"points": pts, "bounds": pb, "road_class": rc}
+		if rc == "arterial" or rc == "backbone" or rc == "trunk":
+			arterials.append(entry)
+		elif rc == "collector":
+			collectors.append(entry)
+		else:
+			locals.append(entry)
+	if not full_bounds.has_area():
+		full_bounds = Rect2(center - Vector2(600.0, 600.0), Vector2(1200.0, 1200.0))
+	return {
+		"id": city_id,
+		"name": city_name,
+		"role": role,
+		"center": center,
+		"bounds": full_bounds.grow(60.0),
+		"arterials": arterials,
+		"collectors": collectors,
+		"locals": locals,
+	}
+
+
 func _poly_bounds(pts: PackedVector2Array) -> Rect2:
 	if pts.is_empty():
 		return Rect2()
@@ -972,6 +1227,7 @@ func _poly_bounds(pts: PackedVector2Array) -> Rect2:
 func _populate_map_geometry(layout: Dictionary) -> void:
 	_world_areas.clear()
 	_world_points.clear()
+	_gulf_port_buildings_world.clear()
 
 	var cm: Dictionary = layout.get("control_map", {})
 	var b_arr: Array = cm.get("district_bounds_xz_m", [-64500.0, 24000.0, 12000.0, 12500.0])
@@ -1004,6 +1260,17 @@ func _populate_map_geometry(layout: Dictionary) -> void:
 			for a in b_areas:
 				if a is Dictionary:
 					_world_areas.append(a)
+					var poly: Variant = (a as Dictionary).get("polygon", PackedVector2Array())
+					if poly is PackedVector2Array and (poly as PackedVector2Array).size() >= 3:
+						var p_arr := poly as PackedVector2Array
+						var wpoly := PackedVector2Array()
+						wpoly.resize(p_arr.size())
+						for i in p_arr.size():
+							wpoly[i] = p_arr[i] + GULF_PORT_ORIGIN
+						_gulf_port_buildings_world.append({
+							"poly": wpoly,
+							"bounds": _poly_bounds(wpoly),
+						})
 
 	for att in layout.get("backbone_attachments", []):
 		if att is Dictionary:
@@ -1052,6 +1319,23 @@ func _build_nav_graph() -> void:
 			float(rp.get("speed_mps", 20.0)),
 			true
 		)
+
+	# 3. Regional city major arterials so GPS routes into city streets across all 29 settlements
+	for city in _city_networks:
+		var cid := str(city.get("id", ""))
+		if cid == "gulf_port":
+			continue
+		var arts: Array = city.get("arterials", [])
+		for idx in range(mini(arts.size(), 36)):
+			var seg := arts[idx] as Dictionary
+			var pts: PackedVector2Array = seg.get("points", PackedVector2Array())
+			if pts.size() >= 2:
+				_nav_graph.add_polyline(
+					StringName("city_%s_%d" % [cid, idx]),
+					pts,
+					13.0,
+					true
+				)
 
 	_nav_graph.build()
 
@@ -1164,10 +1448,6 @@ func _sync_map_tab_visibility() -> void:
 	var show_region := _region_map_mode and not show_indoor_full
 	_region_canvas.visible = show_region
 	_map.visible = not show_region
-	if _region_tab_btn != null:
-		_region_tab_btn.button_pressed = show_region
-	if _streets_tab_btn != null:
-		_streets_tab_btn.button_pressed = not show_region
 	_map_switch.visible = _interior != null
 	_map_switch.text = "Floor plan" if _show_world_inside else "World map"
 	_update_header_and_help()
@@ -1184,11 +1464,11 @@ func _update_header_and_help() -> void:
 		_header.text = "%s  /  %s" % [label_str, floor_tag]
 		_help.text = "Drag to pan   ·   Scroll to zoom"
 	elif _region_canvas != null and _region_canvas.visible:
-		_header.text = "REGION MAP"
+		_header.text = "BORDERLINE MAP (320×256 KM)"
 		if _has_waypoint and _gps != null and _gps.active:
-			_help.text = "GPS Route: %s  ·  Click GPS pin  ·  Double-Click / Shift+Click / [T] Teleport  ·  Right-click clear" % ("Arrived" if _gps.arrived else _gps.format_distance())
+			_help.text = "GPS Route: %s  ·  Scroll zoom 1x..180x into any city  ·  Click GPS pin  ·  Double-Click / Shift+Click / [T] Teleport  ·  Right-click clear" % ("Arrived" if _gps.arrived else _gps.format_distance())
 		else:
-			_help.text = "Left-drag pan  ·  Scroll zoom  ·  Click GPS pin  ·  Double-Click / Shift+Click / [T] Teleport  ·  Right-click clear"
+			_help.text = "Left-drag pan  ·  Scroll zoom 1x..180x into any city  ·  Click GPS pin  ·  Double-Click / Shift+Click / [T] Teleport  ·  Right-click clear"
 	else:
 		_header.text = "GULF PORT STREETS"
 		if _has_waypoint and _gps != null and _gps.active:
@@ -1242,6 +1522,7 @@ func _build_ui() -> void:
 	_mini_region.region_bounds = _region_bounds
 	_mini_region.polylines = _region_polylines
 	_mini_region.sites = _region_sites
+	_mini_region.city_networks = _city_networks
 	_mini_region.rotate_with_heading = _minimap_follow_heading
 	_mini_region.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_mini_region.visible = false
@@ -1272,7 +1553,7 @@ func _build_ui() -> void:
 	_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_header.clip_text = false
 	_header.add_theme_font_size_override("font_size", 19)
-	_header.text = "REGION MAP"
+	_header.text = "BORDERLINE MAP (320×256 KM)"
 	header_bar.add_child(_header)
 
 	var body := Control.new()
@@ -1290,6 +1571,8 @@ func _build_ui() -> void:
 	_region_canvas.district_bounds_world = GULF_PORT_WORLD_BOUNDS
 	_region_canvas.polylines = _region_polylines
 	_region_canvas.sites = _region_sites
+	_region_canvas.city_networks = _city_networks
+	_region_canvas.gulf_port_buildings = _gulf_port_buildings_world
 	_region_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	body.add_child(_region_canvas)
 
@@ -1304,30 +1587,16 @@ func _build_ui() -> void:
 	_help.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_help.offset_left = 24
 	_help.offset_top = -32
-	_help.text = "Left-drag pan  ·  Scroll zoom  ·  Click set GPS pin  ·  Shift+Click teleport  ·  Right-click clear"
+	_help.text = "Left-drag pan  ·  Scroll zoom 1x..180x into any city  ·  Click set GPS pin  ·  Shift+Click teleport  ·  Right-click clear"
 
 	var top_bar := HBoxContainer.new()
 	header_bar.add_child(top_bar)
 	top_bar.alignment = BoxContainer.ALIGNMENT_END
-	top_bar.add_theme_constant_override("separation", 4)
-
-	_region_tab_btn = Button.new()
-	_region_tab_btn.focus_mode = Control.FOCUS_NONE
-	_region_tab_btn.toggle_mode = true
-	_region_tab_btn.text = "Region (320×256 km)"
-	_region_tab_btn.pressed.connect(func() -> void: set_region_map_mode(true))
-	top_bar.add_child(_region_tab_btn)
-
-	_streets_tab_btn = Button.new()
-	_streets_tab_btn.focus_mode = Control.FOCUS_NONE
-	_streets_tab_btn.toggle_mode = true
-	_streets_tab_btn.text = "Streets"
-	_streets_tab_btn.pressed.connect(func() -> void: set_region_map_mode(false))
-	top_bar.add_child(_streets_tab_btn)
+	top_bar.add_theme_constant_override("separation", 6)
 
 	_dest_opt = OptionButton.new()
 	_dest_opt.focus_mode = Control.FOCUS_NONE
-	_dest_opt.custom_minimum_size = Vector2(138.0, 0.0)
+	_dest_opt.custom_minimum_size = Vector2(168.0, 0.0)
 	_dest_opt.clip_text = true
 	for d: Dictionary in _teleport_destinations:
 		_dest_opt.add_item(str(d["label"]))

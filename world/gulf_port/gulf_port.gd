@@ -15,7 +15,7 @@ const InteriorLighting = preload("res://addons/enterable_buildings/interior_ligh
 const Weather = preload("res://world/weather/weather.gd")
 const WeatherField = preload("res://world/weather/weather_field.gd")
 const RegionalHighwaysScript = preload("res://world/gulf_port/regional_highways.gd")
-const Settlements = preload("res://addons/regional_population/settlements.gd")
+const RegionalCitiesScript = preload("res://world/gulf_port/regional_cities.gd")
 const Habitats = preload("res://addons/regional_population/habitats.gd")
 
 const GULF_PORT_ORIGIN := Vector2(-56000.0, 28000.0)
@@ -24,6 +24,7 @@ const MAX_HEIGHT_M := 22000.0
 const FLY_SPEEDS_MPS := [45.0, 200.0, 900.0, 3000.0]
 const GULF_PORT_HIGHWAY_CAPTURE_XZ := Vector2(-51800.0, 28000.0)
 const REGION_GPS_CAPTURE_XZ := Vector2(64000.0, 64000.0)
+const RIVER_HUB_XZ := Vector2(64000.0, 64000.0)
 
 const TERRAIN_FOLDER := "res://terrain-v4-88807732-ff07e9a6"
 const LAYOUT_JSON_PATH := "res://exports/gulf_port_layout_88807732.json"
@@ -45,6 +46,7 @@ var _layout: Dictionary = {}
 var _roads: Node3D = null
 var _buildings: Node3D = null
 var _regional_highways: Node3D = null
+var _regional_cities: Node3D = null
 var _settlements: Node3D = null
 var _habitats: Node3D = null
 var _settlement_sites: Array = []
@@ -76,6 +78,8 @@ var _capture_aerial_path := ""
 var _capture_map_path := ""
 var _capture_region_map_path := ""
 var _capture_highway_path := ""
+var _capture_city_zoom_path := ""
+var _capture_river_hub_path := ""
 
 
 func _ready() -> void:
@@ -143,6 +147,14 @@ func _parse_capture_args() -> void:
 			_capture_highway_path = arg.substr("--capture-highway=".length()).strip_edges()
 		elif arg == "--capture-highway" and i + 1 < args.size():
 			_capture_highway_path = args[i + 1].strip_edges()
+		elif arg.begins_with("--capture-city-zoom="):
+			_capture_city_zoom_path = arg.substr("--capture-city-zoom=".length()).strip_edges()
+		elif arg == "--capture-city-zoom" and i + 1 < args.size():
+			_capture_city_zoom_path = args[i + 1].strip_edges()
+		elif arg.begins_with("--capture-river-hub="):
+			_capture_river_hub_path = arg.substr("--capture-river-hub=".length()).strip_edges()
+		elif arg == "--capture-river-hub" and i + 1 < args.size():
+			_capture_river_hub_path = args[i + 1].strip_edges()
 
 
 func _is_capture_mode() -> bool:
@@ -150,11 +162,29 @@ func _is_capture_mode() -> bool:
 		or not _capture_aerial_path.is_empty()
 		or not _capture_map_path.is_empty()
 		or not _capture_region_map_path.is_empty()
-		or not _capture_highway_path.is_empty())
+		or not _capture_highway_path.is_empty()
+		or not _capture_city_zoom_path.is_empty()
+		or not _capture_river_hub_path.is_empty())
 
 
 func _run_capture_and_quit() -> void:
-	if not _capture_region_map_path.is_empty():
+	if not _capture_city_zoom_path.is_empty():
+		if _map_layer != null:
+			if _map_layer.has_method("set_region_map_mode"):
+				_map_layer.call("set_region_map_mode", true)
+			if not _map_layer.is_map_open():
+				_map_layer.toggle_map()
+			if _map_layer.has_method("focus_region_world"):
+				_map_layer.call("focus_region_world", GULF_PORT_ORIGIN, 14.0)
+			else:
+				var rc: Variant = _map_layer.get("_region_canvas")
+				if rc is Control:
+					rc.set("zoom", 14.0)
+					rc.set("center_world", GULF_PORT_ORIGIN)
+					rc.call("queue_redraw")
+		for _i in 4:
+			await get_tree().process_frame
+	elif not _capture_region_map_path.is_empty():
 		if _map_layer != null:
 			if _map_layer.has_method("set_region_map_mode"):
 				_map_layer.call("set_region_map_mode", true)
@@ -174,6 +204,21 @@ func _run_capture_and_quit() -> void:
 				_map_layer.toggle_map()
 			_map_layer.set_gps_waypoint(Vector2(-1600.0, 400.0))
 		for _i in 4:
+			await get_tree().process_frame
+	elif not _capture_river_hub_path.is_empty():
+		_on_map_teleport_requested(RIVER_HUB_XZ, 0.0)
+		var cam_xz := RIVER_HUB_XZ + Vector2(-12.0, 4.0)
+		var cam_y := ground_height_world(cam_xz) + 0.16
+		_place_world(cam_xz, cam_y)
+		_player.camera_yaw.rotation.y = -PI * 0.42
+		_player.arm.rotation.x = -0.14
+		_player.camera_rig.set_look_angles(-PI * 0.42, -0.14)
+		_snap_camera()
+		if _map_layer != null:
+			_map_layer.update_player_state(cam_xz - GULF_PORT_ORIGIN, 0.016)
+		_update_hud(cam_xz)
+		for _i in 10:
+			await get_tree().physics_frame
 			await get_tree().process_frame
 	elif not _capture_highway_path.is_empty():
 		_on_map_teleport_requested(GULF_PORT_HIGHWAY_CAPTURE_XZ, 0.0)
@@ -201,10 +246,14 @@ func _run_capture_and_quit() -> void:
 	else:
 		for _i in 10:
 			await get_tree().process_frame
-	var out_rel := _capture_region_map_path if not _capture_region_map_path.is_empty() else (
-		_capture_highway_path if not _capture_highway_path.is_empty() else (
-			_capture_map_path if not _capture_map_path.is_empty() else (
-				_capture_aerial_path if not _capture_aerial_path.is_empty() else _capture_street_path
+	var out_rel := _capture_city_zoom_path if not _capture_city_zoom_path.is_empty() else (
+		_capture_river_hub_path if not _capture_river_hub_path.is_empty() else (
+			_capture_region_map_path if not _capture_region_map_path.is_empty() else (
+				_capture_highway_path if not _capture_highway_path.is_empty() else (
+					_capture_map_path if not _capture_map_path.is_empty() else (
+						_capture_aerial_path if not _capture_aerial_path.is_empty() else _capture_street_path
+					)
+				)
 			)
 		)
 	)
@@ -252,15 +301,17 @@ func _setup_regional_content() -> void:
 				continue
 			_settlement_sites.append(site_var)
 
-	_settlements = Settlements.new()
-	_settlements.name = "Settlements"
-	_surface.add_child(_settlements)
-	_settlements.call("populate", _settlement_sites, _snapshot.plan.links, _snapshot.seed, _snapshot.height_at, _snapshot.can_stand)
+	var hw_polys: Array = _regional_highways.call("get_all_highway_polylines_world") if _regional_highways.has_method("get_all_highway_polylines_world") else []
+	_regional_cities = RegionalCitiesScript.new()
+	_regional_cities.name = "RegionalCities"
+	_surface.add_child(_regional_cities)
+	_regional_cities.call("build_from_snapshot", _snapshot, _settlement_sites, hw_polys, _snapshot.seed)
+	_settlements = _regional_cities
 
 	_habitats = Habitats.new()
 	_habitats.name = "Habitats"
 	_surface.add_child(_habitats)
-	_habitats.call("setup", _snapshot.seed, _snapshot.bounds, _snapshot.height_at, _snapshot.can_stand, _snapshot.is_submerged, Callable(_settlements, "is_developed"))
+	_habitats.call("setup", _snapshot.seed, _snapshot.bounds, _snapshot.height_at, _snapshot.can_stand, _snapshot.is_submerged, Callable(_regional_cities, "is_developed"))
 
 
 func _build_district_roads_and_buildings() -> void:
@@ -385,7 +436,10 @@ func _setup_map_layer(is_capture: bool) -> void:
 	_map_layer = GulfPortMapScript.new()
 	_map_layer.name = "GulfPortMap"
 	add_child(_map_layer)
-	if _map_layer.get_method_argument_count(&"setup") >= 8:
+	var argc := _map_layer.get_method_argument_count(&"setup")
+	if argc >= 9:
+		_map_layer.call("setup", _layout, _roads, _buildings, _player, _district, is_capture, _snapshot, _regional_highways, _regional_cities)
+	elif argc >= 8:
 		_map_layer.call("setup", _layout, _roads, _buildings, _player, _district, is_capture, _snapshot, _regional_highways)
 	else:
 		_map_layer.setup(_layout, _roads, _buildings, _player, _district, is_capture)
@@ -412,7 +466,10 @@ func _on_map_teleport_requested(world_xz: Vector2, altitude_m: float) -> void:
 			var y := ground_height_local(local_xz) + 0.14
 			if _buildings != null and _buildings.has_method("update_streaming"):
 				_buildings.call("update_streaming", Vector3(local_xz.x, y, local_xz.y), true)
+			_clear_player_platform_state()
 			_place_world(target_world, y)
+			_player.reset_physics_interpolation()
+			_player.velocity = Vector3.ZERO
 			_player.set_developer_flight(false)
 			_surface.set_guides_visible(false)
 			_player.camera.near = 0.16
@@ -433,10 +490,13 @@ func _on_map_teleport_requested(world_xz: Vector2, altitude_m: float) -> void:
 			_surface.update_collision(target_world)
 			if _regional_highways != null and _regional_highways.has_method("update_streaming"):
 				_regional_highways.call("update_streaming", target_world, true)
-			if _settlements != null and _settlements.has_method("update_collision"):
-				_settlements.call("update_collision", target_world, true)
+			if _regional_cities != null and _regional_cities.has_method("update_streaming"):
+				_regional_cities.call("update_streaming", target_world, true, true)
 			var y := ground_height_world(target_world) + 0.14
+			_clear_player_platform_state()
 			_place_world(target_world, y)
+			_player.reset_physics_interpolation()
+			_player.velocity = Vector3.ZERO
 			_player.set_developer_flight(false)
 			_surface.set_guides_visible(false)
 			_player.camera.near = 0.16
@@ -482,9 +542,14 @@ func ground_height_local(local_xz: Vector2) -> float:
 func ground_height_world(world_xz: Vector2) -> float:
 	if _is_in_gulf_port_bounds(world_xz):
 		return ground_height_local(world_xz - GULF_PORT_ORIGIN)
+	var nat_y := _snapshot.height_at(world_xz)
+	if _regional_cities != null and _regional_cities.has_method("ground_height_world"):
+		var city_y := float(_regional_cities.call("ground_height_world", world_xz))
+		if absf(city_y - nat_y) > 0.001:
+			return city_y
 	if _regional_highways != null and _regional_highways.has_method("ground_height_world"):
 		return float(_regional_highways.call("ground_height_world", world_xz))
-	return _snapshot.height_at(world_xz)
+	return nat_y
 
 
 func ground_height_scene(scene_xz: Vector2) -> float:
@@ -544,8 +609,8 @@ func _physics_process(delta: float) -> void:
 
 	if _regional_highways != null and _regional_highways.has_method("update_streaming"):
 		_regional_highways.call("update_streaming", inside, false)
-	if _settlements != null and _settlements.has_method("update_collision"):
-		_settlements.call("update_collision", inside, not flying)
+	if _regional_cities != null and _regional_cities.has_method("update_streaming"):
+		_regional_cities.call("update_streaming", inside, not flying, false)
 	if _habitats != null and _habitats.has_method("update_observer"):
 		_habitats.call("update_observer", inside, _player.position.y - maxf(ground_height_world(inside), 0.0))
 
@@ -640,7 +705,9 @@ func _toggle_flight() -> void:
 	if in_gulf and _roads != null and _roads.has_method("update_collision"):
 		_roads.call("update_collision", at - GULF_PORT_ORIGIN)
 	var ground_y := ground_height_world(at)
+	_clear_player_platform_state()
 	_place_world(at, ground_y + 0.16)
+	_player.reset_physics_interpolation()
 	_last_stand = at
 	_player.set_developer_flight(false)
 	_surface.set_guides_visible(false)
@@ -657,7 +724,9 @@ func _fly_to(at: Vector2, altitude_above_ground: float, yaw: float = 0.0, pitch:
 	var target := at.clamp(allowed.position, allowed.end)
 	_rebase(target)
 	var ground_y := ground_height_world(target)
+	_clear_player_platform_state()
 	_place_world(target, maxf(ground_y, 0.0) + altitude_above_ground)
+	_player.reset_physics_interpolation()
 	_player.set_developer_flight(true)
 	_surface.set_guides_visible(_guides)
 	_player.camera.near = 1.0
@@ -693,12 +762,14 @@ func _rebase(target: Vector2) -> void:
 		_roads.set_weather_origin(_origin)
 	if _regional_highways != null and _regional_highways.has_method("set_weather_origin"):
 		_regional_highways.call("set_weather_origin", _origin)
+	if _regional_cities != null and _regional_cities.has_method("set_weather_origin"):
+		_regional_cities.call("set_weather_origin", _origin)
 
 	_surface.update_collision(target)
 	if _regional_highways != null and _regional_highways.has_method("update_streaming"):
 		_regional_highways.call("update_streaming", target, true)
-	if _settlements != null and _settlements.has_method("update_collision"):
-		_settlements.call("update_collision", target, true)
+	if _regional_cities != null and _regional_cities.has_method("update_streaming"):
+		_regional_cities.call("update_streaming", target, true, true)
 	if _is_in_gulf_port_bounds(target) and _roads != null and _roads.has_method("update_collision"):
 		_roads.call("update_collision", target - GULF_PORT_ORIGIN)
 
@@ -734,6 +805,21 @@ func _world_xz() -> Vector2:
 func _place_world(at: Vector2, height: float) -> void:
 	var local := at - _origin
 	_player.position = Vector3(local.x, height, local.y)
+
+
+## Clears cached CharacterBody3D floor/platform tracking before relocating across origins.
+func _clear_player_platform_state() -> void:
+	if not is_instance_valid(_player):
+		return
+	var saved_mask: int = _player.collision_mask
+	var saved_on_leave: CharacterBody3D.PlatformOnLeave = _player.platform_on_leave
+	_player.collision_mask = 0
+	_player.platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_DO_NOTHING
+	_player.velocity = Vector3.ZERO
+	_player.move_and_slide()
+	_player.velocity = Vector3.ZERO
+	_player.collision_mask = saved_mask
+	_player.platform_on_leave = saved_on_leave
 
 
 func _snap_camera() -> void:
@@ -784,6 +870,9 @@ func _setup_weather() -> void:
 	if _regional_highways != null and _regional_highways.has_method("set_weather_surface"):
 		_regional_highways.call("set_weather_surface", cell)
 		_regional_highways.call("set_weather_origin", _origin)
+	if _regional_cities != null and _regional_cities.has_method("set_weather_surface"):
+		_regional_cities.call("set_weather_surface", cell)
+		_regional_cities.call("set_weather_origin", _origin)
 	add_child(_weather)
 
 
