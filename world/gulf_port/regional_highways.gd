@@ -5,6 +5,8 @@ extends Node3D
 ## across a 3x3 window around the player, keeping all 14 backbone links and non-ferry
 ## settlement links drivable outside Gulf Port's district bounds.
 
+const WeatherField = preload("res://world/weather/weather_field.gd")
+
 const DEFAULT_EXCLUDE_RECT := Rect2(-64500.0, 24000.0, 12000.0, 12500.0)
 const SETTLEMENT_NETWORK_PATH := "res://terrain-v4-88807732-ff07e9a6/settlement-network.json"
 
@@ -29,14 +31,21 @@ var _cell_spans: Dictionary = {} # Vector2i -> Array[Array]
 var _height_buckets: Dictionary = {} # Vector2i -> Array[Array]
 var _active_cells: Dictionary = {} # Vector2i -> Node3D
 var _last_stream_cell := Vector2i(2147483647, 2147483647)
-var _highway_material: StandardMaterial3D
+var _highway_material := ShaderMaterial.new()
 
 
 func _init() -> void:
-	_highway_material = StandardMaterial3D.new()
-	_highway_material.roughness = 0.92
-	_highway_material.metallic = 0.0
-	_highway_material.vertex_color_use_as_albedo = true
+	_highway_material.shader = preload("res://world/weather/regional_pavement.gdshader")
+
+
+func set_weather_surface(field: WeatherField) -> void:
+	_highway_material.set_shader_parameter("weather_surface", field.surface_texture)
+	var bounds := field.bounds
+	_highway_material.set_shader_parameter("weather_rect", Vector4(bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y))
+
+
+func set_weather_origin(origin: Vector2) -> void:
+	_highway_material.set_shader_parameter("weather_origin", origin)
 
 
 func _exit_tree() -> void:
